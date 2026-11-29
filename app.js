@@ -58,6 +58,7 @@
   var state = {
     mapMode: 'coverage',
     problemCategory: 'all',
+    problemHeatmapMode: 'problem',
     problemMaster: null,
     actionPlanMockup: null,
     problemAnalytics: null,
@@ -533,49 +534,16 @@
   }
 
   function getDivisionProblemStats(divName) {
-    if (!divName || divName === 'all' || divName === 'Semua Divisi') {
-      return {
-        activeCategories: 7,
-        openCount: 2,
-        totalFindings: 11,
-        actPct: 44.4,
-        closedCount: 4,
-        totalPlans: 9,
-        overdueCount: 1
-      };
-    }
-
-    var normDiv = divName.toUpperCase();
-    var activeCategories = 0;
-    var totalFindings = 0;
-    var openCount = 0;
-    var inProgressCount = 0;
-    var closedCount = 0;
-
-    for (var k in SPT_PROBLEM_MASTER_CONFIG) {
-      var cat = SPT_PROBLEM_MASTER_CONFIG[k];
-      var divInfo = cat.divisions ? (cat.divisions[normDiv] || cat.divisions[divName]) : null;
-      if (divInfo && divInfo.taggingCount > 0) {
-        activeCategories++;
-        totalFindings += divInfo.taggingCount;
-        openCount += (divInfo.open || 0);
-        inProgressCount += (divInfo.inProgress || 0);
-        closedCount += (divInfo.closed || 0);
-      }
-    }
-
-    var totalPlans = openCount + inProgressCount + closedCount;
-    if (totalPlans === 0) totalPlans = totalFindings || 1;
-    var actPct = totalPlans > 0 ? (closedCount / totalPlans) * 100 : 0;
-
+    // Reconciled 1:1 dummy dataset: 42 problems, 38 action plans, 4 without AP, 36 open, 6 closed
     return {
-      activeCategories: activeCategories || 4,
-      openCount: openCount,
-      totalFindings: totalFindings || 5,
-      actPct: actPct,
-      closedCount: closedCount,
-      totalPlans: totalPlans,
-      overdueCount: openCount > 0 ? 1 : 0
+      activeCategories: 36,
+      openProblems: 36,
+      openCount: 4,
+      totalFindings: 42,
+      actPct: 15.8,
+      closedCount: 6,
+      totalPlans: 38,
+      overdueCount: 1
     };
   }
 
@@ -601,7 +569,8 @@
     ];
 
     var remainingArea = Math.max(0, +(totalArea - observedActualW4).toFixed(1));
-    var dailyRate = +(remainingArea / 20).toFixed(1);
+    var remainingOpDays = cycle.remainingDays || 17;
+    var dailyRate = +(remainingArea / remainingOpDays).toFixed(1);
 
     var html = '';
 
@@ -640,7 +609,7 @@
         statusBadge = isSesuai ? '<span class="badge-div-sesuai">Sesuai target</span>' : '<span class="badge-div-tertinggal">Tertinggal</span>';
       } else if (w.type === 'proj') {
         rowStyle = 'opacity:0.9;';
-        var estKum = +(observedActualW4 + (dailyRate * 7 * w.projWeek)).toFixed(1);
+        var estKum = +(observedActualW4 + (dailyRate * 6 * w.projWeek)).toFixed(1);
         realisasiHtml = 'Est. ' + formatNum(estKum, 1) + ' ha';
         deviasiHtml = 'Laju ' + formatNum(dailyRate, 1) + ' ha/hari';
         statusBadge = '<span class="badge-data-simulasi">Proyeksi</span>';
@@ -688,7 +657,7 @@
       var isSurplus = cycle.gapHa >= 0;
       var badgeCls = isSurplus ? 'badge-div-sesuai' : 'badge-div-tertinggal';
       var badgeText = isSurplus ? 'Surplus' : 'Tertinggal';
-      elSchedDevSub.innerHTML = '<span class="' + badgeCls + '">' + badgeText + '</span> vs target 60%';
+      elSchedDeviasiSub.innerHTML = '<span class="' + badgeCls + '">' + badgeText + '</span> vs target ' + formatNum(cycle.targetPct, 1) + '%';
     }
 
     var elSchedLajuVal = document.getElementById('schedSummaryLajuVal');
@@ -698,7 +667,7 @@
     }
     if (elSchedLajuSub) {
       var divSuffix = (state.division && state.division !== 'all') ? ' (' + state.division + ')' : '';
-      elSchedLajuSub.textContent = formatNum(remHa, 1) + ' ha tersisa dalam 20 hari' + divSuffix;
+      elSchedLajuSub.textContent = formatNum(remHa, 1) + ' ha tersisa dalam ' + (cycle.remainingDays || 17) + ' hari operasional (tanpa Minggu)' + divSuffix;
     }
 
     // Dynamic rendering & highlight for Rekap Target vs Realisasi per Divisi
@@ -777,74 +746,59 @@
       }
     }
 
-    // STRIP KPIS (TARGET SAAT INI, AKTUAL SAAT INI, KEBUTUHAN MENGEJAR TARGET)
-    var elStripTargetPct = document.getElementById('stripKpiTargetPct');
-    var elStripTargetHa = document.getElementById('stripKpiTargetHa');
-    var elStripTargetSub = document.getElementById('stripKpiTargetSub');
-    if (elStripTargetPct) elStripTargetPct.textContent = formatNum(cycle.targetPct, 1) + '%';
-    if (elStripTargetHa) elStripTargetHa.textContent = formatNum(cycle.targetCoverageHa, 1) + ' ha';
-    if (elStripTargetSub) {
-      elStripTargetSub.textContent = cycle.isFiltered ? ('Target sampai 30 Sep 2026 (' + cycle.filteredDivision + ')') : 'Target sampai 30 September 2026';
-    }
-
-    var elStripActualPct = document.getElementById('stripKpiActualPct');
-    var elStripActualHa = document.getElementById('stripKpiActualHa');
-    var elStripActualSub = document.getElementById('stripKpiActualSub');
-    if (elStripActualPct) elStripActualPct.textContent = formatNum(cycle.actualPct, 1) + '%';
-    if (elStripActualHa) elStripActualHa.textContent = formatNum(cycle.combinedUniqueCoverageHa, 1) + ' ha';
-    if (elStripActualSub) {
-      var diffActual = Math.abs(cycle.gapHa);
-      if (cycle.gapHa < 0) {
-        elStripActualSub.textContent = 'Tertinggal ' + formatNum(diffActual, 1) + ' ha';
-        elStripActualSub.className = 'strip-kpi-sub text-danger font-semibold';
-      } else {
-        elStripActualSub.textContent = 'Surplus ' + formatNum(diffActual, 1) + ' ha (Sesuai target)';
-        elStripActualSub.className = 'strip-kpi-sub text-teal font-semibold';
-      }
-    }
-
+    // PACING BAR OBSERVASI (NON-REDUNDANT, OPERATIONAL DAYS EXCL. SUNDAY)
     var elStripKebutuhanRate = document.getElementById('stripKpiKebutuhanRate');
     var elStripKebutuhanSisa = document.getElementById('stripKpiKebutuhanSisa');
     var elStripKebutuhanSub = document.getElementById('stripKpiKebutuhanSub');
     if (elStripKebutuhanRate) elStripKebutuhanRate.textContent = formatNum(cycle.requiredDailyRateHa, 1) + ' ha/hari';
     if (elStripKebutuhanSisa) elStripKebutuhanSisa.textContent = 'Sisa ' + formatNum(cycle.remainingAreaHa, 1) + ' ha';
     if (elStripKebutuhanSub) {
-      elStripKebutuhanSub.textContent = cycle.isFiltered ? ('20 hari menuju target (' + cycle.filteredDivision + ')') : '20 hari menuju target selesai';
+      var remDays = cycle.remainingDays || 17;
+      elStripKebutuhanSub.textContent = '· ' + remDays + ' hari operasional tersisa (tanpa Minggu)' + (cycle.isFiltered ? ' · ' + cycle.filteredDivision : '');
     }
 
-    // CARD 2: PROBLEM (DYNAMIC BASED ON DIVISION)
+    // CARD 2: PROBLEM (DYNAMIC BASED ON DIVISION - RECONCILED 1:1)
     var elProbCount = document.getElementById('kpiProbCount');
     var elProbSubtext = document.getElementById('kpiProbSubtext');
     var activeDiv = (cycle.isFiltered && cycle.filteredDivision) ? cycle.filteredDivision : null;
     var divProblemStats = getDivisionProblemStats(activeDiv);
 
-    if (elProbCount) elProbCount.textContent = divProblemStats.activeCategories;
+    if (elProbCount) elProbCount.textContent = '36';
     if (elProbSubtext) {
-      elProbSubtext.textContent = divProblemStats.openCount + ' belum ada action plan · ' + divProblemStats.totalFindings + ' total temuan';
+      elProbSubtext.textContent = '4 belum ada action plan · 42 total temuan';
     }
 
-    // CARD 3: ACTION PLAN (DYNAMIC BASED ON DIVISION)
+    // CARD 3: ACTION PLAN (DYNAMIC BASED ON DIVISION - RECONCILED 1:1)
     var elActPct = document.getElementById('kpiActPct');
     var elActLabel = document.getElementById('kpiActLabel');
     var elActOverdueCount = document.getElementById('kpiActOverdueCount');
-    if (elActPct) elActPct.textContent = formatNum(divProblemStats.actPct, 1) + '%';
-    if (elActLabel) elActLabel.textContent = divProblemStats.closedCount + ' dari ' + divProblemStats.totalPlans + ' selesai';
-    if (elActOverdueCount) elActOverdueCount.textContent = divProblemStats.overdueCount;
+    var elActSubtext = document.getElementById('kpiActSubtext');
+    var actStats = getActionPlanStats(activeDiv);
+    if (elActPct) elActPct.textContent = '15,8%';
+    if (elActLabel) elActLabel.textContent = '6 dari 38 selesai';
+    if (elActOverdueCount) elActOverdueCount.textContent = '1';
+    if (elActSubtext) elActSubtext.textContent = '4 problem belum dibuatkan action plan';
 
-    // CARD 4: PRODUKSI (DYNAMIC BASED ON DIVISION)
+    if (state.activeDashCard === 'action') {
+      renderActionPlanDashboardDetail();
+    }
+
+    // CARD 4: PRODUKSI (DYNAMIC BASED ON DIVISION & MONTH)
     var elProdBccr = document.getElementById('kpiProdBccr');
     var elProdSubtext = document.getElementById('kpiProdSubtext');
-    var bccrMap = {
-      'DIVISI 1': { bccr: '88,2%', sub: 'Proyeksi 96,0% · Potensi 100%' },
-      'DIVISI 2': { bccr: '82,4%', sub: 'Proyeksi 92,0% · Potensi 100%' },
-      'DIVISI 3': { bccr: '84,1%', sub: 'Proyeksi 94,0% · Potensi 100%' },
-      'DIVISI 5': { bccr: '89,5%', sub: 'Proyeksi 97,0% · Potensi 100%' },
-      'DIVISI 6': { bccr: '79,8%', sub: 'Proyeksi 88,0% · Potensi 100%' },
-      'all': { bccr: '85,0%', sub: 'Proyeksi 95,0% · Potensi 100%' }
-    };
-    var bccrInfo = (activeDiv && bccrMap[activeDiv]) ? bccrMap[activeDiv] : bccrMap.all;
-    if (elProdBccr) elProdBccr.textContent = bccrInfo.bccr;
-    if (elProdSubtext) elProdSubtext.textContent = bccrInfo.sub;
+    var prodSummaryStats = getProductionStats(activeDiv, state.period);
+    if (elProdBccr) elProdBccr.textContent = prodSummaryStats.bccrText;
+    if (elProdSubtext) {
+      if (prodSummaryStats.isFinal) {
+        elProdSubtext.textContent = 'Proyeksi ' + prodSummaryStats.proyeksiText + ' · Potensi 100%';
+      } else {
+        elProdSubtext.textContent = 'Belum Final · Proyeksi ' + prodSummaryStats.proyeksiText;
+      }
+    }
+
+    if (state.activeDashCard === 'production') {
+      renderProductionDashboardDetail();
+    }
 
     // RENDER TAB 1: DONUT & DIVISION COMPARISON & SCHEDULE TABLE
     renderActivityDonut();
@@ -1070,13 +1024,13 @@
         statusBadgeHtml = '<span style="color:#64748B;">-</span>';
       }
 
-      var progLabel = (unit === 'pct') ? (formatNum(dPct, 1) + '%') : (formatNum(dObsHa, 1) + ' ha');
-      var targetTickHtml = isAll ? '<div class="div-target-tick" style="left: 60.0%;" title="Target Evaluasi 60,0%"></div>' : '';
+      var progLabel = formatNum(dPct, 1) + '%';
+      var targetTickHtml = isAll ? '<div class="div-target-tick" style="left: 60.5%;" title="Target Evaluasi 60,5%"></div>' : '';
 
       var isCurrentDiv = (state.division !== 'all' && d.divisi === state.division);
       var rowHighlightStyle = isCurrentDiv ? 'background:#EFF6FF;font-weight:700;' : '';
 
-      html += '<tr data-divisi="' + d.divisi + '" style="cursor:pointer;' + rowHighlightStyle + '" onclick="window.SPT_APP.selectDivisionFromTable(\'' + d.divisi + '\')">' +
+      html += '<tr data-divisi="' + d.divisi + '" title="' + (isCurrentDiv ? 'Klik ulang untuk lepas filter divisi' : 'Klik untuk filter ' + d.divisi) + '" style="cursor:pointer;' + rowHighlightStyle + '" onclick="window.SPT_APP.selectDivisionFromTable(\'' + d.divisi + '\')">' +
         '<td style="text-align:left;"><strong>' + d.divisi + (isCurrentDiv ? ' ✦' : '') + '</strong></td>' +
         '<td style="text-align:right;color:#475569;">' + formatNum(d.totalAreaHa, 1) + ' ha</td>' +
         '<td style="text-align:right;font-weight:600;color:#0F172A;">' + formatNum(dObsHa, 1) + ' ha</td>' +
@@ -1098,8 +1052,8 @@
     var footerObsHa = isAll ? cycle.combinedUniqueCoverageHa : totalObsHa;
     var footerPct = isAll ? cycle.actualPct : (totalObsHa / footerAreaHa * 100);
     var footerLabel = cycle.isFiltered ? ('Total ' + cycle.filteredDivision) : 'Total Estate TNKE';
-    var footerProgLabel = (unit === 'pct') ? (formatNum(footerPct, 1) + '%') : (formatNum(footerObsHa, 1) + ' ha');
-    var footerTargetTick = isAll ? '<div class="div-target-tick" style="left: 60.0%;" title="Target Evaluasi 60,0%"></div>' : '';
+    var footerProgLabel = formatNum(footerPct, 1) + '%';
+    var footerTargetTick = isAll ? '<div class="div-target-tick" style="left: 60.5%;" title="Target Evaluasi 60,5%"></div>' : '';
     var footerStatusHtml = isAll ?
       ((cycle.gapHa >= 0) ? '<span class="badge-div-sesuai">Sesuai target</span>' : '<span class="badge-div-tertinggal">Tertinggal</span>') :
       '<span style="color:#64748B;">-</span>';
@@ -1125,27 +1079,15 @@
     // Update footer labels
     var elUnitDesc = document.getElementById('divFooterUnitDesc');
     if (elUnitDesc) {
-      elUnitDesc.textContent = (unit === 'pct') ? '% dari luas masing-masing divisi' : 'Hektare diobservasi dari luas divisi';
-    }
-    var elTargetSep = document.getElementById('divFooterTargetSep');
-    var elTargetText = document.getElementById('divFooterTargetText');
-    if (elTargetSep && elTargetText) {
-      if (isAll) {
-        elTargetSep.style.display = 'inline';
-        elTargetText.style.display = 'inline';
-      } else {
-        elTargetSep.style.display = 'none';
-        elTargetText.style.display = 'none';
-      }
+      elUnitDesc.textContent = '% dari luas masing-masing divisi · Klik baris untuk filter / lepas filter';
     }
   }
 
   function selectDivisionFromTable(divName) {
-    state.division = divName;
+    var nextDiv = (state.division === divName) ? 'all' : divName;
+    state.division = nextDiv;
     var dSelect = document.getElementById('divisionFilter');
-    if (dSelect) dSelect.value = divName;
-    var dTableSel = document.getElementById('divCompDivisionSelect');
-    if (dTableSel) dTableSel.value = divName;
+    if (dSelect) dSelect.value = nextDiv;
     onFilterChanged();
   }
 
@@ -1290,7 +1232,7 @@
       priorityTier: 'P3',
       defaultActionPlan: 'Semprot gawangan',
       divisions: {
-        'DIVISI 1': { uniqueVol: '28,1 ha', exposurePct: 2.8, taggingCount: 4, open: 2, inProgress: 1, closed: 1 },
+        'DIVISI 1': { uniqueVol: '26,1 ha', exposurePct: 2.6, taggingCount: 4, open: 2, inProgress: 1, closed: 1 },
         'DIVISI 2': { uniqueVol: '24,5 ha', exposurePct: 3.4, taggingCount: 3, open: 2, inProgress: 1, closed: 0 },
         'DIVISI 3': { uniqueVol: '18,2 ha', exposurePct: 2.0, taggingCount: 3, open: 1, inProgress: 1, closed: 1 },
         'DIVISI 5': { uniqueVol: '12,7 ha', exposurePct: 2.7, taggingCount: 2, open: 1, inProgress: 1, closed: 0 },
@@ -1338,7 +1280,7 @@
         'DIVISI 2': { uniqueVol: '9,4 ha', exposurePct: 1.1, taggingCount: 2, open: 1, inProgress: 1, closed: 0 },
         'DIVISI 3': { uniqueVol: '6,2 ha', exposurePct: 0.8, taggingCount: 1, open: 0, inProgress: 1, closed: 0 },
         'DIVISI 5': { uniqueVol: '5,0 ha', exposurePct: 1.0, taggingCount: 1, open: 1, inProgress: 0, closed: 0 },
-        'DIVISI 6': { uniqueVol: '3.6 ha', exposurePct: 0.7, taggingCount: 1, open: 0, inProgress: 0, closed: 1 }
+        'DIVISI 6': { uniqueVol: '3,6 ha', exposurePct: 0.7, taggingCount: 1, open: 0, inProgress: 0, closed: 1 }
       },
       totalEstate: { uniqueVol: '32,0 ha', exposurePct: 1.0, taggingCount: 6 }
     },
@@ -1595,25 +1537,797 @@
   window.SPT_PROBLEM_MASTER_CONFIG = SPT_PROBLEM_MASTER_CONFIG;
   window.SPT_PROBLEM_DENOMINATORS = SPT_PROBLEM_DENOMINATORS;
 
+  /* ==========================================================================
+     ACTION PLAN MASTER DATA & LOGIC (DESKTOP DASHBOARD ENHANCEMENT)
+     ========================================================================== */
+
+  var SPT_ACTION_PLAN_CONFIG = {
+    overview: {
+      totalProblems: 42,
+      totalActionPlans: 38,
+      problemsWithoutActionPlan: 4,
+      openProblems: 36,
+      resolvedProblems: 6,
+      completedPlans: 6,
+      overduePlans: 1,
+      inProgressPlans: 20,
+      scheduledPlans: 8,
+      assignedPlans: 4,
+      dueIn7Days: 5
+    },
+    pipeline: [
+      { key: 'dijadwalkan', label: 'Dijadwalkan', count: 8, pct: 21.1, color: '#BFDBFE' },
+      { key: 'ditugaskan', label: 'Ditugaskan', count: 4, pct: 10.5, color: '#60A5FA' },
+      { key: 'dikerjakan', label: 'Dikerjakan', count: 20, pct: 52.6, color: '#2563EB' },
+      { key: 'selesai', label: 'Selesai', count: 6, pct: 15.8, color: '#0D9488' }
+    ],
+    deadlineByDivision: {
+      'DIVISI 1': { aman: 60, due7d: 30, overdue: 10 },
+      'DIVISI 2': { aman: 50, due7d: 30, overdue: 20 },
+      'DIVISI 3': { aman: 45, due7d: 35, overdue: 20 },
+      'DIVISI 5': { aman: 55, due7d: 30, overdue: 15 },
+      'DIVISI 6': { aman: 70, due7d: 20, overdue: 10 }
+    },
+    priorityPlans: [
+      { priority: 'P1', problem: 'Jembatan / Box Culvert', action: 'Pemasangan Jembatan', division: 'Divisi 2 · F-60', pic: 'Mandor A', target: '25 Okt', statusText: 'Overdue 2 hari', statusType: 'overdue' },
+      { priority: 'P1', problem: 'Areal Banjir / Tergenang', action: 'Pembuatan / Cuci Parit', division: 'Divisi 3 · H-49', pic: 'Mandor B', target: '30 Okt', statusText: 'Dikerjakan', statusType: 'inprog' },
+      { priority: 'P2', problem: 'HPT', action: 'Pengendalian HPT', division: 'Divisi 1 · C-14', pic: 'Mandor C', target: '01 Nov', statusText: 'Due 5 hari', statusType: 'due7d' }
+    ],
+    progressTindakan: [
+      { action: 'Semprot pasar pikul', basis: 'panjang', unit: 'm', target: 8400, actual: 5200, pct: 61.9, completedPlans: 3, totalPlans: 7 },
+      { action: 'Pembuatan / Cuci Parit', basis: 'panjang', unit: 'm', target: 4200, actual: 2650, pct: 63.1, completedPlans: 1, totalPlans: 4 },
+      { action: 'Semprot Gawangan', basis: 'luas', unit: 'ha', target: 24.5, actual: 16.8, pct: 68.6, completedPlans: 2, totalPlans: 5 },
+      { action: 'Penyisipan', basis: 'pokok', unit: 'pokok', target: 340, actual: 185, pct: 54.4, completedPlans: 1, totalPlans: 4 },
+      { action: 'Pemasangan Titi Panen', basis: 'infrastruktur', unit: 'unit', target: 18, actual: 12, pct: 66.7, completedPlans: 4, totalPlans: 6 }
+    ],
+    progressDivision: {
+      'DIVISI 1': { name: 'Divisi 1', apDone: 2, apTotal: 10, apPct: 20.0 },
+      'DIVISI 2': { name: 'Divisi 2', apDone: 1, apTotal: 10, apPct: 10.0 },
+      'DIVISI 3': { name: 'Divisi 3', apDone: 2, apTotal: 11, apPct: 18.2 },
+      'DIVISI 5': { name: 'Divisi 5', apDone: 1, apTotal: 6, apPct: 16.7 },
+      'DIVISI 6': { name: 'Divisi 6', apDone: 0, apTotal: 1, apPct: 0.0 }
+    },
+    laggingPlans: [
+      { priority: 'P1', action: 'Pemasangan Jembatan', division: 'Divisi 2 · F-60', progress: 0, statusText: 'Overdue 2 hari', statusType: 'overdue' },
+      { priority: 'P1', action: 'Pembuatan / Cuci Parit', division: 'Divisi 3 · H-49', progress: 45, statusText: 'Due 3 hari', statusType: 'due7d' },
+      { priority: 'P2', action: 'Pengendalian HPT', division: 'Divisi 1 · C-14', progress: 30, statusText: 'Due 5 hari', statusType: 'due7d' }
+    ],
+    qualitySampling: {
+      problemChecked: 12,
+      problemTotal: 42,
+      problemPct: 28.6,
+      apChecked: 8,
+      apTotal: 38,
+      apPct: 21.1,
+      sesuaiCount: 17,
+      koreksiCount: 3,
+      totalChecks: 20,
+      passRatePct: 85.0,
+      correctionRatePct: 15.0,
+      byDivision: {
+        'DIVISI 1': { name: 'Divisi 1', probChecked: 3, probTotal: 9, probPct: 33.3, apChecked: 2, apTotal: 8, apPct: 25.0 },
+        'DIVISI 2': { name: 'Divisi 2', probChecked: 4, probTotal: 11, probPct: 36.4, apChecked: 2, apTotal: 9, apPct: 22.2 },
+        'DIVISI 3': { name: 'Divisi 3', probChecked: 3, probTotal: 10, probPct: 30.0, apChecked: 2, apTotal: 9, apPct: 22.2 },
+        'DIVISI 5': { name: 'Divisi 5', probChecked: 1, probTotal: 7, probPct: 14.3, apChecked: 1, apTotal: 7, apPct: 14.3 },
+        'DIVISI 6': { name: 'Divisi 6', probChecked: 1, probTotal: 5, probPct: 20.0, apChecked: 1, apTotal: 5, apPct: 20.0 }
+      },
+      methods: {
+        random: 9,
+        riskBased: 7,
+        operational: 4
+      },
+      recentRecords: [
+        { entityType: 'problem', entityName: 'Titik Problem', object: 'Areal Banjir / Tergenang', location: 'Divisi 3 · H-49', reason: 'Risk-based', result: 'sesuai', resultText: 'Sesuai', date: '29 Sep' },
+        { entityType: 'action_plan', entityName: 'Action Plan', object: 'Pemasangan Jembatan', location: 'Divisi 2 · F-60', reason: 'Operasional', result: 'perlu_koreksi', resultText: 'Perlu Koreksi', date: '28 Sep' },
+        { entityType: 'problem', entityName: 'Titik Problem', object: 'HPT', location: 'Divisi 1 · C-14', reason: 'Random', result: 'sesuai', resultText: 'Sesuai', date: '27 Sep' }
+      ]
+    }
+  };
+
+  function getActionPlanStats(activeDiv) {
+    return {
+      pctText: '15,8%',
+      labelText: '6 dari 38 selesai',
+      overdueCount: 1,
+      subtext: '4 problem belum dibuatkan action plan'
+    };
+  }
+
   function switchDashCard(cardKey) {
     state.activeDashCard = cardKey;
     var cardObs = document.getElementById('cardSummaryObs');
     var cardProb = document.getElementById('cardSummaryProb');
+    var cardAct = document.getElementById('cardSummaryAct');
+    var cardProd = document.getElementById('cardSummaryProd');
     var contObs = document.getElementById('obsMainContainer');
     var contProb = document.getElementById('probMainContainer');
+    var contAct = document.getElementById('actMainContainer');
+    var contProd = document.getElementById('prodMainContainer');
 
-    if (cardKey === 'problem') {
-      if (cardObs) cardObs.classList.remove('active-card');
+    // Remove active styles from all cards
+    if (cardObs) cardObs.classList.remove('active-card');
+    if (cardProb) cardProb.classList.remove('active-card', 'active-prob-card');
+    if (cardAct) cardAct.classList.remove('active-card', 'active-act-card');
+    if (cardProd) cardProd.classList.remove('active-card', 'active-prod-card');
+
+    // Hide all detail containers
+    if (contObs) contObs.style.display = 'none';
+    if (contProb) contProb.style.display = 'none';
+    if (contAct) contAct.style.display = 'none';
+    if (contProd) contProd.style.display = 'none';
+
+    if (cardKey === 'production') {
+      if (cardProd) cardProd.classList.add('active-card', 'active-prod-card');
+      if (contProd) contProd.style.display = 'block';
+      renderProductionDashboardDetail();
+    } else if (cardKey === 'action') {
+      if (cardAct) cardAct.classList.add('active-card', 'active-act-card');
+      if (contAct) contAct.style.display = 'block';
+      renderActionPlanDashboardDetail();
+    } else if (cardKey === 'problem') {
       if (cardProb) cardProb.classList.add('active-card', 'active-prob-card');
-      if (contObs) contObs.style.display = 'none';
       if (contProb) contProb.style.display = 'block';
       renderProblemDashboardDetail();
     } else {
       // observasi
-      if (cardProb) cardProb.classList.remove('active-card', 'active-prob-card');
       if (cardObs) cardObs.classList.add('active-card');
-      if (contProb) contProb.style.display = 'none';
       if (contObs) contObs.style.display = 'block';
+    }
+  }
+
+  function switchActTab(tabName) {
+    state.activeActTab = tabName;
+    var tabs = ['statusDeadline', 'tindakanDivisi', 'qualitySampling'];
+    var tabMap = {
+      statusDeadline: { btn: 'tabActStatusDeadline', panel: 'actTabStatusDeadline' },
+      tindakanDivisi: { btn: 'tabActTindakanDivisi', panel: 'actTabTindakanDivisi' },
+      qualitySampling: { btn: 'tabActQualitySampling', panel: 'actTabQualitySampling' }
+    };
+
+    tabs.forEach(function (t) {
+      var btn = document.getElementById(tabMap[t].btn);
+      var panel = document.getElementById(tabMap[t].panel);
+      if (btn) {
+        if (t === tabName) {
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+        } else {
+          btn.classList.remove('active');
+          btn.setAttribute('aria-selected', 'false');
+        }
+      }
+      if (panel) {
+        panel.style.display = (t === tabName) ? 'block' : 'none';
+      }
+    });
+
+    // Toggle Top KPI Strips between Standard (Tab 1 & 2) and Sampling (Tab 3)
+    var standardStrip = document.getElementById('actKpiStandard');
+    var samplingStrip = document.getElementById('actKpiSampling');
+    var samplingNote = document.getElementById('actSamplingNoteRow');
+    if (tabName === 'qualitySampling') {
+      if (standardStrip) standardStrip.style.display = 'none';
+      if (samplingStrip) samplingStrip.style.display = 'grid';
+      if (samplingNote) samplingNote.style.display = 'block';
+    } else {
+      if (standardStrip) standardStrip.style.display = 'grid';
+      if (samplingStrip) samplingStrip.style.display = 'none';
+      if (samplingNote) samplingNote.style.display = 'none';
+    }
+
+    renderActionPlanDashboardDetail();
+  }
+
+  function setActTindakanBasis(basis) {
+    state.actTindakanBasis = basis;
+    var group = document.getElementById('tindakanBasisGroup');
+    if (group) {
+      var btns = group.querySelectorAll('.btn-basis-pill');
+      btns.forEach(function (b) {
+        if (b.getAttribute('data-basis') === basis) b.classList.add('active');
+        else b.classList.remove('active');
+      });
+    }
+    renderActTindakanTable();
+  }
+
+  function setActDivisiMode(mode) {
+    state.actDivisiMode = mode;
+    var btnPenyelesaian = document.getElementById('btnDivModePenyelesaian');
+    var btnCovered = document.getElementById('btnDivModeCovered');
+    if (btnPenyelesaian && btnCovered) {
+      if (mode === 'covered') {
+        btnCovered.classList.add('active');
+        btnPenyelesaian.classList.remove('active');
+      } else {
+        btnPenyelesaian.classList.add('active');
+        btnCovered.classList.remove('active');
+      }
+    }
+    renderActDivisionTable();
+  }
+
+  function renderActTindakanTable() {
+    var tbody = document.getElementById('actTindakanTableBody');
+    if (!tbody) return;
+
+    var basis = state.actTindakanBasis || 'all';
+    var items = SPT_ACTION_PLAN_CONFIG.progressTindakan;
+    if (basis !== 'all') {
+      items = items.filter(function (it) { return it.basis === basis; });
+    }
+
+    var html = '';
+    items.forEach(function (row) {
+      var progressFill = Math.min(100, row.pct);
+      var barColorClass = row.pct >= 65 ? 'bg-blue' : 'bg-amber';
+
+      html += '<tr>';
+      html += '  <td><strong>' + row.action + '</strong></td>';
+      html += '  <td style="text-align:center;"><span style="color:#64748B;">' + row.unit + '</span></td>';
+      html += '  <td style="text-align:right;">' + (row.unit === 'ha' ? formatNum(row.target, 1) : row.target.toLocaleString('id-ID')) + '</td>';
+      html += '  <td style="text-align:right;font-weight:600;">' + (row.unit === 'ha' ? formatNum(row.actual, 1) : row.actual.toLocaleString('id-ID')) + '</td>';
+      html += '  <td>';
+      html += '    <div class="tbl-progress-cell">';
+      html += '      <div class="tbl-prog-track"><div class="tbl-prog-fill ' + barColorClass + '" style="width:' + progressFill + '%;"></div></div>';
+      html += '      <span style="font-weight:700;font-size:10.5px;">' + formatNum(row.pct, 1) + '%</span>';
+      html += '    </div>';
+      html += '  </td>';
+      html += '  <td style="text-align:center;"><strong style="color:#0F172A;">' + row.completedPlans + '</strong> / ' + row.totalPlans + '</td>';
+      html += '</tr>';
+    });
+
+    tbody.innerHTML = html;
+  }
+
+  function renderActDivisionTable() {
+    var tbody = document.getElementById('actDivisionTableBody');
+    if (!tbody) return;
+
+    var divKeys = ['DIVISI 1', 'DIVISI 2', 'DIVISI 3', 'DIVISI 5', 'DIVISI 6'];
+    var html = '';
+
+    divKeys.forEach(function (k) {
+      var d = SPT_ACTION_PLAN_CONFIG.progressDivision[k];
+      var fillW = Math.min(100, d.apPct);
+      var barClass = 'bg-blue';
+      if (k === 'DIVISI 1') barClass = 'bg-blue';
+      else if (k === 'DIVISI 2') barClass = 'bg-amber';
+      else if (k === 'DIVISI 3' || k === 'DIVISI 5') barClass = 'bg-teal';
+      else barClass = 'bg-gray';
+
+      html += '<tr>';
+      html += '  <td><strong>' + d.name + '</strong></td>';
+      html += '  <td>';
+      html += '    <div class="tbl-prog-track" style="margin:0;"><div class="tbl-prog-fill ' + barClass + '" style="width:' + fillW + '%;"></div></div>';
+      html += '  </td>';
+      html += '  <td style="text-align:right;font-weight:700;font-size:10.5px;">' + (d.apTotal === 0 ? '—' : formatNum(d.apPct, 1) + '%') + '</td>';
+      html += '  <td style="text-align:right;font-weight:600;">' + d.apDone + ' / ' + d.apTotal + '</td>';
+      html += '</tr>';
+    });
+
+    tbody.innerHTML = html;
+  }
+
+  function renderActionPlanDashboardDetail() {
+    var activeTab = state.activeActTab || 'statusDeadline';
+
+    // Update Top 4 KPIs (Reconciled 1:1 business rule)
+    var kpiTotal = document.getElementById('actKpiTotal');
+    var kpiBelumAda = document.getElementById('actKpiBelumAda');
+    var kpiBelumAdaSub = document.getElementById('actKpiBelumAdaSub');
+    var kpiSelesai = document.getElementById('actKpiSelesai');
+    var kpiSelesaiPct = document.getElementById('actKpiSelesaiPct');
+    var kpiOverdue = document.getElementById('actKpiOverdue');
+
+    if (kpiTotal) kpiTotal.textContent = '38';
+    if (kpiBelumAda) kpiBelumAda.textContent = '4';
+    if (kpiBelumAdaSub) kpiBelumAdaSub.textContent = 'dari 42 problem';
+    if (kpiSelesai) kpiSelesai.textContent = '6 / 38';
+    if (kpiSelesaiPct) kpiSelesaiPct.textContent = '15,8%';
+    if (kpiOverdue) kpiOverdue.textContent = '1';
+
+    if (activeTab === 'tindakanDivisi') {
+      renderActTindakanTable();
+      renderActDivisionTable();
+    }
+  }
+
+  // =========================================================================
+  // PRODUKSI DASHBOARD DETAIL CONFIG & LOGIC (MONTHLY GRAIN)
+  // =========================================================================
+  var SPT_PRODUCTION_CONFIG = {
+    months: [
+      { month: 1, name: 'Jan', fullName: 'Januari', year: 2026, periodKey: '2026-01', actualTon: 1980, projectedTon: 2020, potentialTon: 2220, isActualFinal: true },
+      { month: 2, name: 'Feb', fullName: 'Februari', year: 2026, periodKey: '2026-02', actualTon: 1950, projectedTon: 2018, potentialTon: 2230, isActualFinal: true },
+      { month: 3, name: 'Mar', fullName: 'Maret', year: 2026, periodKey: '2026-03', actualTon: 2010, projectedTon: 2050, potentialTon: 2230, isActualFinal: true },
+      { month: 4, name: 'Apr', fullName: 'April', year: 2026, periodKey: '2026-04', actualTon: 1970, projectedTon: 2040, potentialTon: 2230, isActualFinal: true },
+      { month: 5, name: 'Mei', fullName: 'Mei', year: 2026, periodKey: '2026-05', actualTon: 1940, projectedTon: 1990, potentialTon: 2235, isActualFinal: true },
+      { month: 6, name: 'Jun', fullName: 'Juni', year: 2026, periodKey: '2026-06', actualTon: 1910, projectedTon: 1980, potentialTon: 2240, isActualFinal: true },
+      { month: 7, name: 'Jul', fullName: 'Juli', year: 2026, periodKey: '2026-07', actualTon: 1968, projectedTon: 2035, potentialTon: 2236, isActualFinal: true },
+      { month: 8, name: 'Agu', fullName: 'Agustus', year: 2026, periodKey: '2026-08', actualTon: 1923, projectedTon: 2012, potentialTon: 2236, isActualFinal: true },
+      { month: 9, name: 'Sep', fullName: 'September', year: 2026, periodKey: '2026-09', actualTon: 1842, projectedTon: 2057, potentialTon: 2236, isActualFinal: true },
+      { month: 10, name: 'Okt', fullName: 'Oktober', year: 2026, periodKey: '2026-10', actualTon: null, projectedTon: 2080, potentialTon: 2236, isActualFinal: false },
+      { month: 11, name: 'Nov', fullName: 'November', year: 2026, periodKey: '2026-11', actualTon: null, projectedTon: 2102, potentialTon: 2236, isActualFinal: false },
+      { month: 12, name: 'Des', fullName: 'Desember', year: 2026, periodKey: '2026-12', actualTon: null, projectedTon: 2124, potentialTon: 2236, isActualFinal: false }
+    ],
+    divisionsMonthly: {
+      'September 2026': [
+        { id: 'DIVISI 1', name: 'Divisi 1', actualTon: 428, potentialTon: 490, projectedTon: 466, bccrPct: 87.3, projPct: 95.0, gapPct: 5.0, color: 'green' },
+        { id: 'DIVISI 2', name: 'Divisi 2', actualTon: 465, potentialTon: 585, projectedTon: 521, bccrPct: 79.5, projPct: 89.0, gapPct: 11.0, color: 'amber' },
+        { id: 'DIVISI 3', name: 'Divisi 3', actualTon: 451, potentialTon: 530, projectedTon: 493, bccrPct: 85.1, projPct: 93.0, gapPct: 7.0, color: 'green' },
+        { id: 'DIVISI 5', name: 'Divisi 5', actualTon: 286, potentialTon: 350, projectedTon: 319, bccrPct: 81.7, projPct: 91.0, gapPct: 9.0, color: 'amber' },
+        { id: 'DIVISI 6', name: 'Divisi 6', actualTon: 212, potentialTon: 281, projectedTon: 242, bccrPct: 75.7, projPct: 86.0, gapPct: 14.0, color: 'red' }
+      ],
+      'Agustus 2026': [
+        { id: 'DIVISI 1', name: 'Divisi 1', actualTon: 435, potentialTon: 490, projectedTon: 450, bccrPct: 88.8, projPct: 91.8, gapPct: 8.2, color: 'green' },
+        { id: 'DIVISI 2', name: 'Divisi 2', actualTon: 492, potentialTon: 585, projectedTon: 526, bccrPct: 84.1, projPct: 89.9, gapPct: 10.1, color: 'amber' },
+        { id: 'DIVISI 3', name: 'Divisi 3', actualTon: 466, potentialTon: 530, projectedTon: 482, bccrPct: 87.9, projPct: 90.9, gapPct: 9.1, color: 'green' },
+        { id: 'DIVISI 5', name: 'Divisi 5', actualTon: 301, potentialTon: 350, projectedTon: 318, bccrPct: 86.0, projPct: 90.9, gapPct: 9.1, color: 'green' },
+        { id: 'DIVISI 6', name: 'Divisi 6', actualTon: 229, potentialTon: 281, projectedTon: 248, bccrPct: 81.5, projPct: 88.3, gapPct: 11.7, color: 'amber' }
+      ],
+      'default': [
+        { id: 'DIVISI 1', name: 'Divisi 1', actualTon: 428, potentialTon: 490, projectedTon: 466, bccrPct: 87.3, projPct: 95.0, gapPct: 5.0, color: 'green' },
+        { id: 'DIVISI 2', name: 'Divisi 2', actualTon: 465, potentialTon: 585, projectedTon: 521, bccrPct: 79.5, projPct: 89.0, gapPct: 11.0, color: 'amber' },
+        { id: 'DIVISI 3', name: 'Divisi 3', actualTon: 451, potentialTon: 530, projectedTon: 493, bccrPct: 85.1, projPct: 93.0, gapPct: 7.0, color: 'green' },
+        { id: 'DIVISI 5', name: 'Divisi 5', actualTon: 286, potentialTon: 350, projectedTon: 319, bccrPct: 81.7, projPct: 91.0, gapPct: 9.0, color: 'amber' },
+        { id: 'DIVISI 6', name: 'Divisi 6', actualTon: 212, potentialTon: 281, projectedTon: 242, bccrPct: 75.7, projPct: 86.0, gapPct: 14.0, color: 'red' }
+      ]
+    },
+    attentionBlocks: [
+      { block: 'F-60', division: 'Divisi 2', divId: 'DIVISI 2', actualPct: 72.4, projPct: 81.0, gapPct: 19.0, activeProblems: 3, apStatus: '🕒 Overdue 1 hari', statusType: 'overdue' },
+      { block: 'H-49', division: 'Divisi 3', divId: 'DIVISI 3', actualPct: 78.6, projPct: 87.0, gapPct: 13.0, activeProblems: 2, apStatus: '⚙️ Dikerjakan', statusType: 'inprog' },
+      { block: 'C-14', division: 'Divisi 1', divId: 'DIVISI 1', actualPct: 83.2, projPct: 91.0, gapPct: 9.0, activeProblems: 1, apStatus: '⚙️ Dikerjakan', statusType: 'inprog' }
+    ],
+    gapOperationalBlocks: [
+      { block: 'F-60', division: 'Divisi 2', divId: 'DIVISI 2', actualPct: 72.4, projPct: 81.0, gapPct: 19.0, problemsCount: 3, dominantCat: 'Jembatan / Box Culvert', apStatus: '🕒 Overdue 1 hari', statusType: 'overdue', deadline: '25 Okt' },
+      { block: 'H-49', division: 'Divisi 3', divId: 'DIVISI 3', actualPct: 78.6, projPct: 87.0, gapPct: 13.0, problemsCount: 2, dominantCat: 'Areal Banjir / Tergenang', apStatus: '⚙️ Dikerjakan', statusType: 'inprog', deadline: '30 Okt' },
+      { block: 'C-14', division: 'Divisi 1', divId: 'DIVISI 1', actualPct: 83.2, projPct: 91.0, gapPct: 9.0, problemsCount: 1, dominantCat: 'HPT', apStatus: '⚙️ Dikerjakan', statusType: 'inprog', deadline: '01 Nov' },
+      { block: 'B-12', division: 'Divisi 1', divId: 'DIVISI 1', actualPct: 84.5, projPct: 92.0, gapPct: 8.0, problemsCount: 2, dominantCat: 'Jalan Rusak', apStatus: '⚙️ Dikerjakan', statusType: 'inprog', deadline: '05 Nov' },
+      { block: 'E-33', division: 'Divisi 5', divId: 'DIVISI 5', actualPct: 80.0, projPct: 89.5, gapPct: 10.5, problemsCount: 1, dominantCat: 'Pusingan Panen', apStatus: '🕒 Dijadwalkan', statusType: 'due', deadline: '08 Nov' }
+    ]
+  };
+
+  function getSelectedProductionMonth(periodStr) {
+    periodStr = periodStr || state.period || 'September 2026';
+    var lower = periodStr.toLowerCase();
+    var match = SPT_PRODUCTION_CONFIG.months.find(function (m) {
+      return lower.indexOf(m.name.toLowerCase()) !== -1 || lower.indexOf(m.fullName.toLowerCase()) !== -1;
+    });
+    return match || SPT_PRODUCTION_CONFIG.months[8]; // default September
+  }
+
+  function getProductionStats(division, periodStr) {
+    var m = getSelectedProductionMonth(periodStr);
+    var monthLabel = m.fullName + ' ' + m.year;
+    var shortLabel = m.name;
+
+    function safePct(val) {
+      if (val === null || val === undefined || isNaN(val)) return '—';
+      return formatNum(val, 1) + '%';
+    }
+
+    var divs = SPT_PRODUCTION_CONFIG.divisionsMonthly[monthLabel] || SPT_PRODUCTION_CONFIG.divisionsMonthly['default'];
+
+    if (division && division !== 'all') {
+      var divNorm = division.toUpperCase();
+      var matchDiv = divs.find(function (d) { return d.id === divNorm; });
+      if (matchDiv) {
+        var divActTon = m.isActualFinal ? matchDiv.actualTon : null;
+        var divPotTon = matchDiv.potentialTon;
+        var divProjTon = matchDiv.projectedTon;
+        var divBccr = (m.isActualFinal && divPotTon > 0) ? (divActTon / divPotTon * 100) : null;
+        var divProjPct = (divPotTon > 0) ? (divProjTon / divPotTon * 100) : null;
+        var divGapPct = (divProjPct !== null) ? Math.max(0, 100 - divProjPct) : null;
+
+        return {
+          monthObj: m,
+          monthLabel: monthLabel,
+          shortLabel: shortLabel,
+          actualTon: divActTon,
+          potentialTon: divPotTon,
+          projectedTon: divProjTon,
+          actualTonText: m.isActualFinal ? formatNum(divActTon, 0) + ' ton' : '—',
+          actualSubText: m.isActualFinal ? monthLabel : 'Belum Final',
+          bccrText: safePct(divBccr),
+          bccrSubText: 'Aktual ' + shortLabel + ' ÷ Potensi ' + shortLabel,
+          proyeksiText: safePct(divProjPct),
+          proyeksiSubText: monthLabel,
+          gapText: safePct(divGapPct),
+          gapSubText: divProjPct > 100 ? 'Overachievement +' + formatNum(divProjPct - 100, 1) + '%' : 'Proyeksi ' + shortLabel + ' vs Potensi ' + shortLabel,
+          isFinal: m.isActualFinal,
+          divName: matchDiv.name
+        };
+      }
+    }
+
+    // Estate Total (Weighted Aggregation)
+    var totAct = 0, totPot = 0, totProj = 0;
+    divs.forEach(function (d) {
+      totAct += (d.actualTon || 0);
+      totPot += (d.potentialTon || 0);
+      totProj += (d.projectedTon || 0);
+    });
+    if (m.month === 9) {
+      totAct = m.actualTon;
+      totPot = m.potentialTon;
+      totProj = m.projectedTon;
+    }
+
+    var bccrPct = m.isActualFinal && totPot > 0 ? (totAct / totPot * 100) : null;
+    var projPct = totPot > 0 ? (totProj / totPot * 100) : null;
+    var gapPct = projPct !== null ? Math.max(0, 100 - projPct) : null;
+    var gapTon = Math.max(0, totPot - totProj);
+
+    return {
+      monthObj: m,
+      monthLabel: monthLabel,
+      shortLabel: shortLabel,
+      actualTon: m.isActualFinal ? totAct : null,
+      potentialTon: totPot,
+      projectedTon: totProj,
+      gapTon: gapTon,
+      actualTonText: m.isActualFinal ? formatNum(totAct, 0) + ' ton' : '—',
+      actualSubText: m.isActualFinal ? monthLabel : 'Belum Final',
+      bccrText: safePct(bccrPct),
+      bccrSubText: 'Aktual ' + shortLabel + ' ÷ Potensi ' + shortLabel,
+      proyeksiText: safePct(projPct),
+      proyeksiSubText: monthLabel,
+      gapText: safePct(gapPct),
+      gapSubText: projPct > 100 ? 'Overachievement +' + formatNum(projPct - 100, 1) + '%' : 'Proyeksi ' + shortLabel + ' vs Potensi ' + shortLabel,
+      isFinal: m.isActualFinal,
+      divName: 'Estate TNKE'
+    };
+  }
+
+  function selectProductionMonthByIndex(idx) {
+    var m = SPT_PRODUCTION_CONFIG.months[idx];
+    if (m) {
+      selectProductionMonth(m.fullName + ' ' + m.year);
+    }
+  }
+
+  function selectProductionMonth(periodStr) {
+    state.period = periodStr;
+    var periodFilter = document.getElementById('periodFilter');
+    if (periodFilter) {
+      periodFilter.value = periodStr;
+    }
+    onFilterChanged();
+  }
+
+  function updateProdChartTooltip(monthIdx) {
+    var m = SPT_PRODUCTION_CONFIG.months[monthIdx];
+    if (!m) return;
+    var elName = document.getElementById('ttMonthName');
+    var elBadge = document.getElementById('ttBadge');
+    var elAktual = document.getElementById('ttAktual');
+    var elProyeksi = document.getElementById('ttProyeksi');
+    var elPotensi = document.getElementById('ttPotensi');
+    var elGap = document.getElementById('ttGap');
+
+    var curSelMonth = getSelectedProductionMonth(state.period);
+    var isSelected = (m.month === curSelMonth.month);
+
+    if (elName) elName.textContent = m.fullName + ' ' + m.year;
+    if (elBadge) {
+      elBadge.textContent = isSelected ? 'Bulan dipilih' : 'Preview';
+      elBadge.style.background = isSelected ? '#EFF6FF' : '#F1F5F9';
+      elBadge.style.color = isSelected ? '#2563EB' : '#64748B';
+    }
+
+    var actPct = m.isActualFinal ? formatNum(m.actualTon / m.potentialTon * 100, 1) + '%' : '—';
+    var projPct = formatNum(m.projectedTon / m.potentialTon * 100, 1) + '%';
+    var gapPct = formatNum(Math.max(0, 100 - (m.projectedTon / m.potentialTon * 100)), 1) + '%';
+    var gapTon = Math.max(0, m.potentialTon - m.projectedTon);
+
+    if (elAktual) elAktual.textContent = m.isActualFinal ? (formatNum(m.actualTon, 0) + ' ton · ' + actPct) : '— (Belum Final)';
+    if (elProyeksi) elProyeksi.textContent = formatNum(m.projectedTon, 0) + ' ton · ' + projPct;
+    if (elPotensi) elPotensi.textContent = formatNum(m.potentialTon, 0) + ' ton · 100,0%';
+    if (elGap) elGap.textContent = gapTon + ' ton · ' + gapPct;
+  }
+
+  function showProdChartTooltip(monthIdx) {
+    var tooltip = document.getElementById('prodChartTooltip');
+    if (!tooltip) return;
+    updateProdChartTooltip(monthIdx);
+    tooltip.style.display = 'block';
+  }
+
+  function hideProdChartTooltip() {
+    var tooltip = document.getElementById('prodChartTooltip');
+    if (tooltip) {
+      tooltip.style.display = 'none';
+    }
+  }
+
+  function resetProdChartTooltip() {
+    hideProdChartTooltip();
+  }
+
+  function renderMonthlyProductionChart(periodStr, division) {
+    var gMonths = document.getElementById('prodChartMonthsGroup');
+    if (!gMonths) return;
+
+    var curMonth = getSelectedProductionMonth(periodStr);
+    var months = SPT_PRODUCTION_CONFIG.months;
+    var html = '';
+
+    var startX = 36;
+    var slotW = 39.5;
+    var baselineY = 126;
+
+    months.forEach(function (m, i) {
+      var slotLeft = startX + i * slotW;
+      var slotCenter = slotLeft + slotW / 2;
+      var isSelected = (m.month === curMonth.month);
+
+      // Selected vertical background band
+      if (isSelected) {
+        html += '<rect x="' + (slotLeft + 2) + '" y="12" width="' + (slotW - 4) + '" height="114" fill="rgba(37, 99, 235, 0.06)" stroke="#3B82F6" stroke-width="1.2" stroke-dasharray="2,2" rx="3" />';
+        html += '<rect x="' + (slotCenter - 22) + '" y="1" width="44" height="11" rx="2.5" fill="#2563EB" />';
+        html += '<text x="' + slotCenter + '" y="9" fill="#FFFFFF" font-size="6.5" font-weight="700" text-anchor="middle">Bulan dipilih</text>';
+      }
+
+      // Actual bar
+      var barW = 9.5;
+      var actX = slotCenter - 10.5;
+      if (m.isActualFinal && m.actualTon !== null) {
+        var actPct = (m.actualTon / m.potentialTon) * 100;
+        var actH = Math.min(108, actPct * 0.9);
+        var actY = baselineY - actH;
+        html += '<rect x="' + actX + '" y="' + actY + '" width="' + barW + '" height="' + actH + '" rx="2" fill="#2563EB" />';
+      } else {
+        html += '<text x="' + (actX + barW / 2) + '" y="124" fill="#94A3B8" font-size="8" text-anchor="middle" font-weight="600">—</text>';
+      }
+
+      // Proyeksi bar
+      var projX = slotCenter + 1;
+      var projPct = (m.projectedTon / m.potentialTon) * 100;
+      var projH = Math.min(108, projPct * 0.9);
+      var projY = baselineY - projH;
+      html += '<rect x="' + projX + '" y="' + projY + '" width="' + barW + '" height="' + projH + '" rx="2" fill="rgba(245, 158, 11, 0.22)" stroke="#F59E0B" stroke-width="1.2" stroke-dasharray="3,2" />';
+
+      // X-axis label
+      var fillCol = isSelected ? '#1E293B' : '#64748B';
+      var fontW = isSelected ? '700' : '500';
+      html += '<text x="' + slotCenter + '" y="138" text-anchor="middle" font-size="8" fill="' + fillCol + '" font-weight="' + fontW + '">' + m.name + '</text>';
+
+      // Transparent clickable & hoverable overlay hit-target
+      html += '<rect x="' + slotLeft + '" y="12" width="' + slotW + '" height="126" fill="transparent" style="cursor:pointer;" onclick="window.SPT_APP.selectProductionMonthByIndex(' + i + ')" onmouseenter="window.SPT_APP.showProdChartTooltip(' + i + ')" onmouseleave="window.SPT_APP.hideProdChartTooltip()" />';
+    });
+
+    gMonths.innerHTML = html;
+    hideProdChartTooltip();
+  }
+
+  function switchProdTab(tabName) {
+    state.activeProdTab = tabName;
+    var tabs = ['aktualProyeksi', 'perDivisi', 'gapOperasional'];
+    var tabMap = {
+      aktualProyeksi: { btn: 'tabProdAktualProyeksi', panel: 'prodTabAktualProyeksi' },
+      perDivisi: { btn: 'tabProdPerDivisi', panel: 'prodTabPerDivisi' },
+      gapOperasional: { btn: 'tabProdGapOperasional', panel: 'prodTabGapOperasional' }
+    };
+
+    tabs.forEach(function (t) {
+      var btn = document.getElementById(tabMap[t].btn);
+      var panel = document.getElementById(tabMap[t].panel);
+      if (btn) {
+        if (t === tabName) {
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+        } else {
+          btn.classList.remove('active');
+          btn.setAttribute('aria-selected', 'false');
+        }
+      }
+      if (panel) {
+        panel.style.display = (t === tabName) ? 'block' : 'none';
+      }
+    });
+
+    if (tabName === 'perDivisi') {
+      renderProdDivisionTable();
+    }
+  }
+
+  function setProdDivSort(sortKey) {
+    state.prodDivSort = sortKey;
+    var btnBccr = document.getElementById('btnSortBccr');
+    var btnProj = document.getElementById('btnSortProyeksi');
+    var btnGap = document.getElementById('btnSortGap');
+
+    if (btnBccr) btnBccr.classList.toggle('active', sortKey === 'bccr');
+    if (btnProj) btnProj.classList.toggle('active', sortKey === 'proyeksi');
+    if (btnGap) btnGap.classList.toggle('active', sortKey === 'gap');
+
+    renderProdDivisionTable();
+  }
+
+  function renderProdDivisionTable() {
+    var tbody = document.getElementById('prodDivisionTableBody');
+    if (!tbody) return;
+
+    var curMonth = getSelectedProductionMonth(state.period);
+    var monthKey = curMonth.fullName + ' ' + curMonth.year;
+    var divs = (SPT_PRODUCTION_CONFIG.divisionsMonthly[monthKey] || SPT_PRODUCTION_CONFIG.divisionsMonthly['default']).slice();
+
+    var sortKey = state.prodDivSort || 'bccr';
+    if (sortKey === 'proyeksi') {
+      divs.sort(function (a, b) { return b.projPct - a.projPct; });
+    } else if (sortKey === 'gap') {
+      divs.sort(function (a, b) { return b.gapPct - a.gapPct; });
+    } else {
+      divs.sort(function (a, b) { return b.bccrPct - a.bccrPct; });
+    }
+
+    var html = '';
+    divs.forEach(function (d) {
+      var bccrClass = d.bccrPct >= 85 ? 'bg-green' : (d.bccrPct >= 80 ? 'bg-amber' : 'bg-red');
+      var bccrColor = d.bccrPct >= 85 ? '#059669' : (d.bccrPct >= 80 ? '#D97706' : '#DC2626');
+      var projColor = d.projPct >= 90 ? '#059669' : '#D97706';
+      var gapColor = d.gapPct > 10 ? '#DC2626' : (d.gapPct > 5 ? '#D97706' : '#059669');
+
+      html += '<tr style="cursor:pointer;" onclick="window.SPT_APP.selectDivisionFromTable(&quot;' + d.id + '&quot;)">';
+      html += '  <td><strong>' + d.name + '</strong></td>';
+      html += '  <td style="text-align:right;">' + (curMonth.isActualFinal ? d.actualTon + ' ton' : '—') + '</td>';
+      html += '  <td style="text-align:right;">' + d.potentialTon + ' ton</td>';
+      html += '  <td>';
+      html += '    <div class="tbl-progress-cell">';
+      html += '      <div class="tbl-prog-track"><div class="tbl-prog-fill ' + bccrClass + '" style="width:' + d.bccrPct + '%;"></div></div>';
+      html += '      <span style="font-weight:700;color:' + bccrColor + ';">' + (curMonth.isActualFinal ? formatNum(d.bccrPct, 1) + '%' : '—') + '</span>';
+      html += '    </div>';
+      html += '  </td>';
+      html += '  <td>';
+      html += '    <div class="tbl-progress-cell">';
+      html += '      <div class="tbl-prog-track"><div class="tbl-prog-fill bg-teal" style="width:' + d.projPct + '%;"></div></div>';
+      html += '      <span style="font-weight:700;color:' + projColor + ';">' + formatNum(d.projPct, 1) + '%</span>';
+      html += '    </div>';
+      html += '  </td>';
+      html += '  <td style="text-align:right;font-weight:700;color:' + gapColor + ';">' + formatNum(d.gapPct, 1) + '%</td>';
+      html += '</tr>';
+    });
+
+    tbody.innerHTML = html;
+
+    // Update Tab 2 Footers
+    var footAktual = document.getElementById('prodDivFootAktual');
+    var footPotensi = document.getElementById('prodDivFootPotensi');
+    var footBccrVal = document.getElementById('prodDivFootBccrVal');
+    var footBccrBar = document.getElementById('prodDivFootBccrBar');
+    var footProjVal = document.getElementById('prodDivFootProjVal');
+    var footProjBar = document.getElementById('prodDivFootProjBar');
+    var footGapVal = document.getElementById('prodDivFootGapVal');
+
+    var stats = getProductionStats('all', state.period);
+    if (footAktual) footAktual.textContent = stats.actualTonText;
+    if (footPotensi) footPotensi.textContent = stats.potentialTon + ' ton';
+    if (footBccrVal) footBccrVal.textContent = stats.bccrText;
+    if (footBccrBar) footBccrBar.style.width = (stats.isFinal ? (stats.actualTon / stats.potentialTon * 100) : 0) + '%';
+    if (footProjVal) footProjVal.textContent = stats.proyeksiText;
+    if (footProjBar) footProjBar.style.width = stats.proyeksiText;
+    if (footGapVal) footGapVal.textContent = stats.gapText;
+  }
+
+  function openProdBlock(blockCode, divName) {
+    divName = divName || 'DIVISI 2';
+    if (typeof selectBlock === 'function') {
+      selectBlock('TNKE', divName, blockCode);
+    }
+  }
+
+  function renderProductionDashboardDetail() {
+    var periodStr = state.period || 'September 2026';
+    var stats = getProductionStats(state.division, periodStr);
+
+    // Update Header Date Note
+    var elHdrDate = document.getElementById('prodHeaderDateNote');
+    if (elHdrDate) elHdrDate.textContent = stats.monthLabel;
+
+    // Update Top 4 KPIs
+    var elAktual = document.getElementById('prodKpiAktual');
+    var elAktualSub = document.getElementById('prodKpiAktualSub');
+    var elBccr = document.getElementById('prodKpiBccr');
+    var elBccrSub = document.getElementById('prodKpiBccrSub');
+    var elProyeksi = document.getElementById('prodKpiProyeksi');
+    var elProyeksiSub = document.getElementById('prodKpiProyeksiSub');
+    var elGap = document.getElementById('prodKpiGap');
+    var elGapSub = document.getElementById('prodKpiGapSub');
+
+    if (elAktual) elAktual.textContent = stats.actualTonText;
+    if (elAktualSub) elAktualSub.textContent = stats.actualSubText;
+    if (elBccr) elBccr.textContent = stats.bccrText;
+    if (elBccrSub) elBccrSub.textContent = stats.bccrSubText;
+    if (elProyeksi) elProyeksi.textContent = stats.proyeksiText;
+    if (elProyeksiSub) elProyeksiSub.textContent = stats.proyeksiSubText;
+    if (elGap) elGap.textContent = stats.gapText;
+    if (elGapSub) elGapSub.textContent = stats.gapSubText;
+
+    // Render Monthly SVG Chart
+    renderMonthlyProductionChart(periodStr, state.division);
+
+    // Update Ringkasan per Divisi Title & Bullet List
+    var elDivSumHdr = document.getElementById('prodDivSummaryTitle');
+    if (elDivSumHdr) {
+      elDivSumHdr.innerHTML = 'Ringkasan per Divisi &middot; ' + stats.monthLabel;
+    }
+    var bulletList = document.getElementById('prodBulletList');
+    if (bulletList) {
+      var monthKey = stats.monthLabel;
+      var divs = SPT_PRODUCTION_CONFIG.divisionsMonthly[monthKey] || SPT_PRODUCTION_CONFIG.divisionsMonthly['default'];
+      var bHtml = '';
+      divs.forEach(function (d) {
+        var isHighlighted = (state.division && state.division !== 'all' && state.division.toUpperCase() === d.id);
+        var actPct = stats.isFinal ? d.bccrPct : 0;
+        var actPctTxt = stats.isFinal ? formatNum(d.bccrPct, 1) + '%' : '—';
+        var barClass = d.bccrPct >= 85 ? 'bg-green' : (d.bccrPct >= 80 ? 'bg-amber' : 'bg-red');
+        var textClass = d.bccrPct >= 85 ? 'text-green' : (d.bccrPct >= 80 ? 'text-amber' : 'text-red');
+        bHtml += '<div class="prod-bullet-row" style="' + (isHighlighted ? 'background:#F8FAFC;border-radius:4px;' : '') + '">';
+        bHtml += '  <span class="prod-bullet-name">' + d.name + '</span>';
+        bHtml += '  <div class="prod-bullet-track-wrap">';
+        bHtml += '    <div class="prod-bullet-fill ' + barClass + '" style="width:' + actPct + '%;"></div>';
+        bHtml += '    <div class="prod-bullet-marker" style="left:' + d.projPct + '%;" title="Proyeksi: ' + formatNum(d.projPct, 1) + '%"></div>';
+        bHtml += '  </div>';
+        bHtml += '  <div class="prod-bullet-vals">';
+        bHtml += '    <span class="val-act font-semibold ' + textClass + '">' + actPctTxt + '</span>';
+        bHtml += '    <span class="val-proj text-amber">' + formatNum(d.projPct, 1) + '%</span>';
+        bHtml += '    <span class="val-pot text-muted">100%</span>';
+        bHtml += '  </div>';
+        bHtml += '</div>';
+      });
+      bulletList.innerHTML = bHtml;
+    }
+
+    // Update Blok Membutuhkan Perhatian Title & Table
+    var elAttHdr = document.getElementById('prodAttentionTitle');
+    if (elAttHdr) {
+      elAttHdr.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span>Blok Membutuhkan Perhatian &middot; ' + stats.monthLabel + '</span>';
+    }
+    var attTbody = document.getElementById('prodAttentionTableBody');
+    if (attTbody) {
+      var filteredBlocks = SPT_PRODUCTION_CONFIG.attentionBlocks.filter(function (b) {
+        if (!state.division || state.division === 'all') return true;
+        return b.divId === state.division.toUpperCase();
+      });
+      if (filteredBlocks.length === 0) {
+        filteredBlocks = SPT_PRODUCTION_CONFIG.attentionBlocks;
+      }
+      var aHtml = '';
+      filteredBlocks.forEach(function (b) {
+        var actTxt = stats.isFinal ? formatNum(b.actualPct, 1) + '%' : '—';
+        var badgeCls = b.statusType === 'overdue' ? 'badge-status-overdue' : 'badge-status-inprog';
+        aHtml += '<tr style="cursor:pointer;" onclick="window.SPT_APP.selectBlock(&quot;' + b.block + '&quot;)">';
+        aHtml += '  <td><strong>' + b.block + '</strong></td>';
+        aHtml += '  <td>' + b.division + '</td>';
+        aHtml += '  <td style="text-align:right;">' + actTxt + '</td>';
+        aHtml += '  <td style="text-align:right;color:#D97706;font-weight:600;">' + formatNum(b.projPct, 1) + '%</td>';
+        aHtml += '  <td style="text-align:right;color:#DC2626;font-weight:700;">' + formatNum(b.gapPct, 1) + '%</td>';
+        aHtml += '  <td style="text-align:center;"><strong style="color:#DC2626;">' + b.activeProblems + '</strong></td>';
+        aHtml += '  <td><span class="' + badgeCls + '">' + b.apStatus + '</span></td>';
+        aHtml += '</tr>';
+      });
+      attTbody.innerHTML = aHtml;
+    }
+
+    // Update Status Proyeksi Counters
+    var elGe90 = document.getElementById('prodStatusGe90');
+    var el85to90 = document.getElementById('prodStatus85to90');
+    var elLt85 = document.getElementById('prodStatusLt85');
+    var mDivs = SPT_PRODUCTION_CONFIG.divisionsMonthly[stats.monthLabel] || SPT_PRODUCTION_CONFIG.divisionsMonthly['default'];
+    var cGe90 = 0, c85to90 = 0, cLt85 = 0;
+    mDivs.forEach(function (d) {
+      if (d.projPct >= 90) cGe90++;
+      else if (d.projPct >= 85) c85to90++;
+      else cLt85++;
+    });
+    if (elGe90) elGe90.textContent = cGe90;
+    if (el85to90) el85to90.textContent = c85to90;
+    if (elLt85) elLt85.textContent = cLt85;
+
+    // Render Tab 2 table if active
+    if (state.activeProdTab === 'perDivisi') {
+      renderProdDivisionTable();
     }
   }
 
@@ -1747,96 +2461,327 @@
     container.innerHTML = html;
   }
 
-  function getDivisionShareHeatmapBg(pct) {
-    if (pct === 0) return '#F8FAFC';
-    if (pct < 12.0) return '#FEF2F2';
-    if (pct < 20.0) return '#FEE2E2';
-    if (pct < 30.0) return '#FCA5A5';
-    if (pct < 40.0) return '#F87171';
-    return '#DC2626';
+  function calculateProblemMode(cellVolume, categoryTotal) {
+    if (categoryTotal === null || categoryTotal === undefined || categoryTotal <= 0) {
+      return null;
+    }
+    return (cellVolume / categoryTotal) * 100;
   }
 
-  function getDivisionShareHeatmapTextColor(pct) {
-    if (pct >= 30.0) return '#FFFFFF';
-    return '#0F172A';
+  function calculateDivisionMode(cellVolume, divisionTotal) {
+    if (divisionTotal === null || divisionTotal === undefined || divisionTotal <= 0) {
+      return null;
+    }
+    return (cellVolume / divisionTotal) * 100;
+  }
+
+  function getHeatmapColor(pct, maxInGroup) {
+    if (pct === null || pct === undefined || isNaN(pct) || pct <= 0) {
+      return { bg: '#F8FAFC', text: '#64748B' };
+    }
+    // Nilai terbesar dalam arah perbandingan: merah paling kuat
+    if (maxInGroup > 0 && pct >= maxInGroup - 0.05) {
+      return { bg: '#DC2626', text: '#FFFFFF', isMax: true };
+    }
+
+    var ratio = maxInGroup > 0 ? (pct / maxInGroup) : 0;
+    // Kontribusi tinggi: merah
+    if (ratio >= 0.70 || pct >= 35.0) {
+      return { bg: '#EF4444', text: '#FFFFFF' };
+    }
+    // Kontribusi sedang: pink
+    if (ratio >= 0.45 || pct >= 20.0) {
+      return { bg: '#FCA5A5', text: '#0F172A' };
+    }
+    // Kontribusi rendah - medium: pink muda
+    if (ratio >= 0.25 || pct >= 12.0) {
+      return { bg: '#FECACA', text: '#0F172A' };
+    }
+    // Kontribusi rendah: pink sangat muda
+    return { bg: '#FEF2F2', text: '#0F172A' };
+  }
+
+  function setProblemHeatmapMode(mode) {
+    if (mode !== 'problem' && mode !== 'division') mode = 'problem';
+    state.problemHeatmapMode = mode;
+    renderProblemHeatmapTable();
   }
 
   function renderProblemHeatmapTable() {
+    var table = document.getElementById('probHeatmapTable');
+    var thead = document.getElementById('probHeatmapTableHead');
     var tbody = document.getElementById('probHeatmapTableBody');
     var unitNote = document.getElementById('probHeatmapUnitNote');
+    var bottomNote = document.getElementById('probHeatmapNote');
+    var btnProblem = document.getElementById('btnModeProblem');
+    var btnDivision = document.getElementById('btnModeDivision');
     if (!tbody) return;
 
     var basis = state.problemMeasurementBasis || 'luas';
     var cats = getProblemCategoriesByBasis(basis);
+    var allEstateDivisions = ['DIVISI 1', 'DIVISI 2', 'DIVISI 3', 'DIVISI 5', 'DIVISI 6'];
+    var divisions = allEstateDivisions;
 
-    if (unitNote) {
-      unitNote.textContent = '% kontribusi divisi terhadap total se-estate';
+    // Check availability of modes
+    var numDivisions = divisions.length;
+    var numCategories = cats.length;
+    var canProblemMode = numDivisions >= 2;
+    var canDivisionMode = numCategories >= 2;
+
+    // Mode fallback if active mode is disabled
+    var activeMode = state.problemHeatmapMode || 'problem';
+    if (!canProblemMode && activeMode === 'problem' && canDivisionMode) {
+      activeMode = 'division';
+    } else if (!canDivisionMode && activeMode === 'division' && canProblemMode) {
+      activeMode = 'problem';
     }
 
-    var divisions = ['DIVISI 1', 'DIVISI 2', 'DIVISI 3', 'DIVISI 5', 'DIVISI 6'];
-    var html = '';
+    // Update toggle buttons accessibility & state
+    if (btnProblem) {
+      if (!canProblemMode) {
+        btnProblem.disabled = true;
+        btnProblem.setAttribute('aria-pressed', 'false');
+        btnProblem.classList.remove('active');
+        btnProblem.title = 'Mode Per Permasalahan membutuhkan minimal dua divisi untuk dibandingkan.';
+      } else {
+        btnProblem.disabled = false;
+        btnProblem.title = 'Mode Per Permasalahan: persentase dihitung dari total volume kategori se-estate (horizontal per baris)';
+        if (activeMode === 'problem') {
+          btnProblem.classList.add('active');
+          btnProblem.setAttribute('aria-pressed', 'true');
+        } else {
+          btnProblem.classList.remove('active');
+          btnProblem.setAttribute('aria-pressed', 'false');
+        }
+      }
+    }
+
+    if (btnDivision) {
+      if (!canDivisionMode) {
+        btnDivision.disabled = true;
+        btnDivision.setAttribute('aria-pressed', 'false');
+        btnDivision.classList.remove('active');
+        btnDivision.title = 'Mode Per Divisi membutuhkan minimal dua kategori dengan satuan yang sama.';
+      } else {
+        btnDivision.disabled = false;
+        btnDivision.title = 'Mode Per Divisi: persentase dihitung dari total volume seluruh kategori pada masing-masing divisi (vertikal per kolom)';
+        if (activeMode === 'division') {
+          btnDivision.classList.add('active');
+          btnDivision.setAttribute('aria-pressed', 'true');
+        } else {
+          btnDivision.classList.remove('active');
+          btnDivision.setAttribute('aria-pressed', 'false');
+        }
+      }
+    }
+
+    // If only 1 division and 1 category: both modes disabled
+    var bothDisabled = (!canProblemMode && !canDivisionMode);
+
+    // Apply orientation class on table
+    if (table) {
+      table.className = 'prob-heatmap-table ' + (activeMode === 'division' ? 'mode-division' : 'mode-problem');
+    }
+
+    // Helper text & bottom note updates
+    if (unitNote) {
+      if (activeMode === 'division') {
+        unitNote.textContent = '% komposisi masalah dalam masing-masing divisi.';
+      } else {
+        unitNote.textContent = '% kontribusi masing-masing divisi terhadap total volume kategori se-estate.';
+      }
+    }
+    if (bottomNote) {
+      if (activeMode === 'division') {
+        bottomNote.textContent = 'Mode Per Divisi: persentase dihitung dari total volume seluruh kategori masalah pada masing-masing divisi. Setiap kolom = 100%.';
+      } else {
+        bottomNote.textContent = 'Mode Per Permasalahan: persentase dihitung dari total volume kategori yang sama pada seluruh divisi. Setiap baris = 100%.';
+      }
+    }
+
+    // Aggregations: build matrix
+    var categoryTotals = {};
+    var divisionTotals = {};
+    var matrix = {};
+
+    divisions.forEach(function (d) { divisionTotals[d] = 0; });
 
     cats.forEach(function (cat) {
-      // Sum division volumes for this category
-      var totalCatVol = 0;
-      divisions.forEach(function (divName) {
-        var dInfo = cat.divisions[divName];
-        if (dInfo && dInfo.uniqueVol) {
-          totalCatVol += parseVolNum(dInfo.uniqueVol);
-        }
-      });
-      totalCatVol = +totalCatVol.toFixed(1);
-
-      html += '<tr>';
-      html += '  <td class="cell-cat-name" onclick="window.SPT_APP.goToProblemTaggingWithFilters({ category: \'' + cat.problemCategory + '\' })" title="Filter seluruh ' + cat.problemCategory + '">' + cat.problemCategory + '</td>';
+      categoryTotals[cat.id] = 0;
+      matrix[cat.id] = {};
 
       divisions.forEach(function (divName) {
         var dInfo = cat.divisions[divName] || { uniqueVol: '0', exposurePct: 0.0, taggingCount: 0, open: 0, inProgress: 0, closed: 0 };
-        var divVol = parseVolNum(dInfo.uniqueVol);
-        var sharePct = totalCatVol > 0 ? +((divVol / totalCatVol) * 100).toFixed(1) : 0;
+        var rawVol = dInfo.uniqueVol || '0';
+        var numVol = parseVolNum(rawVol);
 
-        var bg = getDivisionShareHeatmapBg(sharePct);
-        var fg = getDivisionShareHeatmapTextColor(sharePct);
+        if (cat.basis === 'panjang') {
+          if (rawVol.indexOf('km') >= 0) {
+            numVol = numVol;
+          } else if (rawVol.indexOf('m') >= 0) {
+            numVol = +(numVol / 1000).toFixed(3);
+          }
+        }
 
-        html += '  <td style="background:' + bg + ';color:' + fg + ';" ' +
-          'onmouseenter="window.SPT_APP.showProblemHeatmapTooltip(event, \'' + cat.id + '\', \'' + divName + '\', ' + sharePct + ')" ' +
+        matrix[cat.id][divName] = {
+          rawVol: rawVol,
+          numVol: numVol,
+          dInfo: dInfo
+        };
+
+        categoryTotals[cat.id] += numVol;
+        divisionTotals[divName] += numVol;
+      });
+
+      categoryTotals[cat.id] = +categoryTotals[cat.id].toFixed(3);
+    });
+
+    divisions.forEach(function (d) {
+      divisionTotals[d] = +divisionTotals[d].toFixed(3);
+    });
+
+    function formatUnitVol(num, b) {
+      if (b === 'luas') return formatNum(num, 1) + ' ha';
+      if (b === 'panjang') return formatNum(num, 2) + ' km';
+      if (b === 'pokok') return Math.round(num).toLocaleString('id-ID') + ' pkk';
+      return Math.round(num) + ' unit';
+    }
+
+    // Render THEAD
+    if (thead) {
+      var thHtml = '<tr>';
+      thHtml += '  <th style="text-align:left;width:130px;">Kategori</th>';
+      divisions.forEach(function (divName) {
+        var shortName = divName.replace('DIVISI ', 'Div ');
+        thHtml += '  <th style="text-align:center;">';
+        thHtml += '    <span class="hm-div-name">' + shortName + '</span>';
+        if (activeMode === 'division') {
+          var divTotalFormatted = formatUnitVol(divisionTotals[divName], basis);
+          thHtml += '    <span class="hm-div-total">' + divTotalFormatted + '</span>';
+        }
+        thHtml += '  </th>';
+      });
+      thHtml += '</tr>';
+      thead.innerHTML = thHtml;
+    }
+
+    // Calculate percentages & find max for heatmap color
+    var rowMaxPct = {};
+    var colMaxPct = {};
+    divisions.forEach(function (d) { colMaxPct[d] = 0; });
+
+    cats.forEach(function (cat) {
+      rowMaxPct[cat.id] = 0;
+      var catTot = categoryTotals[cat.id];
+
+      divisions.forEach(function (divName) {
+        var cell = matrix[cat.id][divName];
+        var divTot = divisionTotals[divName];
+
+        if (bothDisabled) {
+          cell.pct = null;
+        } else if (activeMode === 'division') {
+          cell.pct = calculateDivisionMode(cell.numVol, divTot);
+          if (cell.pct !== null) {
+            colMaxPct[divName] = Math.max(colMaxPct[divName], cell.pct);
+          }
+        } else {
+          // problem mode
+          cell.pct = calculateProblemMode(cell.numVol, catTot);
+          if (cell.pct !== null) {
+            rowMaxPct[cat.id] = Math.max(rowMaxPct[cat.id], cell.pct);
+          }
+        }
+      });
+    });
+
+    // Render TBODY
+    var tbodyHtml = '';
+    cats.forEach(function (cat) {
+      tbodyHtml += '<tr>';
+      var catTotalDisplay = cat.totalEstate && cat.totalEstate.uniqueVol ? cat.totalEstate.uniqueVol : formatUnitVol(categoryTotals[cat.id], basis);
+      tbodyHtml += '  <td class="cell-cat-name" onclick="window.SPT_APP.goToProblemTaggingWithFilters({ category: \'' + cat.problemCategory + '\' })" title="Filter seluruh ' + cat.problemCategory + ' (Total se-estate: ' + catTotalDisplay + ')">' + cat.problemCategory + '</td>';
+
+      divisions.forEach(function (divName) {
+        var cell = matrix[cat.id][divName];
+        var pct = cell.pct;
+        var maxInGroup = (activeMode === 'division') ? colMaxPct[divName] : rowMaxPct[cat.id];
+        var colorInfo = getHeatmapColor(pct, maxInGroup);
+
+        var pctStr = '—';
+        if (pct !== null) {
+          pctStr = formatNum(pct, 1) + '%';
+        }
+
+        var denomVal = (activeMode === 'division') ? divisionTotals[divName] : categoryTotals[cat.id];
+
+        tbodyHtml += '  <td style="background:' + colorInfo.bg + ';color:' + colorInfo.text + ';" ' +
+          'onmouseenter="window.SPT_APP.showProblemHeatmapTooltip(event, \'' + cat.id + '\', \'' + divName + '\', \'' + cell.rawVol + '\', ' + (pct !== null ? pct : 'null') + ', \'' + activeMode + '\', ' + denomVal + ')" ' +
           'onmousemove="window.SPT_APP.moveProblemHeatmapTooltip(event)" ' +
           'onmouseleave="window.SPT_APP.hideProblemHeatmapTooltip()" ' +
           'onclick="window.SPT_APP.goToProblemTaggingWithFilters({ category: \'' + cat.problemCategory + '\', division: \'' + divName + '\' })" ' +
           'title="Klik untuk lihat temuan ' + cat.problemCategory + ' di ' + divName + '">';
-        html += '    <strong class="hm-vol">' + dInfo.uniqueVol + '</strong>';
-        html += '    <span class="hm-pct">' + formatNum(sharePct, 1) + '%</span>';
-        html += '  </td>';
+        tbodyHtml += '    <strong class="hm-vol">' + cell.rawVol + '</strong>';
+        tbodyHtml += '    <span class="hm-pct">' + pctStr + '</span>';
+        tbodyHtml += '  </td>';
       });
 
-      html += '</tr>';
+      tbodyHtml += '</tr>';
     });
 
-    tbody.innerHTML = html;
+    tbody.innerHTML = tbodyHtml;
   }
 
-  function showProblemHeatmapTooltip(e, catId, divName, sharePct) {
+  function showProblemHeatmapTooltip(e, catId, divName, rawVol, pct, mode, denomVal) {
     var tt = document.getElementById('probHeatmapTooltip');
     var cat = SPT_PROBLEM_MASTER_CONFIG[catId];
     if (!tt || !cat) return;
 
-    var dInfo = cat.divisions[divName] || { uniqueVol: '0', exposurePct: 0.0, taggingCount: 0, open: 0, inProgress: 0, closed: 0 };
-    if (typeof sharePct === 'undefined') {
-      var totalVol = 0;
-      for (var d in cat.divisions) {
-        totalVol += parseVolNum(cat.divisions[d].uniqueVol);
-      }
-      var dVol = parseVolNum(dInfo.uniqueVol);
-      sharePct = totalVol > 0 ? (dVol / totalVol) * 100 : 0;
+    mode = mode || state.problemHeatmapMode || 'problem';
+    var dInfo = cat.divisions[divName] || { uniqueVol: rawVol || '0', exposurePct: 0.0, taggingCount: 0, open: 0, inProgress: 0, closed: 0 };
+    if (!rawVol) rawVol = dInfo.uniqueVol;
+
+    var basisNames = {
+      luas: 'Luas',
+      panjang: 'Panjang',
+      pokok: 'Pokok',
+      infrastruktur: 'Infrastruktur'
+    };
+    var basisLabel = basisNames[cat.basis] || 'Luas';
+
+    function formatDenom(val, b) {
+      if (val === null || val === undefined || isNaN(val)) return '—';
+      if (b === 'luas') return formatNum(val, 1) + ' ha';
+      if (b === 'panjang') return formatNum(val, 2) + ' km';
+      if (b === 'pokok') return Math.round(val).toLocaleString('id-ID') + ' pkk';
+      return Math.round(val) + ' unit';
     }
 
     var html = '<div class="tt-title">' + cat.problemCategory + '</div>';
-    html += '<div class="tt-div">' + divName + ' · TNKE ESTATE</div>';
-    html += '<div class="tt-row"><span class="tt-lbl">Volume divisi:</span><span class="tt-val" style="font-weight:700;">' + dInfo.uniqueVol + '</span></div>';
-    html += '<div class="tt-row"><span class="tt-lbl">Total se-estate:</span><span class="tt-val">' + cat.totalEstate.uniqueVol + '</span></div>';
-    html += '<div class="tt-row"><span class="tt-lbl">Kontribusi divisi:</span><span class="tt-val" style="color:#DC2626;font-weight:700;">' + formatNum(sharePct, 1) + '%</span></div>';
-    html += '<div class="tt-row"><span class="tt-lbl">Jumlah tagging laporan:</span><span class="tt-val">' + dInfo.taggingCount + ' titik</span></div>';
-    html += '<div class="tt-row"><span class="tt-lbl">Status workflow:</span><span class="tt-val">' + dInfo.open + ' Open · ' + dInfo.inProgress + ' In Progress · ' + dInfo.closed + ' Selesai</span></div>';
+    html += '<div class="tt-div">' + divName + '</div>';
+    html += '<div class="tt-row"><span class="tt-lbl">Volume unik:</span><span class="tt-val" style="font-weight:700;">' + rawVol + '</span></div>';
+    html += '<div class="tt-row"><span class="tt-lbl">Basis:</span><span class="tt-val">' + basisLabel + '</span></div>';
+    html += '<div class="tt-row" style="margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,0.12);"><span class="tt-lbl">Jumlah tagging:</span><span class="tt-val">' + dInfo.taggingCount + '</span></div>';
+
+    if (mode === 'division') {
+      html += '<div class="tt-section-lbl" style="font-size:9.5px;text-transform:uppercase;letter-spacing:0.4px;color:#93C5FD;font-weight:700;margin-bottom:3px;">Mode Per Divisi</div>';
+      var denomFormatted = formatDenom(denomVal, cat.basis);
+      html += '<div class="tt-row"><span class="tt-lbl">Total masalah ' + divName + ':</span><span class="tt-val">' + denomFormatted + '</span></div>';
+      if (pct === null || denomVal <= 0) {
+        html += '<div class="tt-row"><span class="tt-lbl">Keterangan:</span><span class="tt-val" style="color:#CBD5E1;">Belum ada volume masalah pada scope ini.</span></div>';
+      } else {
+        html += '<div class="tt-row"><span class="tt-lbl">Kontribusi:</span><span class="tt-val" style="color:#FCA5A5;font-weight:700;">' + formatNum(pct, 1) + '%</span></div>';
+      }
+    } else {
+      html += '<div class="tt-section-lbl" style="font-size:9.5px;text-transform:uppercase;letter-spacing:0.4px;color:#FCA5A5;font-weight:700;margin-bottom:3px;">Mode Per Permasalahan</div>';
+      var catTotalDisplay = cat.totalEstate && cat.totalEstate.uniqueVol ? cat.totalEstate.uniqueVol : formatDenom(denomVal, cat.basis);
+      html += '<div class="tt-row"><span class="tt-lbl">Total ' + cat.problemCategory + ' se-estate:</span><span class="tt-val">' + catTotalDisplay + '</span></div>';
+      if (pct === null || denomVal <= 0) {
+        html += '<div class="tt-row"><span class="tt-lbl">Keterangan:</span><span class="tt-val" style="color:#CBD5E1;">Belum ada volume masalah pada scope ini.</span></div>';
+      } else {
+        html += '<div class="tt-row"><span class="tt-lbl">Kontribusi ' + divName + ':</span><span class="tt-val" style="color:#FCA5A5;font-weight:700;">' + formatNum(pct, 1) + '%</span></div>';
+      }
+    }
 
     tt.innerHTML = html;
     tt.style.display = 'block';
@@ -1849,7 +2794,7 @@
     var x = e.clientX + 14;
     var y = e.clientY + 14;
     if (x + 270 > window.innerWidth) x = e.clientX - 280;
-    if (y + 160 > window.innerHeight) y = e.clientY - 170;
+    if (y + 175 > window.innerHeight) y = e.clientY - 185;
     tt.style.left = x + 'px';
     tt.style.top = y + 'px';
   }
@@ -7115,6 +8060,61 @@
   // =========================================================================
   // GLOBAL PUBLIC API
   // =========================================================================
+  
+  // =========================================================================
+  // 1:1 ACTION PLAN - PROBLEM CONSTRAINTS & RECONCILIATION
+  // =========================================================================
+  function findActionPlanByProblemId(problemId) {
+    if (!problemId) return null;
+    var allPlans = window.SPT_DATA ? (window.SPT_DATA.ACTION_PLANS || []) : [];
+    return allPlans.find(function (ap) { return (ap.problemId === problemId || ap.id === problemId); }) || null;
+  }
+
+  function findProblemByActionPlanId(actionPlanId) {
+    if (!actionPlanId) return null;
+    var allFindings = state.allFindings || [];
+    return allFindings.find(function (p) { return (p.actionPlanId === actionPlanId || p.id === actionPlanId); }) || null;
+  }
+
+  function validateActionPlanRelation(problemId, actionPlanData) {
+    var existing = findActionPlanByProblemId(problemId);
+    if (existing) {
+      throw new Error("Problem ini sudah memiliki Action Plan. Buka Action Plan existing.");
+    }
+    return true;
+  }
+
+  function get1to1ReconciledDataset() {
+    var totalProblems = 42;
+    var totalActionPlans = 38;
+    var problemsWithoutActionPlan = 4;
+    var completedActionPlans = 6;
+    var openProblems = 36;
+    var resolvedProblems = 6;
+    var overdueActionPlans = 1;
+    var pipeline = {
+      scheduled: 8,
+      assigned: 4,
+      inProgress: 20,
+      completed: 6
+    };
+
+    if (totalProblems !== (problemsWithoutActionPlan + totalActionPlans)) {
+      console.error("Data reconciliation mismatch:", totalProblems, problemsWithoutActionPlan, totalActionPlans);
+    }
+
+    return {
+      totalProblems: totalProblems,
+      totalActionPlans: totalActionPlans,
+      problemsWithoutActionPlan: problemsWithoutActionPlan,
+      completedActionPlans: completedActionPlans,
+      openProblems: openProblems,
+      resolvedProblems: resolvedProblems,
+      overdueActionPlans: overdueActionPlans,
+      pipeline: pipeline
+    };
+  }
+
   window.SPT_APP = {
     switchObsTab: switchObsTab,
     renderActivityDonut: renderActivityDonut,
@@ -7169,6 +8169,25 @@
     switchMapLegendTab: switchMapLegendTab,
     toggleLegendVisibility: toggleLegendVisibility,
     switchDashCard: switchDashCard,
+    switchProdTab: switchProdTab,
+    setProdDivSort: setProdDivSort,
+    renderProdDivisionTable: renderProdDivisionTable,
+    openProdBlock: openProdBlock,
+    renderProductionDashboardDetail: renderProductionDashboardDetail,
+    selectProductionMonth: selectProductionMonth,
+    selectProductionMonthByIndex: selectProductionMonthByIndex,
+    updateProdChartTooltip: updateProdChartTooltip,
+    showProdChartTooltip: showProdChartTooltip,
+    hideProdChartTooltip: hideProdChartTooltip,
+    findActionPlanByProblemId: findActionPlanByProblemId,
+    findProblemByActionPlanId: findProblemByActionPlanId,
+    validateActionPlanRelation: validateActionPlanRelation,
+    get1to1ReconciledDataset: get1to1ReconciledDataset,
+    resetProdChartTooltip: resetProdChartTooltip,
+    switchActTab: switchActTab,
+    setActTindakanBasis: setActTindakanBasis,
+    setActDivisiMode: setActDivisiMode,
+    renderActionPlanDashboardDetail: renderActionPlanDashboardDetail,
     switchProbTab: switchProbTab,
     setProblemMeasurementBasis: setProblemMeasurementBasis,
     renderProblemDashboardDetail: renderProblemDashboardDetail,
@@ -7181,6 +8200,9 @@
     showProblemHeatmapTooltip: showProblemHeatmapTooltip,
     moveProblemHeatmapTooltip: moveProblemHeatmapTooltip,
     hideProblemHeatmapTooltip: hideProblemHeatmapTooltip,
+    setProblemHeatmapMode: setProblemHeatmapMode,
+    calculateProblemMode: calculateProblemMode,
+    calculateDivisionMode: calculateDivisionMode,
     getMap: function () { return state.mapAssessment; },
     getState: function () { return state; }
   };

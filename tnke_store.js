@@ -1071,11 +1071,11 @@
       var totalDivHa = matchedDiv.totalAreaHa;
       var obsDivHa = matchedDiv.observedHa;
       var actDivPct = matchedDiv.coveragePct;
-      var targetDivHa = +(totalDivHa * 0.60).toFixed(1);
+      var targetDivHa = +(totalDivHa * (26 / 43)).toFixed(1);
       var gapDivHa = +(obsDivHa - targetDivHa).toFixed(1);
       var remDivHa = +(totalDivHa - obsDivHa).toFixed(1);
       var remDivPct = +(100.0 - actDivPct).toFixed(1);
-      var dailyDivHa = +(remDivHa / 20).toFixed(1);
+      var dailyDivHa = +(remDivHa / 17).toFixed(1);
 
       var divActCoverage = [];
       var divTotalActHa = 0;
@@ -1113,12 +1113,14 @@
         combinedUniqueCoverageHa: obsDivHa,
         actualPct: actDivPct,
         targetCoverageHa: targetDivHa,
-        targetPct: 60.0,
+        targetPct: 60.5,
         gapHa: gapDivHa,
         status: matchedDiv.status,
         remainingAreaHa: remDivHa,
         remainingPct: remDivPct,
-        remainingDays: 20,
+        remainingDays: 17,
+        totalOperationalDays: 43,
+        elapsedOperationalDays: 26,
         requiredDailyRateHa: dailyDivHa,
         attentionDivisionsCount: matchedDiv.status === 'Tertinggal' ? 1 : 0,
         totalDivisionsCount: 1,
@@ -1143,14 +1145,16 @@
       totalLuasEstateHa: 3303.3,
       combinedUniqueCoverageHa: 1914.8,
       actualPct: 58.0,
-      targetCoverageHa: 1982.0,
-      targetPct: 60.0,
-      gapHa: -67.2,
+      targetCoverageHa: 1997.3,
+      targetPct: 60.5,
+      gapHa: -82.5,
       status: 'Tertinggal',
       remainingAreaHa: 1388.5,
       remainingPct: 42.0,
-      remainingDays: 20,
-      requiredDailyRateHa: 69.4,
+      remainingDays: 17,
+      totalOperationalDays: 43,
+      elapsedOperationalDays: 26,
+      requiredDailyRateHa: 81.7,
       attentionDivisionsCount: 3,
       totalDivisionsCount: 5,
       attentionDivisionsList: ['DIVISI 2', 'DIVISI 3', 'DIVISI 6'],
