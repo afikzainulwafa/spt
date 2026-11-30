@@ -652,10 +652,44 @@
         projPct: aggProjPct,
         gapPct: aggGapPct,
         monthlyYph: aggMonthlyYph,
-        rolling12mYph: rollingYph
+        rolling12mYph: rollingYph,
+        projMonthlyYph: sumArea > 0 ? +(sumProj / sumArea).toFixed(2) : null,
+        potMonthlyYph: sumArea > 0 ? +(sumPot / sumArea).toFixed(2) : null
       },
+      trendSeries: (function () {
+        var series = [];
+        var endIdx = mIdx >= 0 ? mIdx : (st.months24.length - 1);
+        var startIdx = Math.max(0, endIdx - 11);
+        for (var k = startIdx; k <= endIdx; k++) {
+          var mObj = st.months24[k];
+          var mRecs = st.production.filter(function (r) { return r.month === mObj.key && blockKeys[r.blockKey]; });
+          var mAct = 0, mProj = 0, mPot = 0, mArea = 0;
+          mRecs.forEach(function (r) { mAct += r.actualTon; mProj += r.projectionTon; mPot += r.potentialTon; mArea += r.areaHa; });
+          var roll12 = null;
+          if (k >= 11 && mArea > 0) {
+            var wKeys = {};
+            for (var wk = k - 11; wk <= k; wk++) wKeys[st.months24[wk].key] = true;
+            var wAct = st.production.filter(function (r) { return wKeys[r.month] && blockKeys[r.blockKey]; }).reduce(function (s, r) { return s + r.actualTon; }, 0);
+            roll12 = +(wAct / mArea).toFixed(2);
+          }
+          series.push({
+            key: mObj.key,
+            label: mObj.label,
+            actualPct: formatPct(mAct, mPot),
+            projPct: formatPct(mProj, mPot),
+            actualYph: mArea > 0 ? +(mAct / mArea).toFixed(2) : null,
+            projYph: mArea > 0 ? +(mProj / mArea).toFixed(2) : null,
+            potYph: mArea > 0 ? +(mPot / mArea).toFixed(2) : null,
+            rolling12mYph: roll12,
+            actualTon: +mAct.toFixed(1),
+            areaHa: +mArea.toFixed(1)
+          });
+        }
+        return series;
+      })(),
       comparisonMode: normDiv === "all" ? "division" : "block",
       comparisonItems: comparisonItems,
+      blockItems: blockItems,
       attentionBlocks: attentionBlocks,
       matrix: {
         buckets: matrixBuckets,

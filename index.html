@@ -1184,7 +1184,7 @@
               <div class="kpi-content" style="width:100%;">
                 <span class="kpi-label">Blok Selesai Diases</span>
                 <div class="kpi-value-row"><span class="kpi-number">74</span><span class="kpi-unit">/ 109</span></div>
-                <span class="kpi-subtext">67.9% dari total blok SKDE</span>
+                <span class="kpi-subtext">Cakupan observasi blok TNKE</span>
               </div>
             </div>
             <div class="kpi-card">
@@ -1271,8 +1271,8 @@
                     <td><span class="badge-status" style="background:#FEF3C7;color:#B45309;">Monitor</span></td>
                   </tr>
                   <tr style="font-weight:700;background:var(--surface-alt);">
-                    <td>TOTAL SKDE</td>
-                    <td style="text-align:right;">109</td>
+                    <td>TOTAL TNKE</td>
+                    <td style="text-align:right;">133</td>
                     <td style="text-align:right;">74</td>
                     <td style="text-align:right;">6,513</td>
                     <td style="text-align:right;">4,928</td>
@@ -1315,32 +1315,113 @@
            VIEW 3: PROBLEM TAGGING
            Subtabs: Antrian Verifikasi | Inventaris Masalah | Asesmen Blok
            ==================================================================== -->
-      <section id="viewTagging" class="view-panel detail-view">
+            <section id="viewTagging" class="view-panel detail-view">
         <div class="detail-header-card">
           <div>
-            <h2 class="detail-title">Problem Tagging &amp; Antrean Verifikasi</h2>
-            <p class="detail-desc">Kelola inventaris temuan lapangan, antrian verifikasi Askep/Manager, dan status
-              asesmen blok per divisi.</p>
+            <h2 class="detail-title">Problem Tagging — Inventaris Masalah</h2>
+            <p class="detail-desc">Inventaris temuan lapangan terintegrasi dengan master 133 blok TNKE &amp; 16 kategori resmi SPT. Detail realisasi dikelola terpisah pada halaman Action Plan.</p>
+          </div>
+          <div class="detail-actions" style="display:flex;gap:8px;align-items:center;">
+            <span class="badge-data-simulasi">Data Simulasi · Cutoff 30 Sep 2026</span>
+            <button type="button" class="btn-secondary" id="btnPtExportCsv" onclick="window.SPT_APP.exportProblemInventoryCsv()">Export CSV</button>
           </div>
         </div>
 
-        <!-- Subtabs Bar -->
+        <!-- Subtabs Bar (Default: Inventaris Masalah) -->
         <div class="view-subtabs-bar">
-          <button class="subtab-btn active" data-subtab="subtabTaggingQueue">
-            ✅ Antrian Verifikasi <span class="badge-pill">21</span>
+          <button class="subtab-btn active" data-subtab="subtabTaggingAll">
+            📋 Inventaris Masalah <span class="badge-pill" id="ptTabBadgeCount">42</span>
           </button>
-          <button class="subtab-btn" data-subtab="subtabTaggingAll">
-            📋 Inventaris Masalah
+          <button class="subtab-btn" data-subtab="subtabTaggingQueue">
+            ✅ Antrian Verifikasi <span class="badge-pill">21</span>
           </button>
           <button class="subtab-btn" data-subtab="subtabTaggingAsesmen">
             🏘️ Asesmen Blok &amp; Pasar Pikul
           </button>
         </div>
 
-        <!-- SUBTAB A: Verification Queue -->
-        <div class="subtab-content" id="subtabTaggingQueue" style="display:block;">
-          <div
-            style="background:var(--surface-card);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+        <!-- SUBTAB A (DEFAULT): Inventaris Masalah -->
+        <div class="subtab-content" id="subtabTaggingAll" style="display:block;">
+          <!-- 4 Compact Summary Indicators -->
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;">
+            <div class="table-container-card" style="padding:10px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Total Temuan</div>
+              <div style="font-size:22px;font-weight:800;color:#0F172A;margin-top:2px;" id="ptKpiTotal">42</div>
+            </div>
+            <div class="table-container-card" style="padding:10px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Belum Ada Action Plan</div>
+              <div style="font-size:22px;font-weight:800;color:#DC2626;margin-top:2px;" id="ptKpiNoAp">4</div>
+            </div>
+            <div class="table-container-card" style="padding:10px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Dalam Penanganan</div>
+              <div style="font-size:22px;font-weight:800;color:#D97706;margin-top:2px;" id="ptKpiHandling">10</div>
+            </div>
+            <div class="table-container-card" style="padding:10px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Selesai</div>
+              <div style="font-size:22px;font-weight:800;color:#059669;margin-top:2px;" id="ptKpiCompleted">28</div>
+            </div>
+          </div>
+
+          <!-- Search & Filters -->
+          <div class="action-tools-card" style="margin-bottom:10px;">
+            <div class="tools-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;">
+              <div class="tool-field" style="flex:1;min-width:180px;">
+                <label for="ptSearchInput">Cari ID / Blok / Kategori</label>
+                <input type="text" id="ptSearchInput" class="tool-select" placeholder="Ketik PRB-001, F-59, Banjir..." oninput="window.SPT_APP.renderProblemInventoryPage(1)">
+              </div>
+              <div class="tool-field">
+                <label for="ptFilterStatus">Status Action Plan</label>
+                <select id="ptFilterStatus" class="tool-select" onchange="window.SPT_APP.renderProblemInventoryPage(1)">
+                  <option value="all">Semua Status</option>
+                  <option value="no_ap">Belum Ada Action Plan</option>
+                  <option value="handling">Dalam Penanganan</option>
+                  <option value="completed">Selesai</option>
+                </select>
+              </div>
+              <div class="tool-field">
+                <label for="ptFilterCategory">Kategori (16)</label>
+                <select id="ptFilterCategory" class="tool-select" onchange="window.SPT_APP.renderProblemInventoryPage(1)">
+                  <option value="all">Semua Kategori</option>
+                </select>
+              </div>
+              <div class="tool-field">
+                <label for="ptFilterSensitivity">Sensitivitas</label>
+                <select id="ptFilterSensitivity" class="tool-select" onchange="window.SPT_APP.renderProblemInventoryPage(1)">
+                  <option value="all">Semua</option>
+                  <option value="Major">Major</option>
+                  <option value="Minor">Minor</option>
+                </select>
+              </div>
+              <span id="ptTableCountBadge" style="font-size:11px;color:#64748B;padding-bottom:6px;">Menampilkan 42 temuan</span>
+            </div>
+          </div>
+
+          <!-- Compact Sortable Paginated Inventory Table (Identification Only) -->
+          <div class="table-container-card">
+            <div class="table-scroll-wrapper">
+              <table class="dense-table" id="ptInventoryTable">
+                <thead>
+                  <tr>
+                    <th style="cursor:pointer;" onclick="window.SPT_APP.sortProblemInventory('id')">ID Problem &#8597;</th>
+                    <th style="cursor:pointer;" onclick="window.SPT_APP.sortProblemInventory('block')">Divisi / Blok &#8597;</th>
+                    <th style="cursor:pointer;" onclick="window.SPT_APP.sortProblemInventory('categoryName')">Kategori &#8597;</th>
+                    <th style="cursor:pointer;" onclick="window.SPT_APP.sortProblemInventory('severity')">Sensitivitas &#8597;</th>
+                    <th style="text-align:right;">Volume &amp; Unit</th>
+                    <th style="cursor:pointer;" onclick="window.SPT_APP.sortProblemInventory('identifiedDate')">Tgl Identifikasi &#8597;</th>
+                    <th>Status Action Plan</th>
+                    <th style="text-align:center;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="ptInventoryTableBody"></tbody>
+              </table>
+            </div>
+            <div id="ptPaginationWrap" style="padding:8px 14px;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#475569;"></div>
+          </div>
+        </div>
+
+        <!-- SUBTAB B: Verification Queue (Preserved Existing Workflow) -->
+        <div class="subtab-content" id="subtabTaggingQueue" style="display:none;">
+          <div style="background:var(--surface-card);border:1px solid var(--border-light);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
             <div class="tool-field">
               <label>Divisi</label>
               <select class="tool-select" id="queueDivFilter">
@@ -1348,8 +1429,8 @@
                 <option value="DIVISI 1">DIVISI 1</option>
                 <option value="DIVISI 2">DIVISI 2</option>
                 <option value="DIVISI 3">DIVISI 3</option>
-                <option value="DIVISI 4">DIVISI 4</option>
                 <option value="DIVISI 5">DIVISI 5</option>
+                <option value="DIVISI 6">DIVISI 6</option>
               </select>
             </div>
             <div class="tool-field">
@@ -1361,8 +1442,7 @@
                 <option value="Revision">Perlu Revisi</option>
               </select>
             </div>
-            <span style="font-size:11px;color:var(--text-muted);padding-bottom:4px;">21 tagging menunggu verifikasi
-              Askep/Manager</span>
+            <span style="font-size:11px;color:var(--text-muted);padding-bottom:4px;">Antrian verifikasi Askep/Manager pada master blok TNKE</span>
           </div>
           <div class="table-container-card">
             <div class="table-scroll-wrapper">
@@ -1380,300 +1460,48 @@
                     <th style="text-align:center;">Aksi Verifikasi</th>
                   </tr>
                 </thead>
-                <tbody id="taggingQueueBody">
-                  <!-- Populated dynamically – pending verification items from allFindings -->
-                </tbody>
+                <tbody id="taggingQueueBody"></tbody>
               </table>
             </div>
           </div>
         </div>
 
-        <!-- SUBTAB B: Full problem inventory (reuses action plan filters & table) -->
-        <div class="subtab-content" id="subtabTaggingAll" style="display:none;">
-          <!-- Filter Toolbar (mirrors viewAction filters) -->
-          <div class="action-tools-card">
-            <div class="tools-row">
-              <div class="tool-field">
-                <label for="filterProblem">Problem Master</label>
-                <select id="filterProblem" class="tool-select">
-                  <option value="all">Semua Problem (16)</option>
-                </select>
-              </div>
-              <div class="tool-field">
-                <label for="filterSensitivity">Sensitivitas</label>
-                <select id="filterSensitivity" class="tool-select">
-                  <option value="all">Semua Sensitivitas</option>
-                  <option value="Major">Major</option>
-                  <option value="Minor">Minor</option>
-                </select>
-              </div>
-              <div class="tool-field">
-                <label for="filterStatus">Status</label>
-                <select id="filterStatus" class="tool-select">
-                  <option value="all">Semua Status</option>
-                  <option value="Belum Ditangani">Belum Ditangani</option>
-                  <option value="Dalam Pengerjaan">Dalam Pengerjaan</option>
-                  <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
-                  <option value="Selesai">Selesai</option>
-                </select>
-              </div>
-              <div class="tool-field">
-                <label for="filterOverdue">Keterlambatan</label>
-                <select id="filterOverdue" class="tool-select">
-                  <option value="all">Semua</option>
-                  <option value="overdue">Hanya Overdue</option>
-                  <option value="on-schedule">Tepat Waktu</option>
-                </select>
-              </div>
-              <div class="tool-field search-field">
-                <label for="searchActionInput">Cari Temuan</label>
-                <input type="text" id="searchActionInput" placeholder="Cari ID, Blok, PIC..." class="tool-input">
-              </div>
-              <div class="tool-meta-count">
-                <span id="actionTableCountBadge">Menampilkan 52 temuan</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Table Container -->
-          <div class="table-container-card">
-            <div class="table-scroll-wrapper">
-              <table class="dense-table" id="actionPlanTable">
-                <thead>
-                  <tr>
-                    <th>ID Temuan</th>
-                    <th>Lokasi (Div/Blok)</th>
-                    <th>Permasalahan</th>
-                    <th>Action Plan</th>
-                    <th>Sensitivitas</th>
-                    <th>Timeframe</th>
-                    <th>Vol. Inv</th>
-                    <th>Realisasi</th>
-                    <th>Progress</th>
-                    <th>PIC Lapangan</th>
-                    <th>Tgl Identifikasi</th>
-                    <th>Target Selesai</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="actionPlanTableBody">
-                  <!-- Populated by JS -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- SUBTAB C: Asesmen Blok (was VIEW 8) -->
+        <!-- SUBTAB C: Asesmen Blok & Pasar Pikul (Aligned to TNKE 133 Blocks) -->
         <div class="subtab-content" id="subtabTaggingAsesmen" style="display:none;">
-          <div class="detail-header-card">
-            <div>
-              <h2 class="detail-title">Asesmen Blok &amp; Verifikasi Operasional</h2>
-              <p class="detail-desc">Monitoring status asesmen blok asisten, verifikasi sampling Askep / Manager, dan
-                cakupan Pasar Pikul.</p>
+          <div class="asesmen-summary-strip">
+            <div class="kpi-card kpi-teal">
+              <div class="kpi-header"><span class="kpi-label">Blok Diobservasi (TNKE)</span><span class="kpi-badge-sm">Siklus</span></div>
+              <div class="kpi-value-row"><span class="kpi-number" id="asesmenKpiAssessed">94</span><span class="kpi-unit">/ 133 Blok</span></div>
             </div>
-            <div class="detail-actions">
-              <button type="button" class="btn-secondary" id="btnExportAsesmenCsv" title="Export CSV Data Asesmen">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-                <span>Export CSV</span>
-              </button>
+            <div class="kpi-card kpi-blue">
+              <div class="kpi-header"><span class="kpi-label">Total Pasar Pikul</span><span class="kpi-badge-sm">PP</span></div>
+              <div class="kpi-value-row"><span class="kpi-number" id="asesmenKpiTotalPP">1.460</span><span class="kpi-unit">jalur</span></div>
+            </div>
+            <div class="kpi-card kpi-amber">
+              <div class="kpi-header"><span class="kpi-label">Temuan Aktif</span><span class="kpi-badge-sm">Problem</span></div>
+              <div class="kpi-value-row"><span class="kpi-number" id="asesmenKpiIssues">14</span><span class="kpi-unit">terbuka</span></div>
             </div>
           </div>
-
-          <!-- 5 KPI CARDS -->
-          <div class="asesmen-kpi-grid">
-            <!-- KPI 1: Blok Diases oleh Asisten -->
-            <div class="kpi-card">
-              <div class="kpi-content" style="width:100%;">
-                <span class="kpi-label">Status Asesmen Blok (Asisten)</span>
-                <div class="kpi-value-row">
-                  <span class="kpi-number" id="asesmenKpiTotalAssessed">74</span>
-                  <span class="kpi-unit">/ 109 Blok (<span id="asesmenKpiPctAssessed">67.9%</span>)</span>
-                </div>
-                <div class="asesmen-mini-bar" title="Hijau: Selesai Diases, Biru: In Progress, Abu: Outstanding">
-                  <div class="bar-fill bar-assessed" id="asesmenBarAssessed" style="width:67.9%;"></div>
-                  <div class="bar-fill bar-progress" id="asesmenBarProgress" style="width:17.4%;"></div>
-                  <div class="bar-fill bar-outstanding" id="asesmenBarOutstanding" style="width:14.7%;"></div>
-                </div>
-                <span class="kpi-subtext" id="asesmenKpiSubAssessed">19 In Progress · 16 Outstanding</span>
-              </div>
+          <div class="table-container-card">
+            <div class="asesmen-table-header">
+              <span class="asesmen-count-badge" id="asesmenResultCount">Menampilkan 133 Blok TNKE</span>
             </div>
-
-            <!-- KPI 2: Verifikasi Askep / Manager -->
-            <div class="kpi-card" style="border-left: 4px solid var(--status-green);">
-              <div class="kpi-content" style="width:100%;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <span class="kpi-label" style="font-size:9.5px;letter-spacing:0;">Verifikasi Askep / Mgr</span>
-                  <span style="font-size:9px;color:var(--text-muted);font-weight:600;">(74 diases)</span>
-                </div>
-                <div class="kpi-value-row">
-                  <span class="kpi-number text-success" id="asesmenKpiApproved">53</span>
-                  <span class="kpi-unit">Disetujui (<span id="asesmenKpiApprovedPct">71.6%</span>)</span>
-                </div>
-                <div class="verif-mini-pills">
-                  <span class="pill-badge pill-approved" id="pillApprovedCount">✓ 53 Approved</span>
-                  <span class="pill-badge pill-pending" id="pillPendingCount">⏳ 14 Menunggu</span>
-                  <span class="pill-badge pill-revision" id="pillRevisionCount">⚠️ 7 Revisi</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- KPI 3: Cakupan Pasar Pikul (PP) -->
-            <div class="kpi-card">
-              <div class="kpi-content" style="width:100%;">
-                <span class="kpi-label">Cakupan Pasar Pikul (PP)</span>
-                <div class="kpi-value-row">
-                  <span class="kpi-number" id="asesmenKpiPP">4,928</span>
-                  <span class="kpi-unit">/ <span id="asesmenKpiTotalPP">6,513</span> PP (<span
-                      id="asesmenKpiPPPct">75.7%</span>)</span>
-                </div>
-                <div class="asesmen-mini-bar" title="Cakupan Pasar Pikul">
-                  <div class="bar-fill bar-pp" id="asesmenBarPP" style="width:75.7%;"></div>
-                </div>
-                <span class="kpi-subtext" id="asesmenKpiPPSub">Sisa 1,585 PP Outstanding · Rasio ~2,2 PP/Ha</span>
-              </div>
-            </div>
-
-            <!-- KPI 4: Temuan Masalah & Tindak Lanjut -->
-            <div class="kpi-card">
-              <div class="kpi-content" style="width:100%;">
-                <span class="kpi-label">Temuan Masalah Lapangan</span>
-                <div class="kpi-value-row">
-                  <span class="kpi-number" id="asesmenKpiIssues">457</span>
-                  <span class="kpi-unit">Titik Masalah</span>
-                </div>
-                <span class="kpi-subtext" style="margin-top:6px;">258 Major · 199 Minor · 76.4% Terverifikasi</span>
-              </div>
-            </div>
-
-            <!-- KPI 5: Luas Areal Ter-ases -->
-            <div class="kpi-card">
-              <div class="kpi-content" style="width:100%;">
-                <span class="kpi-label">Luas Areal Selesai Diases</span>
-                <div class="kpi-value-row">
-                  <span class="kpi-number" id="asesmenKpiLuas">2,034.2</span>
-                  <span class="kpi-unit">/ <span id="asesmenKpiLuasTotal">2,959.3</span> Ha</span>
-                </div>
-                <span class="kpi-subtext" id="asesmenKpiLuasSub" style="margin-top:6px;">68.7% dari total luas areal
-                  konsesi SKDE</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- DIVISIONS SUMMARY CARDS -->
-          <div class="asesmen-section-header">
-            <h3 class="card-section-title">Ringkasan Progres &amp; Verifikasi per Divisi</h3>
-            <span style="font-size:11px;color:var(--text-muted);">Estate SKDE · 5 Divisi Agronomi</span>
-          </div>
-          <div class="asesmen-division-grid" id="asesmenDivisionGrid">
-            <!-- Populated by JS -->
-          </div>
-
-          <!-- FILTER TOOLBAR & TABLE -->
-          <div class="asesmen-filter-toolbar">
-            <div class="toolbar-left-group">
-              <div class="filter-item">
-                <label for="asesmenDivFilter">Divisi</label>
-                <select id="asesmenDivFilter" class="filter-select">
-                  <option value="all" selected>Semua Divisi (5)</option>
-                  <option value="DIVISI 1">DIVISI 1</option>
-                  <option value="DIVISI 2">DIVISI 2</option>
-                  <option value="DIVISI 3">DIVISI 3</option>
-                  <option value="DIVISI 4">DIVISI 4</option>
-                  <option value="DIVISI 5">DIVISI 5</option>
-                </select>
-              </div>
-              <div class="filter-item">
-                <label for="asesmenStatusFilter">Status Asisten</label>
-                <select id="asesmenStatusFilter" class="filter-select">
-                  <option value="all" selected>Semua Status Asisten</option>
-                  <option value="Sudah Diases">Sudah Diases (74)</option>
-                  <option value="Dalam Pengerjaan">Dalam Pengerjaan (19)</option>
-                  <option value="Outstanding">Outstanding (16)</option>
-                </select>
-              </div>
-              <div class="filter-item">
-                <label for="asesmenVerifFilter">Verifikasi Askep / Manager</label>
-                <select id="asesmenVerifFilter" class="filter-select">
-                  <option value="all" selected>Semua Status Verifikasi</option>
-                  <option value="Approved">Disetujui Askep/Manager (53)</option>
-                  <option value="Pending">Menunggu Verifikasi (14)</option>
-                  <option value="Revision">Perlu Revisi (7)</option>
-                  <option value="None">Belum Diases / Draft (35)</option>
-                </select>
-              </div>
-            </div>
-            <div class="toolbar-right-group">
-              <div class="asesmen-search-wrap">
-                <span class="search-icon">🔍</span>
-                <input type="text" id="asesmenSearchInput" class="asesmen-search-input"
-                  placeholder="Cari blok, PIC, catatan verifikasi...">
-                <button type="button" id="btnResetAsesmenFilter" class="btn-clear-search" title="Reset filter"
-                  style="display:none;">✕</button>
-              </div>
-              <span class="asesmen-count-badge" id="asesmenResultCount">Menampilkan 109 Blok</span>
-            </div>
-          </div>
-
-          <!-- 109 BLOCKS RESPONSIVE DENSE TABLE -->
-          <div class="table-container-card" style="margin-bottom:16px;">
-            <div class="table-scroll-wrapper" style="max-height:480px;overflow-y:auto;">
-              <table class="dense-table" id="asesmenTable">
+            <div class="table-scroll-wrapper">
+              <table class="dense-table" id="asesmenBlokTable">
                 <thead>
                   <tr>
-                    <th style="width:80px;">Divisi</th>
-                    <th style="width:75px;">Blok</th>
-                    <th style="width:75px;text-align:right;">Luas (Ha)</th>
-                    <th style="width:125px;">Status Asisten</th>
-                    <th style="width:160px;">Verifikasi Askep / Mgr</th>
-                    <th style="width:170px;">PIC Asisten &amp; Tgl Asesmen</th>
-                    <th style="width:170px;">Cakupan Pasar Pikul (PP)</th>
-                    <th style="width:115px;text-align:center;">Temuan Masalah</th>
-                    <th>Catatan Verifikasi Askep / Manager</th>
-                    <th style="width:145px;text-align:center;">Aksi</th>
+                    <th>Divisi</th>
+                    <th>Blok</th>
+                    <th style="text-align:right;">Luas (Ha)</th>
+                    <th style="text-align:right;">Total PP</th>
+                    <th style="text-align:right;">PP Diobservasi</th>
+                    <th style="text-align:center;">Progress</th>
+                    <th>Tgl Terakhir</th>
+                    <th style="text-align:center;">Status</th>
                   </tr>
                 </thead>
-                <tbody id="asesmenTableBody">
-                  <!-- Populated dynamically by JS -->
-                </tbody>
+                <tbody id="asesmenBlokTableBody"></tbody>
               </table>
-            </div>
-          </div>
-
-          <!-- SOP VERIFIKASI ASKEP / MANAGER BANNER -->
-          <div class="asesmen-sop-banner" style="margin-top:8px;margin-bottom:16px;">
-            <div class="sop-banner-left">
-              <div class="sop-icon-badge">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                  <polyline points="9 12 11 14 15 10"></polyline>
-                </svg>
-              </div>
-              <div class="sop-text-content">
-                <div class="sop-title-row">
-                  <strong>SOP Verifikasi Askep / Manager:</strong>
-                  <span class="sop-tag-pill">Sampling Uji Petik Min. 20% Pasar Pikul (Proporsional ~2,2 PP/Ha)</span>
-                  <span class="sop-tag-pill tag-cascade">Cascade Auto-Approval</span>
-                </div>
-                <p class="sop-desc">
-                  Verifikasi Askep/Manager dilakukan di <strong>level blok</strong> dengan sampling fisik ≥20% Pasar
-                  Pikul (~2,2 PP/Ha). Pengesahan blok secara otomatis <strong>menyetujui (Cascade Approved)</strong>
-                  seluruh temuan Asisten di blok tersebut. Opsi <strong>Revisi</strong> atau <strong>Tolak</strong>
-                  hanya diberikan spesifik pada tagging yang tidak sesuai (<em>Management by Exception</em>).
-                </p>
-              </div>
-            </div>
-            <div class="sop-banner-right">
-              <div class="sop-metric-box">
-                <span class="sop-metric-label">Standar Uji Petik</span>
-                <strong class="sop-metric-val">≥ 20% PP</strong>
-                <small class="sop-metric-sub">Rasio ~2,2 PP/Ha</small>
-              </div>
             </div>
           </div>
         </div>
@@ -1683,306 +1511,170 @@
            VIEW 4: ACTION PLAN
            Subtabs: Daftar Action Plan | Dokumentasi Lapangan | Audit Trail
            ==================================================================== -->
-      <section id="viewAction" class="view-panel detail-view">
+            <section id="viewAction" class="view-panel detail-view">
         <div class="detail-header-card">
           <div>
-            <h2 class="detail-title">Perencanaan, Realisasi &amp; Verifikasi Action Plan</h2>
-            <p class="detail-desc">Kelola seluruh siklus action plan: perencanaan, realisasi lapangan, dokumentasi
-              sebelum-sesudah, dan audit trail perubahan.</p>
+            <h2 class="detail-title">Action Plan — Monitoring &amp; Quality Sampling</h2>
+            <p class="detail-desc">Pengelolaan eksekusi Action Plan (Dijadwalkan, Dikerjakan, Selesai), pemantauan kondisi deadline, serta audit Quality Sampling independen.</p>
+          </div>
+          <div class="detail-actions" style="display:flex;gap:8px;align-items:center;">
+            <span class="badge-data-simulasi">Data Simulasi · Cutoff 30 Sep 2026</span>
+            <button type="button" class="btn-secondary" onclick="window.SPT_APP.exportActionPlanCsv()">Export CSV</button>
           </div>
         </div>
 
-        <!-- Subtabs Bar -->
+        <!-- Two Principal Tabs Only -->
         <div class="view-subtabs-bar">
-          <button class="subtab-btn active" data-subtab="subtabActionList">
-            📋 Monitoring Realisasi
+          <button class="subtab-btn active" data-subtab="subtabActionList" id="tabBtnApMonitoring">
+            📋 Monitoring Action Plan <span class="badge-pill" id="apTabBadgeCount">38</span>
           </button>
-          <button class="subtab-btn" data-subtab="subtabActionDocs">
-            📷 Dokumentasi Sebelum–Sesudah
-          </button>
-          <button class="subtab-btn" data-subtab="subtabActionHistory">
-            📜 Audit Trail
-          </button>
-          <button class="subtab-btn" data-subtab="subtabActionSampling">
-            🧪 Quality Sampling
+          <button class="subtab-btn" data-subtab="subtabActionSampling" id="tabBtnApSampling">
+            🧪 Quality Sampling <span class="badge-pill" id="qsTabBadgeCount">20</span>
           </button>
         </div>
 
-        <!-- SUBTAB A: Action Plan Monitoring Table (was VIEW 3) -->
+        <!-- TAB 1: Monitoring Action Plan -->
         <div class="subtab-content" id="subtabActionList" style="display:block;">
-          <div class="detail-header-card" style="margin-bottom:12px;">
-            <div>
-              <h3 class="detail-title" style="font-size:15px;">Monitoring Realisasi Action Plan</h3>
-              <p class="detail-desc">Inventarisasi temuan lapangan, target volume terstandarisasi per unit, realisasi
-                terverifikasi, PIC, dan status penanganan.</p>
+          <!-- 4 Compact Counts + Completion & Overdue -->
+          <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px;">
+            <div class="table-container-card" style="padding:10px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Total Action Plan</div>
+              <div style="font-size:22px;font-weight:800;color:#0F172A;margin-top:2px;"><span id="apKpiTotal">38</span> <span style="font-size:12px;color:#2563EB;font-weight:700;" id="apKpiPct">(73,7%)</span></div>
+            </div>
+            <div class="table-container-card" style="padding:10px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Dijadwalkan</div>
+              <div style="font-size:22px;font-weight:800;color:#64748B;margin-top:2px;" id="apKpiScheduled">4</div>
+            </div>
+            <div class="table-container-card" style="padding:10px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Dikerjakan</div>
+              <div style="font-size:22px;font-weight:800;color:#2563EB;margin-top:2px;" id="apKpiInProgress">6</div>
+            </div>
+            <div class="table-container-card" style="padding:10px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Selesai</div>
+              <div style="font-size:22px;font-weight:800;color:#059669;margin-top:2px;" id="apKpiCompleted">28</div>
+            </div>
+            <div class="table-container-card" style="padding:10px 14px;border-left:3px solid #DC2626;">
+              <div style="font-size:10.5px;font-weight:700;color:#DC2626;text-transform:uppercase;">Kondisi Overdue</div>
+              <div style="font-size:22px;font-weight:800;color:#DC2626;margin-top:2px;" id="apKpiOverdue">1</div>
             </div>
           </div>
-          <!-- Reuses the same filter+table IDs – JS will populate actionPlanTableBody found above -->
-          <div class="action-tools-card">
-            <div class="tools-row">
-              <div class="tool-field">
-                <label for="filterProblemAction">Problem Master</label>
-                <select id="filterProblemAction" class="tool-select">
-                  <option value="all">Semua Problem (16)</option>
-                </select>
+
+          <!-- Search & Filters -->
+          <div class="action-tools-card" style="margin-bottom:10px;">
+            <div class="tools-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;">
+              <div class="tool-field" style="flex:1;min-width:180px;">
+                <label for="apSearchInput">Cari ID / Problem / Blok / PIC</label>
+                <input type="text" id="apSearchInput" class="tool-select" placeholder="Ketik AP-001, PRB-001, F-59..." oninput="window.SPT_APP.renderActionPlanMonitoringPage(1)">
               </div>
               <div class="tool-field">
-                <label for="filterSensitivityAction">Sensitivitas</label>
-                <select id="filterSensitivityAction" class="tool-select">
-                  <option value="all">Semua</option>
-                  <option value="Major">Major</option>
-                  <option value="Minor">Minor</option>
-                </select>
-              </div>
-              <div class="tool-field">
-                <label for="filterStatusAction">Status</label>
-                <select id="filterStatusAction" class="tool-select">
+                <label for="apFilterStage">Status Eksekusi</label>
+                <select id="apFilterStage" class="tool-select" onchange="window.SPT_APP.renderActionPlanMonitoringPage(1)">
                   <option value="all">Semua Status</option>
-                  <option value="Belum Ditangani">Belum Ditangani</option>
-                  <option value="Dalam Pengerjaan">Dalam Pengerjaan</option>
-                  <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
-                  <option value="Selesai">Selesai</option>
+                  <option value="scheduled">Dijadwalkan</option>
+                  <option value="in_progress">Dikerjakan</option>
+                  <option value="completed">Selesai</option>
                 </select>
               </div>
               <div class="tool-field">
-                <label for="filterOverdueAction">Keterlambatan</label>
-                <select id="filterOverdueAction" class="tool-select">
-                  <option value="all">Semua</option>
-                  <option value="overdue">Hanya Overdue</option>
-                  <option value="on-schedule">Tepat Waktu</option>
+                <label for="apFilterDeadline">Kondisi Deadline</label>
+                <select id="apFilterDeadline" class="tool-select" onchange="window.SPT_APP.renderActionPlanMonitoringPage(1)">
+                  <option value="all">Semua Deadline</option>
+                  <option value="overdue">Overdue</option>
+                  <option value="due_soon">Jatuh tempo (&le;7 hari)</option>
+                  <option value="safe">Aman (&gt;7 hari)</option>
+                  <option value="unknown">Tanpa deadline</option>
                 </select>
               </div>
-              <div class="tool-field search-field">
-                <label for="searchActionInputAlt">Cari Temuan</label>
-                <input type="text" id="searchActionInputAlt" placeholder="Cari ID, Blok, PIC..." class="tool-input">
-              </div>
-              <div class="tool-meta-count">
-                <span id="actionTableCountBadge2">Menampilkan 52 temuan</span>
-              </div>
+              <span id="apTableCountBadge" style="font-size:11px;color:#64748B;padding-bottom:6px;">Menampilkan 38 Action Plan</span>
             </div>
           </div>
+
+          <!-- Operational Table -->
           <div class="table-container-card">
             <div class="table-scroll-wrapper">
-              <table class="dense-table" id="actionPlanTable2">
+              <table class="dense-table" id="apMonitoringTable">
                 <thead>
                   <tr>
-                    <th>ID Temuan</th>
-                    <th>Lokasi (Div/Blok)</th>
-                    <th>Permasalahan</th>
-                    <th>Action Plan</th>
-                    <th>Sensitivitas</th>
-                    <th>Timeframe</th>
-                    <th>Vol. Inv</th>
-                    <th>Realisasi</th>
-                    <th>Progress</th>
-                    <th>PIC Lapangan</th>
-                    <th>Tgl Identifikasi</th>
-                    <th>Target Selesai</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
+                    <th style="cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable('id')">ID Action Plan &#8597;</th>
+                    <th>Problem Terkait</th>
+                    <th style="cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable('block')">Estate · Divisi · Blok &#8597;</th>
+                    <th>Tindakan Action Plan</th>
+                    <th style="text-align:right;">Target &amp; Realisasi</th>
+                    <th style="width:110px;cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable('progress')">Progress &#8597;</th>
+                    <th>PIC</th>
+                    <th style="cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable('targetDate')">Deadline &#8597;</th>
+                    <th>Status Eksekusi</th>
+                    <th style="text-align:center;">Detail</th>
                   </tr>
                 </thead>
-                <tbody id="actionPlanTableBody2">
-                  <!-- Populated by JS -->
-                </tbody>
+                <tbody id="apMonitoringTableBody"></tbody>
               </table>
             </div>
+            <div id="apPaginationWrap" style="padding:8px 14px;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#475569;"></div>
           </div>
         </div>
 
-        <!-- SUBTAB B: Documentation Before/After (was VIEW 7) -->
-        <div class="subtab-content" id="subtabActionDocs" style="display:none;">
-          <div class="detail-header-card" style="margin-bottom:12px;">
-            <div>
-              <h2 class="detail-title">Dokumentasi Lapangan: Sebelum vs Sesudah</h2>
-              <p class="detail-desc">Bukti fisik tindak lanjut perbaikan agronomi dan hasil verifikasi lapangan
-                verifikator wilayah.</p>
-            </div>
-            <div class="doc-nav-controls">
-              <button type="button" class="btn-secondary" id="btnPrevDoc">← Kasus Sebelumnya</button>
-              <span class="doc-counter" id="docCounterText">Kasus 1 dari 4</span>
-              <button type="button" class="btn-secondary" id="btnNextDoc">Kasus Berikutnya →</button>
-            </div>
-          </div>
-
-          <div class="doc-comparison-card">
-            <div class="doc-photos-row">
-              <div class="photo-container">
-                <div class="photo-badge badge-before">SEBELUM PERBAIKAN</div>
-                <div class="photo-display" id="docPhotoBefore"><!-- SVG field comparison --></div>
-                <div class="photo-timestamp" id="docDateBefore">01 Okt 2024 · 08:12 WITA</div>
-              </div>
-              <div class="photo-container">
-                <div class="photo-badge badge-after">SESUDAH TINDAK LANJUT</div>
-                <div class="photo-display" id="docPhotoAfter"><!-- SVG field comparison --></div>
-                <div class="photo-timestamp" id="docDateAfter">12 Nov 2024 · 10:35 WITA</div>
-              </div>
-            </div>
-            <div class="doc-metadata-grid">
-              <div class="meta-cell">
-                <span class="meta-cell-label">ID &amp; Lokasi Blok</span>
-                <strong class="meta-cell-value" id="docLocationText">SKDE · DIVISI 3 · Blok T-32</strong>
-              </div>
-              <div class="meta-cell">
-                <span class="meta-cell-label">Temuan Masalah</span>
-                <strong class="meta-cell-value" id="docProblemText">Semak di Gawangan (Pisang)</strong>
-              </div>
-              <div class="meta-cell">
-                <span class="meta-cell-label">Tindakan Dilakukan</span>
-                <strong class="meta-cell-value" id="docActionText">Pengendalian Chemist</strong>
-              </div>
-              <div class="meta-cell">
-                <span class="meta-cell-label">Status Verifikasi</span>
-                <span class="badge-status-lg" id="docStatusBadge">Perlu ulangan</span>
-              </div>
-              <div class="meta-cell full-width">
-                <span class="meta-cell-label">Catatan Tim Verifikator Lapangan</span>
-                <p class="meta-cell-note" id="docVerifierNote">Kondisi terakhir masih menunjukkan vegetasi tersisa pada
-                  area tindak lanjut baris 14–18. Dijadwalkan ulangan penyemprotan tanggal 20 Nov 2024.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- SUBTAB C: Audit Trail -->
-        <div class="subtab-content" id="subtabActionHistory" style="display:none;">
-          <div class="detail-header-card" style="margin-bottom:12px;">
-            <div>
-              <h3 class="detail-title" style="font-size:15px;">Audit Trail Perubahan Action Plan</h3>
-              <p class="detail-desc">Log kronologis seluruh perubahan status, approval, dan catatan verifikasi. Tidak
-                dapat dimodifikasi.</p>
-            </div>
-          </div>
-          <div class="table-container-card">
-            <div class="table-scroll-wrapper">
-              <table class="dense-table">
-                <thead>
-                  <tr>
-                    <th>Waktu</th>
-                    <th>ID Temuan</th>
-                    <th>Aksi</th>
-                    <th>Dari Status</th>
-                    <th>Ke Status</th>
-                    <th>Oleh (User)</th>
-                    <th>Catatan</th>
-                  </tr>
-                </thead>
-                <tbody id="auditTrailBody">
-                  <tr>
-                    <td>25 Sep 2026 · 09:12</td>
-                    <td>SPT-SKDE-2026-014</td>
-                    <td><span class="badge-status" style="background:#ECFDF5;color:#047857;">Approved</span></td>
-                    <td>Menunggu Verifikasi</td>
-                    <td>Selesai</td>
-                    <td>Bambang S. (Askep Div. 3)</td>
-                    <td>Uji petik fisik: OK, semak cleared 100%</td>
-                  </tr>
-                  <tr>
-                    <td>24 Sep 2026 · 14:05</td>
-                    <td>SPT-SKDE-2026-007</td>
-                    <td><span class="badge-status" style="background:#FEF3C7;color:#B45309;">Revision</span></td>
-                    <td>Menunggu Verifikasi</td>
-                    <td>Dalam Pengerjaan</td>
-                    <td>Rahmat H. (Manager)</td>
-                    <td>Volume realisasi tidak sesuai, perlu ulangan 3 baris</td>
-                  </tr>
-                  <tr>
-                    <td>23 Sep 2026 · 11:30</td>
-                    <td>SPT-SKDE-2026-022</td>
-                    <td><span class="badge-status" style="background:#ECFDF5;color:#047857;">Approved</span></td>
-                    <td>Dalam Pengerjaan</td>
-                    <td>Menunggu Verifikasi</td>
-                    <td>Wahyu P. (Asisten Agronomi)</td>
-                    <td>Realisasi upkeep selesai, disubmit untuk verifikasi</td>
-                  </tr>
-                  <tr>
-                    <td>22 Sep 2026 · 08:45</td>
-                    <td>SPT-SKDE-2026-031</td>
-                    <td>Update</td>
-                    <td>Belum Ditangani</td>
-                    <td>Dalam Pengerjaan</td>
-                    <td>Eko Siswanto (Mandor 1)</td>
-                    <td>Dimulai pengerjaan rotasi 2, target selesai 27 Sep</td>
-                  </tr>
-                  <tr>
-                    <td colspan="7" style="text-align:center;color:var(--text-muted);font-style:italic;padding:12px;">—
-                      Data audit trail akan ter-populate dari log sistem real produksi —</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <!-- SUBTAB D: Quality Sampling -->
+        <!-- TAB 2: Quality Sampling (Independent Cross-Record Monitoring) -->
         <div class="subtab-content" id="subtabActionSampling" style="display:none;">
-          <div class="detail-header-card" style="margin-bottom:12px;">
-            <div>
-              <h3 class="detail-title" style="font-size:15px;">Quality Sampling (Opsional &amp; Independen)</h3>
-              <p class="detail-desc">Audit kualitas tagging problem dan realisasi action plan secara sampling (Random, Risk-based, Operasional). Tidak disampling = netral, bukan temuan negatif.</p>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;">
+            <div class="table-container-card" style="padding:10px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Sampel Problem</div>
+              <div style="font-size:22px;font-weight:800;color:#2563EB;margin-top:2px;" id="qsKpiProb">12</div>
             </div>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;">
-            <div class="table-container-card" style="padding:12px 14px;">
-              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Problem Dicek</div>
-              <div style="font-size:22px;font-weight:800;color:#2563EB;margin-top:4px;">12 / 42 <span style="font-size:12px;color:#64748B;">(28,6%)</span></div>
+            <div class="table-container-card" style="padding:10px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Sampel Action Plan</div>
+              <div style="font-size:22px;font-weight:800;color:#2563EB;margin-top:2px;" id="qsKpiAp">8</div>
             </div>
-            <div class="table-container-card" style="padding:12px 14px;">
-              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Action Plan Dicek</div>
-              <div style="font-size:22px;font-weight:800;color:#2563EB;margin-top:4px;">8 / 38 <span style="font-size:12px;color:#64748B;">(21,1%)</span></div>
-            </div>
-            <div class="table-container-card" style="padding:12px 14px;">
+            <div class="table-container-card" style="padding:10px 14px;">
               <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Hasil Sesuai</div>
-              <div style="font-size:22px;font-weight:800;color:#059669;margin-top:4px;">17 / 20 <span style="font-size:12px;color:#64748B;">(85,0%)</span></div>
+              <div style="font-size:22px;font-weight:800;color:#059669;margin-top:2px;" id="qsKpiSesuai">17</div>
             </div>
-            <div class="table-container-card" style="padding:12px 14px;">
+            <div class="table-container-card" style="padding:10px 14px;">
               <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Perlu Koreksi</div>
-              <div style="font-size:22px;font-weight:800;color:#DC2626;margin-top:4px;">3 <span style="font-size:12px;color:#64748B;">(15,0%)</span></div>
+              <div style="font-size:22px;font-weight:800;color:#DC2626;margin-top:2px;" id="qsKpiKoreksi">3</div>
             </div>
           </div>
-          <div class="table-container-card">
-            <div style="padding:12px 14px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;">
-              <h3 style="font-family:var(--font-heading);font-size:13px;font-weight:700;">Catatan Sampling Terbaru</h3>
-              <span style="font-size:11px;color:#64748B;">Metode: Random (9) · Risk-based (7) · Operasional (4)</span>
+
+          <div class="action-tools-card" style="margin-bottom:10px;">
+            <div class="tools-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;">
+              <div class="tool-field">
+                <label for="qsFilterType">Tipe Objek</label>
+                <select id="qsFilterType" class="tool-select" onchange="window.SPT_APP.renderQualitySamplingPage()">
+                  <option value="all">Semua (Problem &amp; Action Plan)</option>
+                  <option value="Problem">Problem</option>
+                  <option value="Action Plan">Action Plan</option>
+                </select>
+              </div>
+              <div class="tool-field">
+                <label for="qsFilterResult">Hasil Sampling</label>
+                <select id="qsFilterResult" class="tool-select" onchange="window.SPT_APP.renderQualitySamplingPage()">
+                  <option value="all">Semua Hasil</option>
+                  <option value="Sesuai">Sesuai</option>
+                  <option value="Perlu Koreksi">Perlu Koreksi</option>
+                </select>
+              </div>
+              <span style="font-size:11px;color:#64748B;padding-bottom:6px;">Sampling bersifat independen; koreksi tidak otomatis membuka kembali Action Plan selesai.</span>
             </div>
+          </div>
+
+          <div class="table-container-card">
             <div class="table-scroll-wrapper">
               <table class="dense-table">
                 <thead>
                   <tr>
-                    <th>Objek</th>
+                    <th>ID Sampling</th>
+                    <th>Tipe Objek</th>
+                    <th>ID Record</th>
+                    <th>Divisi · Blok</th>
                     <th>Kategori / Tindakan</th>
-                    <th>Lokasi</th>
                     <th>Metode</th>
-                    <th>Hasil</th>
+                    <th>Reviewer</th>
                     <th>Tanggal</th>
+                    <th>Hasil</th>
+                    <th>Catatan Tindak Lanjut</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr>
-                    <td>Titik Problem</td>
-                    <td><strong>Areal Banjir / Tergenang</strong></td>
-                    <td>Divisi 3 &middot; H-49</td>
-                    <td>Risk-based</td>
-                    <td><span class="badge-div-sesuai">Sesuai</span></td>
-                    <td>29 Sep 2026</td>
-                  </tr>
-                  <tr>
-                    <td>Action Plan</td>
-                    <td><strong>Perbaikan Jembatan</strong></td>
-                    <td>Divisi 2 &middot; F-60</td>
-                    <td>Operasional</td>
-                    <td><span class="badge-div-tertinggal">Perlu Koreksi</span></td>
-                    <td>28 Sep 2026</td>
-                  </tr>
-                  <tr>
-                    <td>Titik Problem</td>
-                    <td><strong>HPT</strong></td>
-                    <td>Divisi 1 &middot; C-14</td>
-                    <td>Random</td>
-                    <td><span class="badge-div-sesuai">Sesuai</span></td>
-                    <td>27 Sep 2026</td>
-                  </tr>
-                </tbody>
+                <tbody id="qsTableBody"></tbody>
               </table>
             </div>
           </div>
@@ -2244,40 +1936,110 @@
            VIEW 6: PRODUCTION & BCCR LINKAGE
            Subtabs: Yield Timeline | Rekap BCCR Matrix | Detail Analisa BCCR
            ==================================================================== -->
-      <section id="viewProduction" class="view-panel detail-view">
+            <section id="viewProduction" class="view-panel detail-view">
         <div class="detail-header-card">
           <div>
-            <h2 class="detail-title">Kinerja Produksi &amp; Proyeksi Pemulihan</h2>
-            <p class="detail-desc">Trend yield moving 24 bulan, distribusi pencapaian YPH YTD per divisi/blok, dan analisa
-              granular rotasi panen.</p>
+            <h2 class="detail-title">Production — Kinerja Bulanan, Matrix &amp; Pemulihan</h2>
+            <p class="detail-desc">Evaluasi pencapaian produksi bulanan, <span title="Menggunakan areaHa total blok sebagai proxy luas produktif hingga data luas produktif terverifikasi tersedia." style="text-decoration:underline dotted;cursor:help;">YPH (ton/ha)</span>, Production Matrix, dan Yield Moving 24 bulan pada 133 blok TNKE.</p>
           </div>
           <div class="detail-actions" style="display:flex;gap:8px;align-items:center;">
+            <span class="badge-data-simulasi" title="Menggunakan areaHa total blok sebagai proxy luas produktif hingga data luas produktif terverifikasi tersedia.">Proxy Luas Total (areaHa)</span>
             <button type="button" class="btn-secondary" id="btnExportTrendCsv" title="Export tabel 24 bulan ke CSV">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
               <span>Export CSV (24 Bulan)</span>
             </button>
           </div>
         </div>
 
-        <!-- Subtabs Bar -->
+        <!-- Three Principal Tabs -->
         <div class="view-subtabs-bar">
-          <button class="subtab-btn active" data-subtab="subtabProdYield">
-            📈 Yield Moving 24 Bulan
+          <button class="subtab-btn active" data-subtab="subtabProdMonthly" id="tabBtnProdMonthly">
+            📊 Monthly Performance
           </button>
-          <button class="subtab-btn" data-subtab="subtabProdBccr">
-            📊 Production Matrix
+          <button class="subtab-btn" data-subtab="subtabProdBccr" id="tabBtnProdMatrix">
+            🧮 Production Matrix
           </button>
-          <button class="subtab-btn" data-subtab="subtabProdAnalysis">
-            🔍 Detail Analisa Produksi &amp; Rotasi
+          <button class="subtab-btn" data-subtab="subtabProdYield" id="tabBtnProdYield">
+            📈 Yield Moving &amp; Recovery
           </button>
         </div>
 
-        <!-- SUBTAB A: Yield Trend (was VIEW 4) -->
-        <div class="subtab-content" id="subtabProdYield" style="display:block;">
+        <!-- TAB 1 (DEFAULT): Monthly Performance -->
+        <div class="subtab-content" id="subtabProdMonthly" style="display:block;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <div class="act-segmented-group" id="prodUnitToggleGroup" role="group" aria-label="Satuan Pengukuran Produksi">
+              <button type="button" class="btn-basis-pill active" data-unit="pct" onclick="window.SPT_APP.setProdPageUnit('pct')">Persentase (%)</button>
+              <button type="button" class="btn-basis-pill" data-unit="yph_m" title="YPH bulanan = tonase bulan terpilih / luas total blok (proxy luas produktif)" onclick="window.SPT_APP.setProdPageUnit('yph_m')">YPH Bulanan (ton/ha)</button>
+              <button type="button" class="btn-basis-pill" data-unit="yph_12" title="YPH 12 bulan = akumulasi 12 bulan terakhir / luas unik blok (proxy luas produktif)" onclick="window.SPT_APP.setProdPageUnit('yph_12')">YPH 12 Bulan (ton/ha)</button>
+            </div>
+            <span id="pmScopeDisclosure" style="font-size:11px;color:#64748B;">Agregasi tertimbang luas unik blok TNKE (tanpa fallback 25 ha)</span>
+          </div>
+
+          <!-- 4 Compact KPIs -->
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;">
+            <div class="table-container-card" style="padding:10px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Aktual</div>
+              <div style="font-size:22px;font-weight:800;color:#059669;margin-top:2px;" id="pmKpiAktual">-</div>
+              <div style="font-size:10.5px;color:#64748B;" id="pmKpiAktualSub">-</div>
+            </div>
+            <div class="table-container-card" style="padding:10px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Proyeksi</div>
+              <div style="font-size:22px;font-weight:800;color:#2563EB;margin-top:2px;" id="pmKpiProyeksi">-</div>
+              <div style="font-size:10.5px;color:#64748B;" id="pmKpiProyeksiSub">-</div>
+            </div>
+            <div class="table-container-card" style="padding:10px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Potensi</div>
+              <div style="font-size:22px;font-weight:800;color:#0F172A;margin-top:2px;" id="pmKpiPotensi">-</div>
+              <div style="font-size:10.5px;color:#64748B;" id="pmKpiPotensiSub">-</div>
+            </div>
+            <div class="table-container-card" style="padding:10px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Gap Proyeksi</div>
+              <div style="font-size:22px;font-weight:800;color:#DC2626;margin-top:2px;" id="pmKpiGap">-</div>
+              <div style="font-size:10.5px;color:#64748B;" id="pmKpiGapSub">-</div>
+            </div>
+          </div>
+
+          <!-- Monthly Historical Chart + Division/Block Table -->
+          <div style="display:grid;grid-template-columns:minmax(0,52fr) minmax(0,48fr);gap:12px;">
+            <div class="table-container-card" style="padding:12px 14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <h3 style="font-size:13px;font-weight:700;margin:0;" id="pmChartTitle">Tren Bulanan (12 Bulan Terakhir)</h3>
+                <span style="font-size:10.5px;color:#64748B;" id="pmChartUnitBadge">Persentase (%)</span>
+              </div>
+              <svg viewBox="0 0 520 190" id="pmMonthlyChartSvg" style="width:100%;height:auto;"></svg>
+              <div style="display:flex;justify-content:center;gap:14px;font-size:11px;color:#64748B;margin-top:6px;">
+                <span><i style="display:inline-block;width:10px;height:10px;background:#059669;border-radius:2px;margin-right:4px;"></i>Aktual</span>
+                <span><i style="display:inline-block;width:10px;height:10px;background:#2563EB;border-radius:2px;margin-right:4px;"></i>Proyeksi</span>
+                <span><i style="display:inline-block;width:12px;height:2px;background:#94A3B8;vertical-align:middle;margin-right:4px;"></i>Potensi</span>
+              </div>
+            </div>
+
+            <div class="table-container-card" style="padding:12px 14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <h3 style="font-size:13px;font-weight:700;margin:0;" id="pmScopeTableTitle">Produksi per Divisi</h3>
+                <span style="font-size:10.5px;color:#64748B;" id="pmScopeBlockCount">133 blok</span>
+              </div>
+              <div class="table-scroll-wrapper" style="max-height:245px;overflow-y:auto;">
+                <table class="dense-table">
+                  <thead>
+                    <tr>
+                      <th id="pmColScope">Divisi</th>
+                      <th style="text-align:right;">Luas (ha)</th>
+                      <th style="text-align:right;" id="pmColActual">Aktual</th>
+                      <th style="text-align:right;" id="pmColProj">Proyeksi</th>
+                      <th style="text-align:right;" id="pmColGap">Gap</th>
+                      <th style="text-align:center;">Problem Aktif</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pmScopeTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Yield Moving & Recovery (Preserved Existing 24-Month Methodology) -->
+        <div class="subtab-content" id="subtabProdYield" style="display:none;">
+
           <div class="trend-chart-card">
             <div class="trend-toolbar">
               <div class="trend-scale-banner">
@@ -2456,7 +2218,7 @@
         <div class="detail-header-card">
           <div>
             <h2 class="detail-title">Master Data Standar &amp; Integrasi Sistem</h2>
-            <p class="detail-desc">Kelola 16 master problem, 109 blok SKDE, role permission matrix, dan status integrasi
+            <p class="detail-desc">Kelola 16 master problem, 133 blok TNKE, role permission matrix, dan status integrasi
               sistem eksternal.</p>
           </div>
         </div>
@@ -2467,7 +2229,7 @@
             ⚙️ Master Problem <span class="badge-pill">16</span>
           </button>
           <button class="subtab-btn" data-subtab="subtabAdminMasterBlock">
-            🗂️ Master Blok <span class="badge-pill">109</span>
+            🗂️ Master Blok <span class="badge-pill">133</span>
           </button>
           <button class="subtab-btn" data-subtab="subtabAdminRoles">
             👥 Role &amp; Akses
@@ -2514,7 +2276,7 @@
           <div class="table-container-card">
             <div
               style="padding:12px 14px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;">
-              <h3 style="font-family:var(--font-heading);font-size:13px;font-weight:700;">109 Blok SKDE — Data Referensi
+              <h3 style="font-family:var(--font-heading);font-size:13px;font-weight:700;">133 Blok TNKE — Data Referensi
               </h3>
               <div style="display:flex;gap:8px;">
                 <input type="text" id="adminBlockSearch" class="tool-input" placeholder="Cari blok..."
@@ -2731,7 +2493,7 @@
                     <td>25 Sep · 06:45</td>
                   </tr>
                   <tr>
-                    <td><strong>GIS Polygon SKDE</strong></td>
+                    <td><strong>GIS Polygon TNKE</strong></td>
                     <td>Static JSON</td>
                     <td><span class="sync-badge online"><span class="dot"></span>Loaded</span></td>
                     <td>Sep 2026 rev.</td>
@@ -2771,11 +2533,11 @@
                 <tbody>
                   <tr>
                     <td>Estate Aktif</td>
-                    <td><strong>SKDE (Sebayan Kelapa Dalam Estate)</strong></td>
+                    <td><strong>TNKE (Tanjung Kelapa Estate)</strong></td>
                   </tr>
                   <tr>
                     <td>Total Blok</td>
-                    <td><strong>109 blok aktif produksi</strong></td>
+                    <td><strong>133 blok aktif produksi</strong></td>
                   </tr>
                   <tr>
                     <td>Cut-off Bulan</td>
@@ -2807,7 +2569,7 @@
   <aside class="side-drawer" id="actionDrawer" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="drawer-header">
       <div class="drawer-header-left">
-        <span class="drawer-badge" id="drawerIdBadge">SPT-SKDE-2026-001</span>
+        <span class="drawer-badge" id="drawerIdBadge">PRB-001</span>
         <h3 class="drawer-title" id="drawerTitle">Detail Temuan Masalah</h3>
       </div>
       <button class="drawer-close-btn" id="btnCloseActionDrawer" aria-label="Tutup Drawer">✕</button>
@@ -2840,7 +2602,7 @@
           <div class="spt-form-grid">
             <div class="spt-field-group">
               <label>Lokasi Wilayah</label>
-              <input type="text" id="addFindingLocation" class="spt-input" readonly value="SKDE · DIVISI 3 · Blok T-32"
+              <input type="text" id="addFindingLocation" class="spt-input" readonly value="TNKE · DIVISI 2 · Blok F-59"
                 style="background:#F1F5F9;font-weight:700;">
             </div>
             <div class="spt-field-group">
@@ -2998,6 +2760,7 @@
   <script src="yield_service.js"></script>
   <script src="dashboard_selectors.js"></script>
   <script src="app.js"></script>
+  <script src="phase2b_operational.js"></script>
   <script src="login.js"></script>
 </body>
 
