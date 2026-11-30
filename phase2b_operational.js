@@ -54,7 +54,7 @@
   }
 
   function renderProblemInventoryPage(pageArg) {
-    if (!window.SPT_SELECTORS || !document.getElementById("qsTableBody")) return;
+    if (!window.SPT_SELECTORS) return;
     populateProblemCategorySelect();
     if (typeof pageArg === "number") ptState.page = Math.max(1, pageArg);
 
@@ -125,12 +125,13 @@
           var av = p.askepTaggingVerification;
           var qcFlag = "";
           if (av) {
+            var rRole = av.reviewerRole || "Askep";
             if (av.status === "Terverifikasi") {
-              qcFlag = '<div><span style="display:inline-block;margin-top:3px;font-size:9.5px;font-weight:700;color:#15803D;background:#DCFCE7;border:1px solid #86EFAC;border-radius:999px;padding:1px 6px;">✓ Askep</span></div>';
+              qcFlag = '<div><span style="display:inline-block;margin-top:3px;font-size:9.5px;font-weight:700;color:#15803D;background:#DCFCE7;border:1px solid #86EFAC;border-radius:999px;padding:1px 6px;">✓ ' + rRole + '</span></div>';
             } else if (av.status === "Perlu Perbaikan") {
-              qcFlag = '<div><span style="display:inline-block;margin-top:3px;font-size:9.5px;font-weight:700;color:#DC2626;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:999px;padding:1px 6px;" title="' + String(av.comment || "").replace(/"/g, "&quot;") + '">! Review Askep</span></div>';
+              qcFlag = '<div><span style="display:inline-block;margin-top:3px;font-size:9.5px;font-weight:700;color:#DC2626;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:999px;padding:1px 6px;" title="' + String(av.comment || "").replace(/"/g, "&quot;") + '">! Review ' + rRole + '</span></div>';
             } else {
-              qcFlag = '<div><span style="display:inline-block;margin-top:3px;font-size:9.5px;font-weight:600;color:#B45309;background:#FEF3C7;border:1px solid #FDE68A;border-radius:999px;padding:1px 6px;">⏳ Cek Askep</span></div>';
+              qcFlag = '<div><span style="display:inline-block;margin-top:3px;font-size:9.5px;font-weight:600;color:#B45309;background:#FEF3C7;border:1px solid #FDE68A;border-radius:999px;padding:1px 6px;">⏳ Cek ' + rRole + '</span></div>';
             }
           }
           return '<tr style="cursor:pointer;" onclick="window.SPT_APP.openProblemDetailDrawer(\'' + p.id + '\')">' +
@@ -238,7 +239,7 @@
   }
 
   function openProblemDetailDrawer(problemId) {
-    if (!window.SPT_SELECTORS || !document.getElementById("qsTableBody")) return;
+    if (!window.SPT_SELECTORS) return;
     var snap = window.SPT_SELECTORS.getStoreSnapshot();
     var p = snap.problems.find(function (x) { return x.id === problemId; });
     if (!p) return;
@@ -275,22 +276,29 @@
         '</div>';
 
     var photo = getSamplePhotoForCategory(p.categoryName, p.id);
-    var av = p.askepTaggingVerification || {
-      status: "Menunggu Verifikasi",
-      verifiedBy: "Askep " + p.division,
-      verifiedDate: null,
-      verifiedCategory: p.categoryName,
-      reportedVolume: p.volume,
-      verifiedVolume: p.volume,
-      unit: p.unit,
-      comment: "Menunggu pengecekan kesesuaian masalah dan jumlah oleh Askep."
-    };
-    var avColor = av.status === "Terverifikasi"
-      ? "background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;"
-      : (av.status === "Perlu Perbaikan"
-        ? "background:#FEE2E2;color:#DC2626;border:1px solid #FCA5A5;"
-        : "background:#FEF3C7;color:#B45309;border:1px solid #FDE68A;");
-    var volChanged = av.verifiedVolume != null && av.verifiedVolume !== av.reportedVolume;
+    var av = p.askepTaggingVerification;
+    var avHtml = !av
+      ? '<div class="drawer-box" style="background:#F8FAFC;color:#64748B;font-size:11.5px;">Belum ada verifikasi / QC dari Askep atau EM (opsional &middot; bukan syarat wajib).</div>'
+      : (function () {
+          var avColor = av.status === "Terverifikasi"
+            ? "background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;"
+            : "background:#FEE2E2;color:#DC2626;border:1px solid #FCA5A5;";
+          var volChanged = av.verifiedVolume != null && av.verifiedVolume !== av.reportedVolume;
+          return '<div class="drawer-box" style="border-left:3px solid ' + (av.status === "Perlu Perbaikan" ? "#DC2626" : "#16A34A") + ';">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
+              '<strong>' + av.verifiedBy + '</strong>' +
+              '<span style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;' + avColor + '">' + av.status + '</span>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px;margin-bottom:8px;">' +
+              '<div><span style="color:#64748B;">Tanggal Verifikasi:</span><br/><strong>' + (av.verifiedDate || '—') + '</strong></div>' +
+              '<div><span style="color:#64748B;">Jumlah Terverifikasi:</span><br/><strong>' + fmt(av.verifiedVolume, 1) + ' ' + av.unit + (volChanged ? ' <span style="color:#DC2626;font-size:10.5px;">(Awal: ' + fmt(av.reportedVolume, 1) + ')</span>' : '') + '</strong></div>' +
+            '</div>' +
+            '<div style="font-size:11.5px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:7px 9px;color:#334155;">' +
+              '<strong>Komentar / Perbaikan:</strong><br/>' + av.comment +
+            '</div>' +
+            '<div style="margin-top:6px;font-size:10px;color:#64748B;">Flag QC Askep/EM bersifat opsional (nilai tambah) dan tidak otomatis mengubah status eksekusi.</div>' +
+          '</div>';
+        })();
 
     body.innerHTML =
       '<div class="drawer-section">' +
@@ -313,21 +321,8 @@
         renderSamplePhotoThumb(photo, p.categoryName + ' · ' + p.block) +
       '</div>' +
       '<div class="drawer-section">' +
-        '<span class="drawer-section-title">Verifikasi Askep (Masalah &amp; Jumlah Tagging)</span>' +
-        '<div class="drawer-box" style="border-left:3px solid ' + (av.status === "Perlu Perbaikan" ? "#DC2626" : (av.status === "Terverifikasi" ? "#16A34A" : "#D97706")) + ';">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
-            '<strong>' + av.verifiedBy + '</strong>' +
-            '<span style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;' + avColor + '">' + av.status + '</span>' +
-          '</div>' +
-          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px;margin-bottom:8px;">' +
-            '<div><span style="color:#64748B;">Tanggal Verifikasi:</span><br/><strong>' + (av.verifiedDate || 'Belum diverifikasi') + '</strong></div>' +
-            '<div><span style="color:#64748B;">Jumlah Terverifikasi:</span><br/><strong>' + fmt(av.verifiedVolume, 1) + ' ' + av.unit + (volChanged ? ' <span style="color:#DC2626;font-size:10.5px;">(Awal: ' + fmt(av.reportedVolume, 1) + ')</span>' : '') + '</strong></div>' +
-          '</div>' +
-          '<div style="font-size:11.5px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:7px 9px;color:#334155;">' +
-            '<strong>Komentar / Perbaikan Askep:</strong><br/>' + av.comment +
-          '</div>' +
-          '<div style="margin-top:6px;font-size:10px;color:#64748B;">Flag QC Askep/Manager tidak otomatis mengubah status eksekusi; tindak lanjut (revisi/abaikan) ditentukan oleh Asisten.</div>' +
-        '</div>' +
+        '<span class="drawer-section-title">Verifikasi Askep / EM (Masalah &amp; Jumlah Tagging)</span>' +
+        avHtml +
       '</div>' +
       '<div class="drawer-section">' +
         '<span class="drawer-section-title">Action Plan Terkait (Maks. 1)</span>' +
@@ -360,7 +355,7 @@
   }
 
   function exportProblemInventoryCsv() {
-    if (!window.SPT_SELECTORS || !document.getElementById("qsTableBody")) return;
+    if (!window.SPT_SELECTORS) return;
     var data = window.SPT_SELECTORS.getDashboardSelectors(getGlobalFilters());
     var lines = ["ID,Estate,Divisi,Blok,Kategori,Sensitivitas,Volume,Unit,Tgl_Identifikasi,Action_Plan_ID"];
     data.problems.records.forEach(function (p) {
@@ -377,7 +372,7 @@
   // 2. ACTION PLAN — MONITORING (3 STAGES) + QUALITY SAMPLING + DRAWER
   // =========================================================================
   function renderActionPlanMonitoringPage(pageArg) {
-    if (!window.SPT_SELECTORS || !document.getElementById("qsTableBody")) return;
+    if (!window.SPT_SELECTORS) return;
     if (typeof pageArg === "number") apState.page = Math.max(1, pageArg);
 
     var data = window.SPT_SELECTORS.getDashboardSelectors(getGlobalFilters());
@@ -431,9 +426,11 @@
           var acv = r.askepClosureVerification;
           var qcApFlag = "";
           if (acv && acv.status === "Lulus Standar Hasil") {
-            qcApFlag = '<div><span style="display:inline-block;margin-top:3px;font-size:9.5px;font-weight:700;color:#15803D;background:#DCFCE7;border:1px solid #86EFAC;border-radius:999px;padding:1px 6px;">✓ QC Askep</span></div>';
+            var apRole = acv.reviewerRole || "Askep";
+            qcApFlag = '<div><span style="display:inline-block;margin-top:3px;font-size:9.5px;font-weight:700;color:#15803D;background:#DCFCE7;border:1px solid #86EFAC;border-radius:999px;padding:1px 6px;">✓ QC ' + apRole + '</span></div>';
           } else if (acv && acv.status === "Perlu Perbaikan Hasil") {
-            qcApFlag = '<div><span style="display:inline-block;margin-top:3px;font-size:9.5px;font-weight:700;color:#DC2626;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:999px;padding:1px 6px;" title="Permintaan review Askep/Manager; keputusan revisi atau abaikan ada pada Asisten">! Review Askep</span></div>';
+            var apRoleFix = acv.reviewerRole || "Askep";
+            qcApFlag = '<div><span style="display:inline-block;margin-top:3px;font-size:9.5px;font-weight:700;color:#DC2626;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:999px;padding:1px 6px;" title="Permintaan review Askep/Manager; keputusan revisi atau abaikan ada pada Asisten">! Review ' + apRoleFix + '</span></div>';
           }
           return '<tr style="cursor:pointer;" onclick="window.SPT_APP.openActionPlanDetailDrawer(\'' + r.id + '\')">' +
             '<td><strong>' + r.id + '</strong></td>' +
@@ -460,7 +457,7 @@
   }
 
   function openActionPlanDetailDrawer(apId) {
-    if (!window.SPT_SELECTORS || !document.getElementById("qsTableBody")) return;
+    if (!window.SPT_SELECTORS) return;
     var snap = window.SPT_SELECTORS.getStoreSnapshot();
     var ap = snap.actionPlans.find(function (a) { return a.id === apId; });
     if (!ap) return;
@@ -495,20 +492,25 @@
     var photoProg = getSamplePhotoForCategory(catForPhoto, String(parseInt(ap.id.replace(/\D/g, ""), 10) + 1));
     var photoAfter = getSamplePhotoForCategory(catForPhoto, String(parseInt(ap.id.replace(/\D/g, ""), 10) + 2));
 
-    var acv = ap.askepClosureVerification || {
-      status: ap.stage === "completed" ? "Lulus Standar Hasil" : "Menunggu Penyelesaian",
-      verifiedBy: "Askep " + ap.division,
-      verifiedDate: ap.stage === "completed" ? "2026-09-26" : null,
-      standardResult: "Standar hasil pekerjaan sesuai SOP kebun.",
-      comment: ap.stage === "completed"
-        ? "Standar hasil terverifikasi sesuai foto sesudah pengerjaan."
-        : "Verifikasi standar hasil dilakukan setelah realisasi mencapai 100%."
-    };
-    var acvColor = acv.status === "Lulus Standar Hasil"
-      ? "background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;"
-      : (acv.status === "Perlu Perbaikan Hasil"
-        ? "background:#FEE2E2;color:#DC2626;border:1px solid #FCA5A5;"
-        : "background:#FEF3C7;color:#B45309;border:1px solid #FDE68A;");
+    var acv = ap.askepClosureVerification;
+    var acvHtml = !acv
+      ? '<div class="drawer-box" style="background:#F8FAFC;color:#64748B;font-size:11.5px;">Belum ada QC standar hasil dari Askep atau EM (opsional &middot; bukan syarat wajib).</div>'
+      : (function () {
+          var acvColor = acv.status === "Lulus Standar Hasil"
+            ? "background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;"
+            : "background:#FEE2E2;color:#DC2626;border:1px solid #FCA5A5;";
+          return '<div class="drawer-box" style="border-left:3px solid ' + (acv.status === "Perlu Perbaikan Hasil" ? "#DC2626" : "#16A34A") + ';">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
+              '<strong>' + acv.verifiedBy + '</strong>' +
+              '<span style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;' + acvColor + '">' + acv.status + '</span>' +
+            '</div>' +
+            '<div style="font-size:11.5px;margin-bottom:6px;"><span style="color:#64748B;">Tanggal Verifikasi:</span> <strong>' + (acv.verifiedDate || '—') + '</strong></div>' +
+            '<div style="font-size:11.5px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:7px 9px;color:#334155;">' +
+              '<strong>Standar Hasil &amp; Komentar:</strong><br/>' + acv.comment +
+            '</div>' +
+            '<div style="margin-top:6px;font-size:10px;color:#64748B;">Flag QC Askep/EM bersifat opsional; tindak lanjut (revisi/abaikan) ditentukan oleh Asisten.</div>' +
+          '</div>';
+        })();
 
     body.innerHTML =
       '<div class="drawer-section">' +
@@ -547,18 +549,8 @@
         '</div>' +
       '</div>' +
       '<div class="drawer-section">' +
-        '<span class="drawer-section-title">Verifikasi Penyelesaian &amp; Standar Hasil (Askep)</span>' +
-        '<div class="drawer-box" style="border-left:3px solid ' + (acv.status === "Perlu Perbaikan Hasil" ? "#DC2626" : (acv.status === "Lulus Standar Hasil" ? "#16A34A" : "#D97706")) + ';">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">' +
-            '<strong>' + acv.verifiedBy + '</strong>' +
-            '<span style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;' + acvColor + '">' + acv.status + '</span>' +
-          '</div>' +
-          '<div style="font-size:11.5px;margin-bottom:6px;"><span style="color:#64748B;">Tanggal Verifikasi:</span> <strong>' + (acv.verifiedDate || 'Menunggu selesai') + '</strong></div>' +
-          '<div style="font-size:11.5px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:7px 9px;color:#334155;">' +
-            '<strong>Standar Hasil &amp; Komentar Perbaikan:</strong><br/>' + acv.comment +
-          '</div>' +
-          '<div style="margin-top:6px;font-size:10px;color:#64748B;">Flag QC Askep/Manager tidak otomatis mengubah status eksekusi; tindak lanjut (revisi/abaikan) ditentukan oleh Asisten.</div>' +
-        '</div>' +
+        '<span class="drawer-section-title">Verifikasi Penyelesaian &amp; Standar Hasil (Askep / EM)</span>' +
+        acvHtml +
       '</div>' +
       (ap.stage !== "completed"
         ? '<div class="drawer-section"><button type="button" class="btn-primary" style="width:100%;" onclick="window.SPT_APP.completeActionPlanAndRefresh(\'' + ap.id + '\')">✓ Tandai Action Plan Selesai</button></div>'
@@ -569,7 +561,7 @@
   }
 
   function submitAskepProblemVerification(problemId, status) {
-    if (!window.SPT_SELECTORS || !document.getElementById("qsTableBody")) return;
+    if (!window.SPT_SELECTORS) return;
     var cEl = document.getElementById("askepProbCommentInput");
     var vEl = document.getElementById("askepProbVolInput");
     var comment = cEl ? cEl.value.trim() : "";
@@ -580,7 +572,7 @@
   }
 
   function submitAskepActionVerification(apId, status) {
-    if (!window.SPT_SELECTORS || !document.getElementById("qsTableBody")) return;
+    if (!window.SPT_SELECTORS) return;
     var cEl = document.getElementById("askepApCommentInput");
     var comment = cEl ? cEl.value.trim() : "";
     window.SPT_SELECTORS.verifyActionPlanByAskep(apId, status, comment || undefined);
@@ -605,7 +597,7 @@
   }
 
   function exportActionPlanCsv() {
-    if (!window.SPT_SELECTORS || !document.getElementById("qsTableBody")) return;
+    if (!window.SPT_SELECTORS) return;
     var data = window.SPT_SELECTORS.getDashboardSelectors(getGlobalFilters());
     var lines = ["ID,Problem_ID,Estate,Divisi,Blok,Tindakan,Target,Realisasi,Unit,Progress_Pct,PIC,Deadline,Status"];
     data.actionPlans.records.forEach(function (r) {
@@ -678,8 +670,27 @@
     renderProductionMonthlyPage();
   }
 
+  var PROD_TIER_COLORS = [
+    { bg: "#FEE2E2", text: "#B91C1C", accent: "#EF4444", border: "#FCA5A5" }, // <60% Red
+    { bg: "#FFEDD5", text: "#C2410C", accent: "#F97316", border: "#FDBA74" }, // 60-<70% Orange
+    { bg: "#FEF3C7", text: "#B45309", accent: "#F59E0B", border: "#FDE68A" }, // 70-<80% Amber
+    { bg: "#ECFCCB", text: "#3F6212", accent: "#84CC16", border: "#BEF264" }, // 80-<90% Lime
+    { bg: "#D1FAE5", text: "#047857", accent: "#10B981", border: "#6EE7B7" }, // 90-<100% Emerald
+    { bg: "#BBF7D0", text: "#14532D", accent: "#15803D", border: "#4ADE80" }  // >=100% Deep Green
+  ];
+
+  function getProdTierColor(pct) {
+    if (pct == null || isNaN(pct)) return { bg: "#F8FAFC", text: "#475569", accent: "#94A3B8", border: "#E2E8F0" };
+    if (pct < 60) return PROD_TIER_COLORS[0];
+    if (pct < 70) return PROD_TIER_COLORS[1];
+    if (pct < 80) return PROD_TIER_COLORS[2];
+    if (pct < 90) return PROD_TIER_COLORS[3];
+    if (pct < 100) return PROD_TIER_COLORS[4];
+    return PROD_TIER_COLORS[5];
+  }
+
   function renderProductionMonthlyPage() {
-    if (!window.SPT_SELECTORS || !document.getElementById("qsTableBody")) return;
+    if (!window.SPT_SELECTORS) return;
     var f = getGlobalFilters();
     var dashSel = window.SPT_SELECTORS.getDashboardSelectors(f);
     var pSel = window.SPT_SELECTORS.getProductionSelectors(f.division, f.period, dashSel.activeProblemsByBlock);
@@ -768,6 +779,8 @@
           potCell = it.rollingPotYph != null ? (fmt(it.rollingPotYph, 1) + " t/ha") : "—";
           gapVal = it.rollingGapPct != null ? (fmt(it.rollingGapPct, 1) + "%") : "—";
         }
+        var tierPct = prodUnit === "yph_m" ? it.actualPct : it.rollingActualPct;
+        var tc = getProdTierColor(tierPct);
         var probCount = it.activeProblems || 0;
         var clickAttr = pSel.comparisonMode === "block"
           ? 'onclick="window.SPT_APP.openProblemsForBlock(\'' + it.division + '\', \'' + it.label + '\')" title="Lihat problem terbuka blok ini"'
@@ -775,7 +788,7 @@
         return '<tr style="cursor:pointer;" ' + clickAttr + '>' +
           '<td style="padding:6px 6px;"><strong>' + it.label + '</strong></td>' +
           '<td style="text-align:right;padding:6px 6px;">' + fmt(it.areaHa, 1) + '</td>' +
-          '<td style="text-align:right;font-weight:700;color:#059669;padding:6px 6px;">' + actCell + '</td>' +
+          '<td style="text-align:right;font-weight:700;color:' + tc.text + ';padding:6px 6px;">' + actCell + '</td>' +
           '<td style="text-align:right;color:#2563EB;padding:6px 6px;">' + projCell + '</td>' +
           '<td style="text-align:right;color:#475569;padding:6px 6px;">' + potCell + '</td>' +
           '<td style="text-align:right;color:#DC2626;font-weight:600;padding:6px 6px;">' + gapVal + '</td>' +
@@ -788,25 +801,22 @@
   }
 
   function renderProductionMatrixPage() {
-    if (!window.SPT_SELECTORS || !document.getElementById("qsTableBody")) return;
+    if (!window.SPT_SELECTORS) return;
     var f = getGlobalFilters();
     var dashSel = window.SPT_SELECTORS.getDashboardSelectors(f);
     var pSel = window.SPT_SELECTORS.getProductionSelectors(f.division, f.period, dashSel.activeProblemsByBlock);
     var mx = pSel.matrix;
 
-    var thead = document.getElementById("bccrMatrixHead");
-    var tbody = document.getElementById("bccrMatrixBody") || document.querySelector("#bccrMatrixTable tbody");
     var tbl = document.getElementById("bccrMatrixTable");
     if (!tbl) return;
-    if (!tbody) {
-      tbody = document.createElement("tbody");
-      tbl.appendChild(tbody);
-    }
 
     tbl.innerHTML =
       '<thead><tr>' +
         '<th>Divisi</th>' +
-        mx.buckets.map(function (b) { return '<th style="text-align:center;">' + b + '</th>'; }).join("") +
+        mx.buckets.map(function (b, idx) {
+          var c = PROD_TIER_COLORS[idx] || PROD_TIER_COLORS[0];
+          return '<th style="text-align:center;background:' + c.bg + ';color:' + c.text + ';border-top:3px solid ' + c.accent + ';">' + b + '</th>';
+        }).join("") +
         '<th style="text-align:right;">Total Blok</th>' +
       '</tr></thead>' +
       '<tbody>' +
@@ -814,8 +824,11 @@
           return '<tr>' +
             '<td><strong>' + r.division + '</strong></td>' +
             r.counts.map(function (cnt, idx) {
-              var style = cnt > 0 ? 'cursor:pointer;font-weight:700;color:#2563EB;background:#EFF6FF;' : 'color:#94A3B8;';
-              return '<td style="text-align:center;' + style + '" ' + (cnt > 0 ? 'onclick="window.SPT_APP.drilldownMatrixCell(\'' + r.division + '\',' + idx + ')"' : '') + '>' + cnt + '</td>';
+              var c = PROD_TIER_COLORS[idx] || PROD_TIER_COLORS[0];
+              var style = cnt > 0
+                ? ('cursor:pointer;font-weight:700;color:' + c.text + ';background:' + c.bg + ';')
+                : 'color:#94A3B8;background:#FAFAFA;';
+              return '<td style="text-align:center;' + style + '" ' + (cnt > 0 ? 'onclick="window.SPT_APP.drilldownMatrixCell(\'' + r.division + '\',' + idx + ')" title="Klik untuk melihat ' + cnt + ' blok pada rentang ' + mx.buckets[idx] + '"' : '') + '>' + cnt + '</td>';
             }).join("") +
             '<td style="text-align:right;font-weight:700;">' + r.total + '</td>' +
           '</tr>';
@@ -913,12 +926,27 @@
         }
         window.SPT_APP.switchView("tagging");
         setTimeout(function () {
+          populateProblemCategorySelect();
           var sInp = document.getElementById("ptSearchInput");
           var cSel = document.getElementById("ptFilterCategory");
-          var stSel = document.getElementById("ptFilterApStatus");
+          var stSel = document.getElementById("ptFilterStatus");
           var svSel = document.getElementById("ptFilterSensitivity");
           if (sInp) sInp.value = opts.search || opts.block || "";
-          if (cSel) cSel.value = opts.category || "all";
+          if (cSel) {
+            var targetCat = opts.category || "all";
+            var matchedVal = "all";
+            if (targetCat !== "all") {
+              var low = String(targetCat).toLowerCase().trim();
+              for (var i = 0; i < cSel.options.length; i++) {
+                var o = cSel.options[i];
+                if (o.value.toLowerCase() === low || o.textContent.toLowerCase().trim() === low) {
+                  matchedVal = o.value;
+                  break;
+                }
+              }
+            }
+            cSel.value = matchedVal;
+          }
           if (stSel) stSel.value = opts.status || "all";
           if (svSel) svSel.value = opts.sensitivity || "all";
           renderProblemInventoryPage(1);

@@ -295,19 +295,17 @@
             priority: stage === "in_progress" ? "P1" : "P2",
             period: "September 2026",
             askepClosureVerification: (function () {
-              if (stage !== "completed") {
-                return {
-                  status: "Menunggu Penyelesaian",
-                  verifiedBy: "Askep " + blk.divisi,
-                  verifiedDate: null,
-                  standardResult: "Standar hasil: bebas gulma/penuntasan sesuai kategori " + cat.name,
-                  comment: "Verifikasi standar hasil oleh Askep dilakukan setelah realisasi fisik mencapai 100%."
-                };
-              }
+              if (stage !== "completed") return null;
+              // Optional QC sampling by Askep / EM (~50% sampled, ~50% no QC flag)
+              if (apSeq % 2 === 1) return null;
+              var isEm = (apSeq % 3 === 0);
+              var revRole = isEm ? "EM" : "Askep";
+              var revName = isEm ? "EM TNKE (Estate Manager)" : ("Askep " + blk.divisi);
               var needFix = (apSeq === 4 || apSeq === 16 || apSeq === 28);
               return {
                 status: needFix ? "Perlu Perbaikan Hasil" : "Lulus Standar Hasil",
-                verifiedBy: "Askep " + blk.divisi,
+                reviewerRole: revRole,
+                verifiedBy: revName,
                 verifiedDate: "2026-09-" + String(24 + (apSeq % 5)).padStart(2, "0"),
                 standardResult: needFix
                   ? ("Hasil pekerjaan " + cat.exampleAction + " belum merata di 2 titik ancak; perlu penyisiran ulang.")
@@ -342,11 +340,16 @@
           ? [1.4, 1.8, 2.2, 2.6, 3.0][pSeq % 5]
           : (cat.unit === "Pkk" ? [32, 35, 38, 42, 46][pSeq % 5] : [2, 3, 4, 5][pSeq % 4]);
         var pIdDate = "2026-09-" + String(10 + (pSeq % 18)).padStart(2, "0");
-        var tagVerifStatus = (pSeq % 7 === 3) ? "Perlu Perbaikan" : ((pSeq % 9 === 5) ? "Menunggu Verifikasi" : "Terverifikasi");
-        var tagVerifDate = tagVerifStatus === "Menunggu Verifikasi" ? null : ("2026-09-" + String(12 + (pSeq % 16)).padStart(2, "0"));
+        var hasTagVerif = (pSeq % 2 === 0 || pSeq % 7 === 3);
+        var tagVerifStatus = !hasTagVerif ? null : ((pSeq % 7 === 3) ? "Perlu Perbaikan" : "Terverifikasi");
+        var tagVerifDate = hasTagVerif ? ("2026-09-" + String(12 + (pSeq % 16)).padStart(2, "0")) : null;
         var tagVerifiedVol = (tagVerifStatus === "Perlu Perbaikan")
           ? (cat.unit === "Ha" ? +(pVol + 0.6).toFixed(1) : (cat.unit === "Pkk" ? Math.min(50, pVol + 8) : pVol + 1))
           : pVol;
+
+        var tagIsEm = (pSeq % 3 === 1);
+        var tagRevRole = tagIsEm ? "EM" : "Askep";
+        var tagRevName = tagIsEm ? "EM TNKE (Estate Manager)" : ("Askep " + blk.divisi);
 
         problems.push({
           id: pId,
@@ -367,9 +370,10 @@
           actionPlanId: apId,
           note: "Temuan lapangan " + cat.name + " pada blok " + blk.blok + " (" + blk.divisi + ")",
           reporter: "Asisten " + blk.divisi,
-          askepTaggingVerification: {
+          askepTaggingVerification: !hasTagVerif ? null : {
             status: tagVerifStatus,
-            verifiedBy: "Askep " + blk.divisi,
+            reviewerRole: tagRevRole,
+            verifiedBy: tagRevName,
             verifiedDate: tagVerifDate,
             verifiedCategory: cat.name,
             reportedVolume: pVol,
@@ -377,9 +381,7 @@
             unit: cat.unit,
             comment: tagVerifStatus === "Perlu Perbaikan"
               ? ("Jumlah/volume di lapangan lebih besar dari laporan awal (" + pVol + " -> " + tagVerifiedVol + " " + cat.unit + "). Harap perbarui angka tagging & foto sudut lebar.")
-              : (tagVerifStatus === "Menunggu Verifikasi"
-                ? "Menunggu pengecekan kesesuaian masalah dan jumlah oleh Askep."
-                : ("Jenis masalah (" + cat.name + ") dan jumlah (" + pVol + " " + cat.unit + ") terverifikasi sesuai foto & kondisi blok " + blk.blok + "."))
+              : ("Jenis masalah (" + cat.name + ") dan jumlah (" + pVol + " " + cat.unit + ") terverifikasi sesuai foto & kondisi blok " + blk.blok + ".")
           }
         });
       }

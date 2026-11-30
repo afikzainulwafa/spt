@@ -2311,9 +2311,16 @@
             : '<span class="prod-prob-pill-zero">0 temuan</span>';
           var prioCls = b.priorityTier === 'P1' ? 'prod-prio-p1' : (b.priorityTier === 'P2' ? 'prod-prio-p2' : 'prod-div-pill');
           var prioBadge = b.priorityLabel ? ('<span class="' + prioCls + '">' + b.priorityLabel + '</span>') : '';
+          var actPctNum = b.rollingActualPct;
+          var actColor = (actPctNum == null) ? '#1E293B'
+            : (actPctNum < 60 ? '#B91C1C'
+              : (actPctNum < 70 ? '#C2410C'
+                : (actPctNum < 80 ? '#B45309'
+                  : (actPctNum < 90 ? '#3F6212'
+                    : (actPctNum < 100 ? '#047857' : '#14532D')))));
           return '<tr style="cursor:pointer;" onclick="window.SPT_APP.selectBlock(&quot;TNKE&quot;, &quot;' + b.division.toUpperCase() + '&quot;, &quot;' + b.key + '&quot;)">' +
             '<td><div class="prod-blk-cell"><strong>' + b.label + '</strong><span class="prod-div-pill">' + b.division + '</span>' + prioBadge + '</div></td>' +
-            '<td class="prod-num-cell">' + actYphTxt + actPctSub + '</td>' +
+            '<td class="prod-num-cell" style="font-weight:700;color:' + actColor + ';">' + actYphTxt + actPctSub + '</td>' +
             '<td class="prod-num-cell" style="color:#D97706;font-weight:600;">' + projYphTxt + '</td>' +
             '<td class="prod-num-cell" style="color:#475569;">' + potYphTxt + '</td>' +
             '<td class="prod-num-cell" style="color:#DC2626;font-weight:700;">' + gapYphTxt + gapPctSub + '</td>' +
