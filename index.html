@@ -111,17 +111,6 @@
           <span class="nav-label">Action Plan</span>
         </button>
 
-        <button class="nav-item" data-view="reports" id="navReports">
-          <span class="nav-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="18" y1="20" x2="18" y2="10"></line>
-              <line x1="12" y1="20" x2="12" y2="4"></line>
-              <line x1="6" y1="20" x2="6" y2="14"></line>
-            </svg>
-          </span>
-          <span class="nav-label">Reports &amp; Analytics</span>
-        </button>
-
         <button class="nav-item" data-view="production" id="navProduction">
           <span class="nav-icon">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -129,7 +118,7 @@
               <polyline points="17 6 23 6 23 12"></polyline>
             </svg>
           </span>
-          <span class="nav-label">Production &amp; BCCR</span>
+          <span class="nav-label">Production</span>
         </button>
 
         <button class="nav-item" data-view="admin" id="navAdmin">
@@ -292,11 +281,11 @@
               <div class="kpi-progress-wrapper">
                 <div class="kpi-progress-track">
                   <div class="kpi-progress-fill bg-teal" id="kpiObsProgressFill" style="width: 58.0%;"></div>
-                  <div class="kpi-target-indicator" style="left: 60.5%;" title="Target sampai 30 September 2026: 60,5% (26/43 hari operasional)">
+                  <div class="kpi-target-indicator" style="left: 60.0%;" title="Target sampai 30 September 2026: 60,0% (target siklus)">
                   </div>
                 </div>
                 <div class="kpi-target-caption">
-                  <span class="kpi-target-label" style="left: 60.5%;">Target sampai 30 Sep: 60,5%</span>
+                  <span class="kpi-target-label" style="left: 60.0%;">Target sampai 30 Sep: 60,0%</span>
                 </div>
               </div>
               <div class="kpi-status-badge-row">
@@ -326,16 +315,18 @@
                       <line x1="12" y1="17" x2="12.01" y2="17"></line>
                     </svg>
                   </span>
-                  <span class="kpi-card-title">Problem</span>
+                  <span class="kpi-card-title">Problem Terbuka</span>
                 </div>
                 <span class="kpi-arrow-nav">›</span>
               </div>
               <div class="kpi-body-val-row">
-                <strong class="kpi-val-big text-red" id="kpiProbCount">36</strong>
-                <span class="kpi-val-label">masalah terbuka</span>
+                <strong class="kpi-val-big text-red" id="kpiProbCount">33,3%</strong>
+                <span class="kpi-val-label" id="kpiProbSubtext">14 / 42 temuan terbuka</span>
               </div>
-              <div class="kpi-subtext-row">
-                <span id="kpiProbSubtext">4 belum ada action plan &middot; 42 total temuan</span>
+              <div class="kpi-progress-wrapper" style="margin-top:4px;">
+                <div class="kpi-progress-track">
+                  <div class="kpi-progress-fill" id="kpiProbProgressFill" style="width: 33.3%; background: #DC2626;"></div>
+                </div>
               </div>
             </div>
 
@@ -355,8 +346,8 @@
                 <span class="kpi-arrow-nav">›</span>
               </div>
               <div class="kpi-body-val-row">
-                <strong class="kpi-val-big text-blue" id="kpiActPct">15,8%</strong>
-                <span class="kpi-val-label" id="kpiActLabel">6 dari 38 selesai</span>
+                <strong class="kpi-val-big text-blue" id="kpiActPct">73,7%</strong>
+                <span class="kpi-val-label" id="kpiActLabel">28 / 38 action plan selesai</span>
               </div>
               <div class="kpi-badge-row">
                 <span class="badge-overdue" id="kpiActOverdueBadge">
@@ -366,9 +357,6 @@
                   </svg>
                   <span><strong id="kpiActOverdueCount">1</strong> overdue</span>
                 </span>
-              </div>
-              <div class="kpi-subtext-row">
-                <span id="kpiActSubtext">4 problem belum dibuatkan action plan</span>
               </div>
             </div>
 
@@ -398,8 +386,8 @@
           </div>
 
           <!-- 3. MAIN OBSERVASI CONTAINER -->
-          <div class="obs-main-container" id="obsMainContainer">
-            <!-- UNIFIED SINGLE-ROW HORIZONTAL HEADER (LEFT: TITLE & METADATA, RIGHT: TABS) -->
+                    <div class="obs-main-container" id="obsMainContainer">
+            <!-- HEADER DETAIL OBSERVASI (TWO-LEVEL: NO NESTED TABS) -->
             <div class="obs-main-header">
               <div class="obs-header-left">
                 <div class="obs-header-icon-box">
@@ -408,620 +396,172 @@
                     <circle cx="12" cy="12" r="3"></circle>
                   </svg>
                 </div>
-                <h2 class="obs-main-title">Observasi</h2>
+                <h2 class="obs-main-title">Progress Observasi</h2>
                 <span class="badge-data-simulasi">Data simulasi</span>
-                <span class="obs-header-date-note">Data sampai 30 September 2026</span>
+                <span class="obs-header-date-note" id="obsHeaderDateNote">Data sampai 30 September 2026</span>
               </div>
-              <div class="obs-tabs-list">
-                <button type="button" class="obs-tab-btn active" id="tabBtnKegiatanDivisi"
-                  onclick="window.SPT_APP.switchObsTab('kegiatanDivisi')">
-                  Kegiatan &amp; Divisi
-                </button>
-                <button type="button" class="obs-tab-btn" id="tabBtnTargetRealisasi"
-                  onclick="window.SPT_APP.switchObsTab('targetRealisasi')">
-                  Target &amp; Realisasi
-                </button>
-                <button type="button" class="obs-tab-btn" id="tabBtnAktivitasHarian"
-                  onclick="window.SPT_APP.switchObsTab('aktivitasHarian')">
-                  Aktivitas Harian
-                </button>
-              </div>
+              <button type="button" class="btn-link-detail-div" onclick="window.SPT_APP.switchView('mapCoverage')">
+                Buka Peta Observasi &rsaquo;
+              </button>
             </div>
 
-            <!-- TAB 1 CONTENT: KEGIATAN & DIVISI -->
-            <div class="obs-tab-content active" id="obsTabKegiatanDivisi">
-              <!-- COMPACT ACTIONABLE PACING BAR (NON-REDUNDANT, OPERATIONAL DAYS EXCL. SUNDAY) -->
-              <div class="compact-obs-summary-strip" style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;min-height:auto;gap:12px;">
-                <div style="display:flex;align-items:center;gap:10px;">
-                  <div class="strip-kpi-icon-box bg-orange-subtle" style="width:30px;height:30px;">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                  </div>
-                  <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
-                    <span class="strip-kpi-label" style="margin:0;">Kebutuhan Mengejar Target:</span>
-                    <strong class="strip-kpi-val-main text-primary-dark" id="stripKpiKebutuhanRate" style="font-size:15px;">81,7 ha/hari</strong>
-                    <span class="strip-kpi-val-sec" id="stripKpiKebutuhanSisa" style="font-size:12px;">Sisa 1.388,5 ha</span>
-                    <span class="strip-kpi-sub" id="stripKpiKebutuhanSub" style="font-size:11px;color:#64748B;">&middot; 17 hari operasional tersisa (tanpa Minggu)</span>
-                  </div>
+            <!-- TWO SIDE-BY-SIDE CONTAINERS (40:60): CAKUPAN PER KEGIATAN & PROGRESS MINGGUAN -->
+            <div class="obs-panels-grid">
+              <!-- LEFT: CAKUPAN PER KEGIATAN DONUT -->
+              <div class="obs-panel-card obs-panel-donut">
+                <div class="obs-panel-hdr">
+                  <h3 class="obs-panel-title">Cakupan per Kegiatan</h3>
+                  <span class="obs-proportion-label">Proporsi: <strong>Luas cakupan</strong></span>
                 </div>
-                <button type="button" class="btn-link-detail-div" onclick="window.SPT_APP.switchObsTab('targetRealisasi')" style="white-space:nowrap;">
-                  Lihat target &amp; realisasi &rsaquo;
-                </button>
-              </div>
-
-              <!-- SIDE-BY-SIDE: CAKUPAN PER KEGIATAN (42%) & PERBANDINGAN DIVISI (58%) -->
-              <div class="obs-panels-grid">
-                <!-- LEFT: CAKUPAN PER KEGIATAN (42% WIDTH) -->
-                <div class="obs-panel-card obs-panel-donut">
-                  <div class="obs-panel-hdr">
-                    <h3 class="obs-panel-title">Cakupan per kegiatan</h3>
-                    <span class="obs-proportion-label">Proporsi berdasarkan: <strong>Luas cakupan</strong></span>
-                  </div>
-                  <div class="obs-donut-and-legend-wrap">
-                    <div class="donut-chart-box">
-                      <svg viewBox="0 0 160 160" class="activity-donut-svg" id="activityDonutSvg">
-                        <!-- Rendered dynamically by JS -->
-                      </svg>
-                      <div class="donut-center-metric">
-                        <strong class="donut-center-ha" id="donutCenterHa">2.738,0 ha</strong>
-                        <span class="donut-center-lbl" id="donutCenterLbl">Total cakupan kegiatan</span>
-                      </div>
-                      <div class="donut-tooltip" id="donutTooltip" style="display:none;"></div>
+                <div class="obs-donut-and-legend-wrap">
+                  <div class="donut-chart-box">
+                    <svg viewBox="0 0 160 160" class="activity-donut-svg" id="activityDonutSvg"></svg>
+                    <div class="donut-center-metric">
+                      <strong class="donut-center-ha" id="donutCenterHa">697,6 ha</strong>
+                      <span class="donut-center-lbl" id="donutCenterLbl">Total kegiatan</span>
                     </div>
-
-                    <div class="donut-legend-box">
-                      <table class="donut-legend-table">
-                        <thead>
-                          <tr>
-                            <th style="text-align:left;">Kegiatan</th>
-                            <th style="text-align:right;">Coverage</th>
-                            <th style="text-align:right;">Proporsi</th>
-                          </tr>
-                        </thead>
-                        <tbody id="donutLegendTableBody">
-                          <!-- 5 rows rendered by JS -->
-                        </tbody>
-                      </table>
-                    </div>
+                    <div class="donut-tooltip" id="donutTooltip" style="display:none;"></div>
                   </div>
-                  <div class="obs-panel-note">
-                    Proporsi dihitung dari estimasi luas buffer tracking per kegiatan. Area antar kegiatan dapat
-                    beririsan. Coverage unik estate tetap 1.914,8 ha.
-                  </div>
-                </div>
-
-                <!-- RIGHT: PERBANDINGAN DIVISI (58% WIDTH) -->
-                <div class="obs-panel-card obs-panel-div-comp">
-                  <div class="obs-panel-hdr">
-                    <h3 class="obs-panel-title">Perbandingan divisi</h3>
-                    <div class="div-comp-ctrls">
-                      <div class="div-ctrl-group">
-                        <select id="divCompActivityFilter" class="div-comp-select"
-                          onchange="window.SPT_APP.onDivCompActivityChange(this.value)">
-                          <option value="all">Semua kegiatan</option>
-                          <option value="ipd_panen">IPD Panen</option>
-                          <option value="pengancakan">Pengancakan</option>
-                          <option value="blok_checklist">Blok Checklist</option>
-                          <option value="inspeksi_upkeep">Inspeksi Upkeep</option>
-                          <option value="inspeksi_pupuk">Inspeksi Pemupukan</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="div-table-wrapper">
-                    <table class="div-comp-table">
+                  <div class="donut-legend-box">
+                    <table class="donut-legend-table">
                       <thead>
                         <tr>
-                          <th style="text-align:left;">Divisi</th>
-                          <th style="text-align:right;">Total Luas</th>
-                          <th style="text-align:right;">Diobservasi</th>
-                          <th style="text-align:left;width:140px;">Coverage</th>
-                          <th style="text-align:center;width:95px;">Status</th>
+                          <th style="text-align:left;">Kegiatan</th>
+                          <th style="text-align:right;">Coverage</th>
+                          <th style="text-align:right;">Proporsi</th>
                         </tr>
                       </thead>
-                      <tbody id="divCompTableBody">
-                        <!-- Rendered by JS: Divisi 1, 2, 3, 5, 6, and Total footer -->
-                      </tbody>
+                      <tbody id="donutLegendTableBody"></tbody>
                     </table>
                   </div>
-
-                  <div class="div-table-footer">
-                    <div class="div-footer-left">
-                      <span id="divFooterUnitDesc">% dari luas masing-masing divisi &middot; Klik baris untuk filter / lepas filter</span>
-                    </div>
-                    <button type="button" class="btn-link-detail-div"
-                      onclick="window.SPT_APP.switchView('mapCoverage')">
-                      Lihat detail per divisi &rsaquo;
-                    </button>
-                  </div>
                 </div>
-              </div>
-            </div>
-
-            <!-- TAB 2 CONTENT: TARGET & REALISASI -->
-            <div class="obs-tab-content" id="obsTabTargetRealisasi" style="display:none;">
-              <div class="schedule-summary-grid">
-                <div class="sched-box">
-                  <span class="sched-lbl">Target Evaluasi (30 Sep 2026)</span>
-                  <strong class="sched-val text-blue" id="schedSummaryTargetVal">1.982,0 ha (60,0%)</strong>
-                  <span class="sched-sub" id="schedSummaryTargetSub">Realisasi: 1.914,8 ha (58,0%)</span>
-                </div>
-                <div class="sched-box">
-                  <span class="sched-lbl">Deviasi Evaluasi Saat Ini</span>
-                  <strong class="sched-val text-red" id="schedSummaryDeviasiVal">-67,2 ha</strong>
-                  <span class="sched-sub" id="schedSummaryDeviasiSub"><span class="badge-div-tertinggal">Tertinggal</span> vs target 60%</span>
-                </div>
-                <div class="sched-box">
-                  <span class="sched-lbl">Kebutuhan Laju Penyelesaian</span>
-                  <strong class="sched-val text-teal" id="schedSummaryLajuVal">69,4 ha/hari</strong>
-                  <span class="sched-sub" id="schedSummaryLajuSub">1.388,5 ha tersisa dalam 20 hari (s/d 20 Okt)</span>
+                <div class="obs-panel-note" id="obsOverlapNote">
+                  Area antar kegiatan dapat beririsan; coverage unik tetap 449,7 ha.
                 </div>
               </div>
 
-              <!-- JADWAL MINGGUAN SIKLUS -->
-              <div class="obs-panel-card" style="margin-bottom:16px;">
-                <h4 style="font-size:13px;font-weight:700;color:#0F172A;margin:0 0 10px 0;">📅 Jadwal Kumulatif Siklus
-                  Observasi (1 Sep – 20 Okt 2026)</h4>
-                <div class="div-table-wrapper">
-                  <table class="schedule-table">
-                    <thead>
-                      <tr>
-                        <th>Minggu</th>
-                        <th>Periode</th>
-                        <th style="text-align:right;">Target Mingguan</th>
-                        <th style="text-align:right;">Target Kumulatif</th>
-                        <th style="text-align:right;">Realisasi Aktual</th>
-                        <th style="text-align:right;">Deviasi</th>
-                        <th style="text-align:center;">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody id="scheduleTableBody">
-                      <tr>
-                        <td><strong>Minggu 1</strong></td>
-                        <td>01 Sep – 07 Sep 2026</td>
-                        <td style="text-align:right;">350,0 ha</td>
-                        <td style="text-align:right;">350,0 ha (10,6%)</td>
-                        <td style="text-align:right;">375,4 ha (11,4%)</td>
-                        <td style="text-align:right;color:#059669;font-weight:700;">+25,4 ha</td>
-                        <td style="text-align:center;"><span class="badge-div-sesuai">Sesuai target</span></td>
-                      </tr>
-                      <tr>
-                        <td><strong>Minggu 2</strong></td>
-                        <td>08 Sep – 14 Sep 2026</td>
-                        <td style="text-align:right;">400,0 ha</td>
-                        <td style="text-align:right;">750,0 ha (22,7%)</td>
-                        <td style="text-align:right;">782,1 ha (23,7%)</td>
-                        <td style="text-align:right;color:#059669;font-weight:700;">+32,1 ha</td>
-                        <td style="text-align:center;"><span class="badge-div-sesuai">Sesuai target</span></td>
-                      </tr>
-                      <tr>
-                        <td><strong>Minggu 3</strong></td>
-                        <td>15 Sep – 21 Sep 2026</td>
-                        <td style="text-align:right;">500,0 ha</td>
-                        <td style="text-align:right;">1.250,0 ha (37,8%)</td>
-                        <td style="text-align:right;">1.220,5 ha (36,9%)</td>
-                        <td style="text-align:right;color:#DC2626;font-weight:700;">-29,5 ha</td>
-                        <td style="text-align:center;"><span class="badge-div-tertinggal">Tertinggal</span></td>
-                      </tr>
-                      <tr style="background:#FFFBEB;">
-                        <td><strong>Minggu 4 (Evaluasi)</strong></td>
-                        <td>22 Sep – 30 Sep 2026</td>
-                        <td style="text-align:right;">732,0 ha</td>
-                        <td style="text-align:right;font-weight:700;">1.982,0 ha (60,0%)</td>
-                        <td style="text-align:right;font-weight:700;color:#0D9488;">1.914,8 ha (58,0%)</td>
-                        <td style="text-align:right;color:#DC2626;font-weight:700;">-67,2 ha</td>
-                        <td style="text-align:center;"><span class="badge-div-tertinggal">Tertinggal</span></td>
-                      </tr>
-                      <tr style="opacity:0.85;">
-                        <td><strong>Minggu 5 (Proyeksi)</strong></td>
-                        <td>01 Okt – 07 Okt 2026</td>
-                        <td style="text-align:right;">485,8 ha</td>
-                        <td style="text-align:right;">2.400,6 ha (72,7%)</td>
-                        <td style="text-align:right;">Est. 485,8 ha</td>
-                        <td style="text-align:right;">Laju 69,4 ha/hari</td>
-                        <td style="text-align:center;"><span class="badge-data-simulasi">Proyeksi</span></td>
-                      </tr>
-                      <tr style="opacity:0.85;">
-                        <td><strong>Minggu 6 (Proyeksi)</strong></td>
-                        <td>08 Okt – 14 Okt 2026</td>
-                        <td style="text-align:right;">485,8 ha</td>
-                        <td style="text-align:right;">2.886,4 ha (87,4%)</td>
-                        <td style="text-align:right;">Est. 485,8 ha</td>
-                        <td style="text-align:right;">Laju 69,4 ha/hari</td>
-                        <td style="text-align:center;"><span class="badge-data-simulasi">Proyeksi</span></td>
-                      </tr>
-                      <tr style="opacity:0.85;background:#F0FDF4;">
-                        <td><strong>Minggu 7 (Akhir)</strong></td>
-                        <td>15 Okt – 20 Okt 2026</td>
-                        <td style="text-align:right;">416,9 ha</td>
-                        <td style="text-align:right;font-weight:800;color:#059669;">3.303,3 ha (100,0%)</td>
-                        <td style="text-align:right;font-weight:800;color:#059669;">Target 100% Selesai</td>
-                        <td style="text-align:right;">Selesai Siklus</td>
-                        <td style="text-align:center;"><span class="badge-div-sesuai">Target Akhir</span></td>
-                      </tr>
-                    </tbody>
-                  </table>
+              <!-- RIGHT: PROGRESS OBSERVASI MINGGUAN (TARGET VS REALISASI + REQUIRED TRAJECTORY) -->
+              <div class="obs-panel-card obs-panel-weekly">
+                <div class="obs-panel-hdr">
+                  <h3 class="obs-panel-title">Progress Observasi Mingguan</h3>
+                  <span class="obs-proportion-label">Kumulatif s.d. evaluasi 30 Sep</span>
                 </div>
-              </div>
-
-              <!-- REKAP PER DIVISI TERHADAP TARGET 60% -->
-              <div class="obs-panel-card">
-                <h4 style="font-size:13px;font-weight:700;color:#0F172A;margin:0 0 10px 0;">🏢 Rekap Target vs Realisasi
-                  per Divisi (Evaluasi Cut-Off 30 Sep 2026)</h4>
-                <div class="div-table-wrapper">
-                  <table class="schedule-table">
-                    <thead>
-                      <tr>
-                        <th>Divisi</th>
-                        <th style="text-align:right;">Luas Total</th>
-                        <th style="text-align:right;">Target 60%</th>
-                        <th style="text-align:right;">Realisasi Aktual</th>
-                        <th style="text-align:right;">Coverage %</th>
-                        <th style="text-align:right;">Selisih vs Target</th>
-                        <th style="text-align:center;">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody id="rekapTargetTableBody">
-                      <tr>
-                        <td><strong>DIVISI 1</strong></td>
-                        <td style="text-align:right;">799,5 ha</td>
-                        <td style="text-align:right;">479,7 ha</td>
-                        <td style="text-align:right;">495,7 ha</td>
-                        <td style="text-align:right;font-weight:700;color:#059669;">62,0%</td>
-                        <td style="text-align:right;color:#059669;font-weight:700;">+16,0 ha</td>
-                        <td style="text-align:center;"><span class="badge-div-sesuai">Sesuai target</span></td>
-                      </tr>
-                      <tr>
-                        <td><strong>DIVISI 2</strong></td>
-                        <td style="text-align:right;">854,0 ha</td>
-                        <td style="text-align:right;">512,4 ha</td>
-                        <td style="text-align:right;">449,7 ha</td>
-                        <td style="text-align:right;font-weight:700;color:#D97706;">52,7%</td>
-                        <td style="text-align:right;color:#DC2626;font-weight:700;">-62,7 ha</td>
-                        <td style="text-align:center;"><span class="badge-div-tertinggal">Tertinggal</span></td>
-                      </tr>
-                      <tr>
-                        <td><strong>DIVISI 3</strong></td>
-                        <td style="text-align:right;">797,9 ha</td>
-                        <td style="text-align:right;">478,7 ha</td>
-                        <td style="text-align:right;">462,8 ha</td>
-                        <td style="text-align:right;font-weight:700;color:#D97706;">58,0%</td>
-                        <td style="text-align:right;color:#DC2626;font-weight:700;">-15,9 ha</td>
-                        <td style="text-align:center;"><span class="badge-div-tertinggal">Tertinggal</span></td>
-                      </tr>
-                      <tr>
-                        <td><strong>DIVISI 5</strong></td>
-                        <td style="text-align:right;">478,3 ha</td>
-                        <td style="text-align:right;">287,0 ha</td>
-                        <td style="text-align:right;">334,8 ha</td>
-                        <td style="text-align:right;font-weight:700;color:#059669;">70,0%</td>
-                        <td style="text-align:right;color:#059669;font-weight:700;">+47,8 ha</td>
-                        <td style="text-align:center;"><span class="badge-div-sesuai">Sesuai target</span></td>
-                      </tr>
-                      <tr>
-                        <td><strong>DIVISI 6</strong></td>
-                        <td style="text-align:right;">373,6 ha</td>
-                        <td style="text-align:right;">224,2 ha</td>
-                        <td style="text-align:right;">171,8 ha</td>
-                        <td style="text-align:right;font-weight:700;color:#D97706;">46,0%</td>
-                        <td style="text-align:right;color:#DC2626;font-weight:700;">-52,4 ha</td>
-                        <td style="text-align:center;"><span class="badge-div-tertinggal">Tertinggal</span></td>
-                      </tr>
-                      <tr style="background:#F8FAFC;font-weight:800;border-top:1.5px solid #CBD5E1;">
-                        <td><strong>TNKE ESTATE</strong></td>
-                        <td style="text-align:right;">3.303,3 ha</td>
-                        <td style="text-align:right;">1.982,0 ha</td>
-                        <td style="text-align:right;color:#0D9488;">1.914,8 ha</td>
-                        <td style="text-align:right;color:#0D9488;">58,0%</td>
-                        <td style="text-align:right;color:#DC2626;">-67,2 ha</td>
-                        <td style="text-align:center;"><span class="badge-div-tertinggal">Tertinggal</span></td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-            <!-- TAB 4 CONTENT: AKTIVITAS HARIAN -->
-            <div class="obs-tab-content" id="obsTabAktivitasHarian" style="display:none;">
-              <div class="daily-summary-card">
-                <div class="daily-summary-header">
-                  <div class="daily-summary-title">
-                    <span>📅 Aktivitas Harian Petugas Lapangan</span>
-                  </div>
-                  <div style="display:flex; gap:10px; align-items:center;">
-                    <div class="filter-item" style="margin:0;">
-                      <label for="dailyOfficerSelect" style="font-size:10px;">Petugas</label>
-                      <select id="dailyOfficerSelect" class="filter-select" style="font-size:11.5px; padding:3px 8px;"
-                        onchange="window.SPT_APP.renderDailyActivityView()">
-                        <option value="Hendra Budiono (Asisten Divisi 2)" selected>Hendra Budiono (Asisten Divisi 2)
-                        </option>
-                        <option value="Ahmad Yani (Asisten Divisi 1)">Ahmad Yani (Asisten Divisi 1)</option>
-                        <option value="Budi Santoso (Asisten Divisi 3)">Budi Santoso (Asisten Divisi 3)</option>
-                        <option value="Rahmat Hidayat (Asisten Divisi 5)">Rahmat Hidayat (Asisten Divisi 5)</option>
-                        <option value="Bambang S (Asisten Divisi 6)">Bambang S (Asisten Divisi 6)</option>
-                      </select>
-                    </div>
-                    <div class="filter-item" style="margin:0;">
-                      <label for="dailyDateSelect" style="font-size:10px;">Tanggal</label>
-                      <select id="dailyDateSelect" class="filter-select" style="font-size:11.5px; padding:3px 8px;"
-                        onchange="window.SPT_APP.renderDailyActivityView()">
-                        <option value="12 Sep 2026" selected>12 Sep 2026</option>
-                        <option value="19 Sep 2026">19 Sep 2026</option>
-                        <option value="24 Sep 2026">24 Sep 2026</option>
-                        <option value="30 Sep 2026">30 Sep 2026</option>
-                      </select>
-                    </div>
+                <div class="obs-weekly-chart-wrap" style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+                  <svg viewBox="0 0 530 195" class="obs-weekly-svg" id="obsWeeklyChartSvg" style="width:100%;height:auto;max-height:195px;" role="img" aria-label="Progress observasi kumulatif mingguan"></svg>
+                  <div class="obs-weekly-legend" style="display:flex;justify-content:center;gap:16px;font-size:11px;color:#64748B;margin-top:4px;">
+                    <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:12px;height:2.5px;background:#94A3B8;display:inline-block;"></i> Target</span>
+                    <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:12px;height:2.5px;background:#0D9488;display:inline-block;"></i> Aktual</span>
+                    <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:12px;height:0;border-top:2px dashed #0D9488;display:inline-block;"></i> Laju kebutuhan (putus-putus)</span>
                   </div>
                 </div>
-
-                <!-- DAILY KPIS (UPDATED SPT METRIC: TRACKING DISTANCE BASED) -->
-                <div class="daily-summary-grid">
-                  <div class="daily-summary-box">
-                    <span class="lbl">Target Jarak Harian</span>
-                    <span class="val" id="dailyTargetDistanceKm">5,00 km/hari</span>
-                  </div>
-                  <div class="daily-summary-box daily-distance-box">
-                    <span class="lbl">Jarak Tracking Aktual</span>
-                    <span class="val text-primary" id="dailyDistanceKm">5,28 km (105,6%)</span>
-                  </div>
-                  <div class="daily-summary-box">
-                    <span class="lbl">Coverage Buffer Nominal (48m)</span>
-                    <span class="val" id="dailyTotalHa">25,344 ha</span>
-                  </div>
-                  <div class="daily-summary-box">
-                    <span class="lbl">Coverage Unik Efektif Net</span>
-                    <span class="val text-success" id="dailyAddedUniqueHa">+6,5 ha</span>
-                  </div>
-                </div>
-
-                <div style="margin-top:10px; font-size:11px; color:#64748B; font-style:italic;" id="dailyTooltipNote">
-                  💡 Jarak Asisten diukur langsung dari panjang tracking polyline (5,28 km, 105,6% target 5,0 km). Luas
-                  nominal berasal dari panjang lintasan × buffer 48 meter (24 m kiri &amp; kanan) = 25,344 ha. Coverage
-                  efektif unik (+6,5 ha) memperhitungkan reduksi overlap lintasan dan pemotongan batas polygon blok.
-                </div>
-
-                <!-- DAILY VISITS BREAKDOWN TABLE -->
-                <div style="margin-top:16px;">
-                  <h4 style="font-size:12.5px; font-weight:700; color:#0F172A; margin-bottom:8px;">📌 Pembagian Sesi
-                    Kunjungan Lapangan per Blok (Klik blok untuk lihat riwayat pada peta)</h4>
-                  <div id="dailyVisitsTableWrap">
-                    <!-- Rendered by JS -->
-                  </div>
+                <div class="obs-pacing-bar" style="margin-top:8px;padding:7px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:7px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <strong id="stripKpiKebutuhanRate" style="font-size:14px;color:#0F766E;">23,8 ha/hari</strong>
+                  <span id="stripKpiKebutuhanSisa" style="font-size:11.5px;font-weight:600;color:#334155;">Sisa 404,3 ha</span>
+                  <span id="stripKpiKebutuhanSub" style="font-size:11px;color:#64748B;">&middot; 17 hari operasional tersisa (tanpa Minggu)</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- 3B. MAIN PROBLEM DETAIL CONTAINER (SWITCHABLE FROM OBSERVASI) -->
+          <!-- 3B. MAIN PROBLEM TERBUKA CONTAINER (TWO-LEVEL: NO NESTED TABS) -->
           <div class="prob-main-container" id="probMainContainer" style="display:none;">
-            <!-- HEADER DETAIL PROBLEM -->
             <div class="prob-main-header">
               <div class="prob-header-left">
                 <div class="prob-header-icon-box">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2">
-                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
-                    </path>
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
                     <line x1="12" y1="9" x2="12" y2="13"></line>
                     <line x1="12" y1="17" x2="12.01" y2="17"></line>
                   </svg>
                 </div>
-                <h2 class="prob-main-title">Problem</h2>
+                <h2 class="prob-main-title">Problem Terbuka</h2>
                 <span class="badge-data-simulasi">Data simulasi</span>
                 <span class="prob-header-date-note">Data sampai 30 September 2026</span>
               </div>
               <div class="prob-header-right">
-                <div class="prob-tabs-list">
-                  <button type="button" class="prob-tab-btn active" id="tabProbKategoriDivisi"
-                    onclick="window.SPT_APP.switchProbTab('kategoriDivisi')">
-                    Kategori &amp; Divisi
-                  </button>
-                  <button type="button" class="prob-tab-btn" id="tabProbTrenTemuan"
-                    onclick="window.SPT_APP.switchProbTab('trenTemuan')">
-                    Tren Temuan
-                  </button>
-                </div>
-                <button type="button" class="btn-prob-view-all"
-                  onclick="window.SPT_APP.goToProblemTaggingWithFilters()">
+                <button type="button" class="btn-prob-view-all" onclick="window.SPT_APP.goToProblemTaggingWithFilters()">
                   <span>Lihat Semua Problem</span>
                   <span class="btn-prob-arrow">&rarr;</span>
                 </button>
               </div>
             </div>
 
-            <!-- SUBTAB 1: KATEGORI & DIVISI (DEFAULT ACTIVE) -->
-            <div class="prob-tab-content" id="probTabKategoriDivisi" style="display:block;">
-              <!-- 4 COMPACT SUMMARY CARDS (HORIZONTAL STRIP) -->
-              <div class="prob-summary-strip">
-                <div class="prob-summary-box">
-                  <div class="prob-sum-icon-box bg-blue-subtle">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-                      <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-                    </svg>
-                  </div>
-                  <div class="prob-sum-body">
-                    <span class="prob-sum-lbl">TOTAL TEMUAN</span>
-                    <strong class="prob-sum-val text-blue">11</strong>
-                  </div>
-                </div>
-
-                <div class="prob-summary-box">
-                  <div class="prob-sum-icon-box bg-red-subtle">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path
-                        d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
-                      </path>
-                      <line x1="12" y1="9" x2="12" y2="13"></line>
-                      <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                    </svg>
-                  </div>
-                  <div class="prob-sum-body">
-                    <span class="prob-sum-lbl">MASALAH TERBUKA</span>
-                    <strong class="prob-sum-val text-red">7</strong>
-                  </div>
-                </div>
-
-                <div class="prob-summary-box">
-                  <div class="prob-sum-icon-box bg-orange-subtle">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                      <polyline points="14 2 14 8 20 8"></polyline>
-                      <line x1="16" y1="13" x2="8" y2="13"></line>
-                      <line x1="16" y1="17" x2="8" y2="17"></line>
-                    </svg>
-                  </div>
-                  <div class="prob-sum-body">
-                    <span class="prob-sum-lbl">TANPA ACTION PLAN</span>
-                    <strong class="prob-sum-val text-orange">2</strong>
-                  </div>
-                </div>
-
-                <div class="prob-summary-box">
-                  <div class="prob-sum-icon-box bg-red-subtle">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                  </div>
-                  <div class="prob-sum-body">
-                    <span class="prob-sum-lbl">OVERDUE</span>
-                    <strong class="prob-sum-val text-red">2</strong>
-                  </div>
-                </div>
+            <!-- CONTAINER 1: STATUS PENYELESAIAN PROBLEM -->
+            <div class="prob-panel-card" style="margin-bottom:10px;padding:10px 14px;">
+              <div class="prob-panel-hdr" style="margin-bottom:6px;">
+                <h3 class="prob-panel-title">Status Penyelesaian Problem</h3>
+                <span class="prob-panel-scale-note" id="probStatusOpenNote">14 terbuka (Belum ada AP + AP belum selesai)</span>
               </div>
-
-              <!-- BASIS PENGUKURAN SELECTOR STRIP -->
-              <div class="prob-selector-row">
-                <div class="prob-selector-left">
-                  <span class="prob-selector-label">Basis pengukuran:</span>
-                  <div class="prob-segmented-group">
-                    <button type="button" class="btn-prob-basis active" id="btnBasisLuas"
-                      onclick="window.SPT_APP.setProblemMeasurementBasis('luas')">
-                      Luas · ha
-                    </button>
-                    <button type="button" class="btn-prob-basis" id="btnBasisPanjang"
-                      onclick="window.SPT_APP.setProblemMeasurementBasis('panjang')">
-                      Panjang · m/km
-                    </button>
-                    <button type="button" class="btn-prob-basis" id="btnBasisPokok"
-                      onclick="window.SPT_APP.setProblemMeasurementBasis('pokok')">
-                      Pokok
-                    </button>
-                    <button type="button" class="btn-prob-basis" id="btnBasisInfrastruktur"
-                      onclick="window.SPT_APP.setProblemMeasurementBasis('infrastruktur')">
-                      Infrastruktur · unit
-                    </button>
+              <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;">
+                <div class="donut-chart-box" style="width:128px;height:128px;">
+                  <svg viewBox="0 0 160 160" class="activity-donut-svg" id="probStatusDonutSvg"></svg>
+                  <div class="donut-center-metric">
+                    <strong class="donut-center-ha" id="probStatusTotal" style="font-size:18px;">42</strong>
+                    <span class="donut-center-lbl" style="font-size:9.5px;">Total temuan</span>
                   </div>
                 </div>
-                <div class="prob-selector-right">
-                  <span class="prob-selector-hint">Warna heatmap = % kontribusi divisi terhadap total masalah se-estate</span>
-                </div>
-              </div>
-
-              <!-- TWO SIDE-BY-SIDE PANELS (RANKING LEFT 42%, HEATMAP RIGHT 58%) -->
-              <div class="prob-panels-grid">
-                <!-- LEFT PANEL: RANKING -->
-                <div class="prob-panel-card prob-panel-ranking">
-                  <div class="prob-panel-hdr">
-                    <h3 class="prob-panel-title" id="probRankingTitle">Proporsi masalah berbasis luas</h3>
-                    <span class="prob-panel-scale-note" id="probScaleNote">Skala proporsi %</span>
-                  </div>
-                  <div class="prob-bars-container" id="probBarsContainer">
-                    <!-- Populated dynamically by JS -->
-                  </div>
-                  <div class="prob-panel-note" id="probRankingNote">
-                    Volume unik menggunakan union polygon; persentase terhadap total volume masalah sejenis.
-                  </div>
-                </div>
-
-                <!-- RIGHT PANEL: HEATMAP PER DIVISI -->
-                <div class="prob-panel-card prob-panel-heatmap">
-                  <div class="prob-panel-hdr">
-                    <div class="prob-panel-hdr-titles">
-                      <h3 class="prob-panel-title">Perbandingan per divisi</h3>
-                      <span class="prob-panel-scale-note" id="probHeatmapUnitNote">% kontribusi masing-masing divisi terhadap total volume kategori se-estate.</span>
-                    </div>
-                    <div class="prob-heatmap-mode-toggle" id="probHeatmapModeToggle" role="group" aria-label="Mode Perhitungan Persentase">
-                      <button type="button" id="btnModeProblem" class="prob-mode-btn active" aria-pressed="true"
-                        title="Mode Per Permasalahan: persentase dihitung dari total volume kategori se-estate (horizontal per baris)"
-                        onclick="window.SPT_APP.setProblemHeatmapMode('problem')">
-                        <svg class="mode-icon" width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                          <rect x="2" y="3" width="12" height="2" rx="1"/>
-                          <rect x="2" y="7" width="12" height="2" rx="1"/>
-                          <rect x="2" y="11" width="12" height="2" rx="1"/>
-                        </svg>
-                        <span>Per Permasalahan</span>
-                      </button>
-                      <button type="button" id="btnModeDivision" class="prob-mode-btn" aria-pressed="false"
-                        title="Mode Per Divisi: persentase dihitung dari total volume seluruh kategori pada masing-masing divisi (vertikal per kolom)"
-                        onclick="window.SPT_APP.setProblemHeatmapMode('division')">
-                        <svg class="mode-icon" width="11" height="11" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                          <rect x="3" y="2" width="2" height="12" rx="1"/>
-                          <rect x="7" y="2" width="2" height="12" rx="1"/>
-                          <rect x="11" y="2" width="2" height="12" rx="1"/>
-                        </svg>
-                        <span>Per Divisi</span>
-                      </button>
-                    </div>
-                  </div>
-                  <div class="prob-heatmap-wrap">
-                    <table class="prob-heatmap-table mode-problem" id="probHeatmapTable">
-                      <thead id="probHeatmapTableHead">
-                        <tr>
-                          <th style="text-align:left;width:130px;">Kategori</th>
-                          <th style="text-align:center;"><span class="hm-div-name">Div 1</span></th>
-                          <th style="text-align:center;"><span class="hm-div-name">Div 2</span></th>
-                          <th style="text-align:center;"><span class="hm-div-name">Div 3</span></th>
-                          <th style="text-align:center;"><span class="hm-div-name">Div 5</span></th>
-                          <th style="text-align:center;"><span class="hm-div-name">Div 6</span></th>
-                        </tr>
-                      </thead>
-                      <tbody id="probHeatmapTableBody">
-                        <!-- Populated dynamically by JS -->
-                      </tbody>
-                    </table>
-                  </div>
-                  <div class="prob-panel-note" id="probHeatmapNote">
-                    Mode Per Permasalahan: persentase dihitung dari total volume kategori yang sama pada seluruh divisi. Setiap baris = 100%.
-                  </div>
-                </div>
+                <div id="probStatusLegend" style="flex:1;min-width:240px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;"></div>
               </div>
             </div>
 
-            <!-- SUBTAB 2: TREN TEMUAN -->
-            <div class="prob-tab-content" id="probTabTrenTemuan" style="display:none;">
-              <div class="prob-trend-view-card">
-                <div class="prob-trend-hdr">
-                  <div>
-                    <h3 class="prob-panel-title">Tren Temuan Masalah Siklus Observasi</h3>
-                    <p style="font-size:11px;color:#64748B;margin:2px 0 0 0;">Distribusi temuan baru vs diselesaikan per
-                      minggu (September 2026)</p>
-                  </div>
-                  <div class="prob-trend-legend">
-                    <span class="trend-leg-item"><span class="dot-open"></span> Terbuka</span>
-                    <span class="trend-leg-item"><span class="dot-prog"></span> In Progress</span>
-                    <span class="trend-leg-item"><span class="dot-done"></span> Selesai</span>
-                  </div>
+            <!-- CONTAINER 2: DISTRIBUSI KATEGORI PROBLEM (JUMLAH TAGGING + PROPORSI MASALAH EXISTING) -->
+            <div class="prob-panel-card" style="padding:10px 14px;">
+              <div class="prob-panel-hdr" style="margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+                <h3 class="prob-panel-title">Distribusi Kategori Problem</h3>
+                <div class="prob-segmented-group">
+                  <button type="button" class="btn-prob-basis active" id="btnBasisLuas" onclick="window.SPT_APP.setProblemMeasurementBasis('luas')">Luas &middot; ha</button>
+                  <button type="button" class="btn-prob-basis" id="btnBasisPanjang" onclick="window.SPT_APP.setProblemMeasurementBasis('panjang')">Panjang &middot; m/km</button>
+                  <button type="button" class="btn-prob-basis" id="btnBasisPokok" onclick="window.SPT_APP.setProblemMeasurementBasis('pokok')">Pokok</button>
+                  <button type="button" class="btn-prob-basis" id="btnBasisInfrastruktur" onclick="window.SPT_APP.setProblemMeasurementBasis('infrastruktur')">Infrastruktur &middot; unit</button>
                 </div>
-                <div class="prob-trend-chart-box" id="probTrendChartBox">
-                  <!-- Rendered dynamically by JS -->
+              </div>
+
+              <div class="prob-panels-grid">
+                <!-- LEFT: DONUT JUMLAH TAGGING PER KATEGORI -->
+                <div style="border:1px solid #E2E8F0;border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;justify-content:space-between;">
+                  <div class="prob-panel-hdr" style="margin-bottom:4px;">
+                    <h4 class="prob-panel-title" style="font-size:12.5px;">Jumlah Tagging</h4>
+                    <span class="prob-panel-scale-note">Berdasarkan jumlah titik</span>
+                  </div>
+                  <div class="obs-donut-and-legend-wrap">
+                    <div class="donut-chart-box" style="width:126px;height:126px;">
+                      <svg viewBox="0 0 160 160" class="activity-donut-svg" id="probCatDonutSvg"></svg>
+                      <div class="donut-center-metric">
+                        <strong class="donut-center-ha" id="probCatTotal" style="font-size:18px;">42</strong>
+                        <span class="donut-center-lbl" style="font-size:9.5px;">Tagging</span>
+                      </div>
+                    </div>
+                    <div class="donut-legend-box">
+                      <table class="donut-legend-table">
+                        <tbody id="probCatLegendBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="prob-panel-note" id="probCatLainnyaNote" style="font-size:10px;color:#64748B;margin-top:4px;"></div>
+                </div>
+
+                <!-- RIGHT: EXISTING PROPORSI MASALAH (16 KATEGORI & UNION POLYGON METHODOLOGY) -->
+                <div style="border:1px solid #E2E8F0;border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;justify-content:space-between;">
+                  <div class="prob-panel-hdr" style="margin-bottom:4px;">
+                    <h4 class="prob-panel-title" id="probRankingTitle" style="font-size:12.5px;">Proporsi masalah berbasis luas</h4>
+                    <span class="prob-panel-scale-note" id="probScaleNote">Skala proporsi %</span>
+                  </div>
+                  <div class="prob-bars-container" id="probBarsContainer"></div>
+                  <div class="prob-panel-note" id="probRankingNote">
+                    Volume unik menggunakan union polygon; persentase terhadap total volume masalah sejenis.
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- 3C. MAIN ACTION PLAN DETAIL CONTAINER (SWITCHABLE FROM DASHBOARD CARDS) -->
+          <!-- 3C. MAIN ACTION PLAN DETAIL CONTAINER (TWO-LEVEL: NO NESTED TABS) -->
           <div class="act-main-container" id="actMainContainer" style="display:none;">
-            <!-- HEADER DETAIL ACTION PLAN -->
             <div class="act-main-header">
               <div class="act-header-left">
                 <div class="act-header-icon-box">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.3">
-                    <polyline points="9 11 12 14 22 4"></polyline>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2">
+                    <path d="M9 11l3 3L22 4"></path>
                     <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
                   </svg>
                 </div>
@@ -1030,747 +570,63 @@
                 <span class="act-header-date-note">Data sampai 30 September 2026</span>
               </div>
               <div class="act-header-right">
-                <div class="act-tabs-list" role="tablist" aria-label="Tab Action Plan">
-                  <button type="button" class="act-tab-btn active" id="tabActStatusDeadline" role="tab" aria-selected="true"
-                    onclick="window.SPT_APP.switchActTab('statusDeadline')">
-                    Status &amp; Deadline
-                  </button>
-                  <button type="button" class="act-tab-btn" id="tabActTindakanDivisi" role="tab" aria-selected="false"
-                    onclick="window.SPT_APP.switchActTab('tindakanDivisi')">
-                    Tindakan &amp; Divisi
-                  </button>
-                  <button type="button" class="act-tab-btn" id="tabActQualitySampling" role="tab" aria-selected="false"
-                    onclick="window.SPT_APP.switchActTab('qualitySampling')">
-                    Quality Sampling
-                  </button>
-                </div>
-                <button type="button" class="btn-act-view-all"
-                  onclick="window.SPT_APP.switchView('action');">
+                <button type="button" class="btn-act-view-all" onclick="window.SPT_APP.switchView('action')">
                   <span>Lihat Semua Action Plan</span>
-                  <span class="btn-act-arrow">&rarr;</span>
+                  <span>&rarr;</span>
                 </button>
               </div>
             </div>
 
-            <!-- TOP 4 KPIS: STANDARD FOR TAB 1 & 2 -->
-            <div class="act-summary-strip" id="actKpiStandard">
-              <div class="act-summary-box">
-                <div class="act-sum-icon-box bg-blue-subtle">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2">
-                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-                  </svg>
+            <!-- TOP ROW: EXECUTION PIPELINE (3 STAGES) & STATUS DEADLINE (ACTIVE AP ONLY) -->
+            <div class="act-panels-grid act-grid-split-60-40" style="margin-bottom:10px;">
+              <!-- EXECUTION PIPELINE -->
+              <div class="act-panel-card">
+                <div class="act-panel-hdr">
+                  <h3 class="act-panel-title">Execution Pipeline</h3>
+                  <span class="prob-panel-scale-note" id="actPipelineTotalNote">38 total action plan</span>
                 </div>
-                <div class="act-sum-body">
-                  <span class="act-sum-lbl">TOTAL ACTION PLAN</span>
-                  <div class="act-sum-val-row">
-                    <strong class="act-sum-val text-blue" id="actKpiTotal">38</strong>
-                  </div>
-                </div>
+                <div class="act-pipeline-wrap" id="actPipelineWrap"></div>
               </div>
 
-              <div class="act-summary-box">
-                <div class="act-sum-icon-box bg-orange-subtle">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="8" x2="12" y2="12"></line>
-                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                  </svg>
+              <!-- STATUS DEADLINE (INDEPENDENT OF EXECUTION STAGE) -->
+              <div class="act-panel-card">
+                <div class="act-panel-hdr">
+                  <h3 class="act-panel-title">Status Deadline</h3>
+                  <span class="prob-panel-scale-note" id="actDeadlineActiveNote">10 action plan aktif</span>
                 </div>
-                <div class="act-sum-body">
-                  <span class="act-sum-lbl">BELUM ADA ACTION PLAN</span>
-                  <div class="act-sum-val-row">
-                    <strong class="act-sum-val text-amber" id="actKpiBelumAda" style="color:#D97706;">4</strong>
-                    <span class="act-sum-sub" id="actKpiBelumAdaSub">dari 42 problem</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="act-summary-box">
-                <div class="act-sum-icon-box bg-green-subtle">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                  </svg>
-                </div>
-                <div class="act-sum-body">
-                  <span class="act-sum-lbl">ACTION PLAN SELESAI</span>
-                  <div class="act-sum-val-row">
-                    <strong class="act-sum-val text-green" id="actKpiSelesai">6 / 38</strong>
-                    <span class="act-sum-sub" id="actKpiSelesaiPct">15,8%</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="act-summary-box">
-                <div class="act-sum-icon-box bg-red-subtle">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <polyline points="12 6 12 12 16 14"></polyline>
-                  </svg>
-                </div>
-                <div class="act-sum-body">
-                  <span class="act-sum-lbl">ACTION PLAN OVERDUE</span>
-                  <div class="act-sum-val-row">
-                    <strong class="act-sum-val text-red" id="actKpiOverdue">1</strong>
-                  </div>
-                </div>
+                <div id="actDeadlineBarsWrap" style="display:flex;flex-direction:column;gap:8px;padding-top:4px;"></div>
               </div>
             </div>
 
-            <!-- TOP 4 KPIS: QUALITY SAMPLING SPECIFIC FOR TAB 3 -->
-            <div class="act-summary-strip" id="actKpiSampling" style="display:none;">
-              <div class="act-summary-box">
-                <div class="act-sum-icon-box bg-blue-subtle">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2">
-                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-                  </svg>
-                </div>
-                <div class="act-sum-body" style="width:100%;">
-                  <span class="act-sum-lbl">TITIK PROBLEM DICEK</span>
-                  <div class="act-sum-val-row">
-                    <strong class="act-sum-val text-blue">12 / 42</strong>
-                    <span class="act-sum-sub">28,6%</span>
-                  </div>
-                  <div class="kpi-mini-track"><div class="kpi-mini-fill bg-blue" style="width:28.6%;"></div></div>
-                </div>
+            <!-- BOTTOM ROW: ACTION PLAN MEMBUTUHKAN PERHATIAN (MAX 5 RECORDS) -->
+            <div class="act-panel-card" style="margin-bottom:0;">
+              <div class="act-panel-hdr">
+                <h3 class="act-panel-title">Action Plan Membutuhkan Perhatian</h3>
+                <span class="prob-panel-scale-note">Maksimal 5 teratas &middot; Overdue &amp; deadline terdekat</span>
               </div>
-
-              <div class="act-summary-box">
-                <div class="act-sum-icon-box bg-orange-subtle">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                  </svg>
-                </div>
-                <div class="act-sum-body" style="width:100%;">
-                  <span class="act-sum-lbl">ACTION PLAN DICEK</span>
-                  <div class="act-sum-val-row">
-                    <strong class="act-sum-val text-blue">8 / 38</strong>
-                    <span class="act-sum-sub">21,1%</span>
-                  </div>
-                  <div class="kpi-mini-track"><div class="kpi-mini-fill bg-blue" style="width:21.1%;"></div></div>
-                </div>
-              </div>
-
-              <div class="act-summary-box">
-                <div class="act-sum-icon-box bg-green-subtle">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                  </svg>
-                </div>
-                <div class="act-sum-body" style="width:100%;">
-                  <span class="act-sum-lbl">HASIL SESUAI</span>
-                  <div class="act-sum-val-row">
-                    <strong class="act-sum-val text-green">17 / 20</strong>
-                    <span class="act-sum-sub">85,0%</span>
-                  </div>
-                  <div class="kpi-mini-track"><div class="kpi-mini-fill bg-green" style="width:85%;"></div></div>
-                </div>
-              </div>
-
-              <div class="act-summary-box">
-                <div class="act-sum-icon-box bg-red-subtle">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="8" x2="12" y2="12"></line>
-                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                  </svg>
-                </div>
-                <div class="act-sum-body" style="width:100%;">
-                  <span class="act-sum-lbl">PERLU KOREKSI</span>
-                  <div class="act-sum-val-row">
-                    <strong class="act-sum-val text-red">3</strong>
-                    <span class="act-sum-sub">15,0%</span>
-                  </div>
-                  <div class="kpi-mini-track"><div class="kpi-mini-fill bg-red" style="width:15%;"></div></div>
-                </div>
-              </div>
-            </div>
-            <div id="actSamplingNoteRow" class="act-kpi-note-row" style="display:none;">
-              Tidak disampling = netral, bukan temuan negatif.
-            </div>
-
-            <!-- TAB 1 CONTENT: STATUS & DEADLINE (DEFAULT ACTIVE) -->
-            <div class="act-tab-content" id="actTabStatusDeadline" style="display:block;">
-              <!-- TOP ROW: EXECUTION PIPELINE (LEFT 60%) & DEADLINE PER DIVISI (RIGHT 40%) -->
-              <div class="act-panels-grid act-grid-split-60-40">
-                <!-- EXECUTION PIPELINE -->
-                <div class="act-panel-card">
-                  <div class="act-panel-hdr">
-                    <h3 class="act-panel-title">Execution Pipeline</h3>
-                  </div>
-                  <div class="act-pipeline-wrap">
-                    <div class="act-pipeline-bar">
-                      <div class="act-pipe-seg seg-dijadwalkan" style="width:21.1%;"></div>
-                      <div class="act-pipe-seg seg-ditugaskan" style="width:10.5%;"></div>
-                      <div class="act-pipe-seg seg-dikerjakan" style="width:52.6%;"></div>
-                      <div class="act-pipe-seg seg-selesai" style="width:15.8%;"></div>
-                    </div>
-                    <div class="act-pipeline-cols">
-                      <div class="act-pipe-col">
-                        <span class="lbl">Dijadwalkan</span>
-                        <strong class="val">8</strong>
-                        <span class="pct">21,1%</span>
-                      </div>
-                      <div class="act-pipe-col">
-                        <span class="lbl">Ditugaskan</span>
-                        <strong class="val">4</strong>
-                        <span class="pct">10,5%</span>
-                      </div>
-                      <div class="act-pipe-col">
-                        <span class="lbl">Dikerjakan</span>
-                        <strong class="val text-blue">20</strong>
-                        <span class="pct">52,6%</span>
-                      </div>
-                      <div class="act-pipe-col">
-                        <span class="lbl">Selesai</span>
-                        <strong class="val text-green">6</strong>
-                        <span class="pct">15,8%</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- DEADLINE PER DIVISI -->
-                <div class="act-panel-card">
-                  <div class="act-panel-hdr">
-                    <h3 class="act-panel-title">Deadline per Divisi</h3>
-                    <div class="act-legend-row">
-                      <span class="leg-item"><span class="dot-aman"></span> Aman</span>
-                      <span class="leg-item"><span class="dot-7d"></span> &le;7 Hari</span>
-                      <span class="leg-item"><span class="dot-overdue"></span> Overdue</span>
-                    </div>
-                  </div>
-                  <div class="act-deadline-list" id="actDeadlineList">
-                    <div class="dl-row">
-                      <span class="dl-name">Divisi 1</span>
-                      <div class="dl-track">
-                        <div class="dl-seg bg-green" style="width:60%;">60%</div>
-                        <div class="dl-seg bg-amber" style="width:30%;">30%</div>
-                        <div class="dl-seg bg-red" style="width:10%;">10%</div>
-                      </div>
-                    </div>
-                    <div class="dl-row">
-                      <span class="dl-name">Divisi 2</span>
-                      <div class="dl-track">
-                        <div class="dl-seg bg-green" style="width:50%;">50%</div>
-                        <div class="dl-seg bg-amber" style="width:30%;">30%</div>
-                        <div class="dl-seg bg-red" style="width:20%;">20%</div>
-                      </div>
-                    </div>
-                    <div class="dl-row">
-                      <span class="dl-name">Divisi 3</span>
-                      <div class="dl-track">
-                        <div class="dl-seg bg-green" style="width:45%;">45%</div>
-                        <div class="dl-seg bg-amber" style="width:35%;">35%</div>
-                        <div class="dl-seg bg-red" style="width:20%;">20%</div>
-                      </div>
-                    </div>
-                    <div class="dl-row">
-                      <span class="dl-name">Divisi 5</span>
-                      <div class="dl-track">
-                        <div class="dl-seg bg-green" style="width:55%;">55%</div>
-                        <div class="dl-seg bg-amber" style="width:30%;">30%</div>
-                        <div class="dl-seg bg-red" style="width:15%;">15%</div>
-                      </div>
-                    </div>
-                    <div class="dl-row">
-                      <span class="dl-name">Divisi 6</span>
-                      <div class="dl-track">
-                        <div class="dl-seg bg-green" style="width:70%;">70%</div>
-                        <div class="dl-seg bg-amber" style="width:20%;">20%</div>
-                        <div class="dl-seg bg-red" style="width:10%;">10%</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- BOTTOM ROW: ACTION PLAN PRIORITAS (LEFT 68%) & QUALITY SAMPLING MINI (RIGHT 32%) -->
-              <div class="act-panels-grid act-grid-split-68-32" style="margin-bottom:0;">
-                <!-- ACTION PLAN PRIORITAS -->
-                <div class="act-panel-card">
-                  <div class="act-panel-hdr">
-                    <h3 class="act-panel-title">Action Plan Prioritas</h3>
-                  </div>
-                  <div class="act-table-wrap">
-                    <table class="act-table">
-                      <thead>
-                        <tr>
-                          <th style="width:65px;">Prioritas</th>
-                          <th>Problem &rarr; Tindakan</th>
-                          <th>Divisi &middot; Lokasi</th>
-                          <th>PIC</th>
-                          <th>Target Selesai</th>
-                          <th>Status</th>
-                        </tr>
-                      </thead>
-                      <tbody id="actPriorityTableBody">
-                        <tr>
-                          <td><span class="badge-priority-p1">P1</span></td>
-                          <td><strong>Jembatan / Box Culvert &rarr; Pemasangan Jembatan</strong></td>
-                          <td>Divisi 2 &middot; F-60</td>
-                          <td>Mandor A</td>
-                          <td>25 Okt</td>
-                          <td><span class="badge-status-overdue">🕒 Overdue 2 hari</span></td>
-                        </tr>
-                        <tr>
-                          <td><span class="badge-priority-p1">P1</span></td>
-                          <td><strong>Areal Banjir / Tergenang &rarr; Pembuatan / Cuci Parit</strong></td>
-                          <td>Divisi 3 &middot; H-49</td>
-                          <td>Mandor B</td>
-                          <td>30 Okt</td>
-                          <td><span class="badge-status-inprog">⚙️ Dikerjakan</span></td>
-                        </tr>
-                        <tr>
-                          <td><span class="badge-priority-p2">P2</span></td>
-                          <td><strong>HPT &rarr; Pengendalian HPT</strong></td>
-                          <td>Divisi 1 &middot; C-14</td>
-                          <td>Mandor C</td>
-                          <td>01 Nov</td>
-                          <td><span class="badge-status-due">🕒 Due 5 hari</span></td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <!-- QUALITY SAMPLING MINI SUMMARY -->
-                <div class="act-panel-card">
-                  <div class="act-panel-hdr">
-                    <h3 class="act-panel-title">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                      </svg>
-                      <span>Quality Sampling</span>
-                    </h3>
-                  </div>
-                  <div class="qs-mini-grid">
-                    <div class="qs-mini-box bg-blue-subtle">
-                      <strong class="val text-blue">8</strong>
-                      <span class="lbl">Sampel</span>
-                    </div>
-                    <div class="qs-mini-box bg-green-subtle">
-                      <strong class="val text-green">7</strong>
-                      <span class="lbl">Sesuai</span>
-                    </div>
-                    <div class="qs-mini-box bg-red-subtle">
-                      <strong class="val text-red">1</strong>
-                      <span class="lbl">Perlu Koreksi</span>
-                    </div>
-                    <div class="qs-mini-box bg-teal-subtle">
-                      <strong class="val text-teal">87,5%</strong>
-                      <span class="lbl">Pass Rate</span>
-                    </div>
-                  </div>
-                  <div class="qs-mini-note">
-                    Sampling operasional, bukan syarat penyelesaian.
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- TAB 2 CONTENT: TINDAKAN & DIVISI -->
-            <div class="act-tab-content" id="actTabTindakanDivisi" style="display:none;">
-              <!-- TOP ROW: PROGRESS PER TINDAKAN (LEFT 62%) & PROGRESS PER DIVISI (RIGHT 38%) -->
-              <div class="act-panels-grid act-grid-split-62-38">
-                <!-- PROGRESS PER TINDAKAN -->
-                <div class="act-panel-card">
-                  <div class="act-panel-hdr">
-                    <h3 class="act-panel-title">Progress per Tindakan</h3>
-                    <div class="act-segmented-group" id="tindakanBasisGroup" role="group" aria-label="Basis Pengukuran">
-                      <button type="button" class="btn-basis-pill active" data-basis="all" onclick="window.SPT_APP.setActTindakanBasis('all')">Semua</button>
-                      <button type="button" class="btn-basis-pill" data-basis="luas" onclick="window.SPT_APP.setActTindakanBasis('luas')">Luas &middot; ha</button>
-                      <button type="button" class="btn-basis-pill" data-basis="panjang" onclick="window.SPT_APP.setActTindakanBasis('panjang')">Panjang &middot; m/km</button>
-                      <button type="button" class="btn-basis-pill" data-basis="pokok" onclick="window.SPT_APP.setActTindakanBasis('pokok')">Pokok</button>
-                      <button type="button" class="btn-basis-pill" data-basis="infrastruktur" onclick="window.SPT_APP.setActTindakanBasis('infrastruktur')">Infrastruktur &middot; unit</button>
-                    </div>
-                  </div>
-                  <div class="act-table-wrap">
-                    <table class="act-table">
-                      <thead>
-                        <tr>
-                          <th>Tindakan</th>
-                          <th style="text-align:center;">Unit</th>
-                          <th style="text-align:right;">Target</th>
-                          <th style="text-align:right;">Aktual</th>
-                          <th style="width:110px;">Progress</th>
-                          <th style="text-align:center;">AP Selesai</th>
-                        </tr>
-                      </thead>
-                      <tbody id="actTindakanTableBody">
-                        <!-- Populated by JS -->
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <!-- PENYELESAIAN ACTION PLAN PER DIVISI -->
-                <div class="act-panel-card">
-                  <div class="act-panel-hdr">
-                    <div>
-                      <h3 class="act-panel-title">Penyelesaian Action Plan per Divisi</h3>
-                      <div class="act-panel-sub" style="font-size:10px;color:#64748B;margin-top:2px;">Persentase Action Plan yang sudah selesai pada masing-masing divisi.</div>
-                    </div>
-                  </div>
-                  <div class="act-table-wrap">
-                    <table class="act-table">
-                      <thead>
-                        <tr>
-                          <th>Divisi</th>
-                          <th style="width:85px;">Progress</th>
-                          <th style="text-align:right;width:55px;">Persentase</th>
-                          <th style="text-align:right;width:95px;">Selesai / Total AP</th>
-                        </tr>
-                      </thead>
-                      <tbody id="actDivisionTableBody">
-                        <!-- Populated by JS -->
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-
-              <!-- BOTTOM ROW: ACTION PLAN TERTINGGAL (LEFT 62%) & RINGKASAN PELAKSANAAN (RIGHT 38%) -->
-              <div class="act-panels-grid act-grid-split-62-38" style="margin-bottom:0;">
-                <!-- ACTION PLAN TERTINGGAL -->
-                <div class="act-panel-card">
-                  <div class="act-panel-hdr">
-                    <h3 class="act-panel-title">Action Plan Tertinggal</h3>
-                  </div>
-                  <div class="act-table-wrap">
-                    <table class="act-table">
-                      <thead>
-                        <tr>
-                          <th style="width:65px;">Prioritas</th>
-                          <th>Tindakan</th>
-                          <th>Divisi &middot; Lokasi</th>
-                          <th style="width:90px;">Progress</th>
-                          <th>Status</th>
-                        </tr>
-                      </thead>
-                      <tbody id="actLaggingTableBody">
-                        <tr>
-                          <td><span class="badge-priority-p1">P1</span></td>
-                          <td><strong>Pemasangan Jembatan</strong></td>
-                          <td>Divisi 2 &middot; F-60</td>
-                          <td>
-                            <div class="tbl-progress-cell">
-                              <div class="tbl-prog-track"><div class="tbl-prog-fill bg-red" style="width:0%;"></div></div>
-                              <span>0%</span>
-                            </div>
-                          </td>
-                          <td><span class="badge-status-overdue">🕒 Overdue 2 hari</span></td>
-                        </tr>
-                        <tr>
-                          <td><span class="badge-priority-p1">P1</span></td>
-                          <td><strong>Pembuatan / Cuci Parit</strong></td>
-                          <td>Divisi 3 &middot; H-49</td>
-                          <td>
-                            <div class="tbl-progress-cell">
-                              <div class="tbl-prog-track"><div class="tbl-prog-fill bg-amber" style="width:45%;"></div></div>
-                              <span>45%</span>
-                            </div>
-                          </td>
-                          <td><span class="badge-status-due">🕒 Due 3 hari</span></td>
-                        </tr>
-                        <tr>
-                          <td><span class="badge-priority-p2">P2</span></td>
-                          <td><strong>Pengendalian HPT</strong></td>
-                          <td>Divisi 1 &middot; C-14</td>
-                          <td>
-                            <div class="tbl-progress-cell">
-                              <div class="tbl-prog-track"><div class="tbl-prog-fill bg-amber" style="width:30%;"></div></div>
-                              <span>30%</span>
-                            </div>
-                          </td>
-                          <td><span class="badge-status-due">🕒 Due 5 hari</span></td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <!-- RINGKASAN PELAKSANAAN -->
-                <div class="act-panel-card">
-                  <div class="act-panel-hdr">
-                    <h3 class="act-panel-title">Ringkasan Pelaksanaan</h3>
-                  </div>
-                  <div class="qs-mini-grid" style="grid-template-columns:repeat(4, 1fr);height:100%;align-items:center;">
-                    <div class="qs-mini-box bg-blue-subtle" style="padding:10px 4px;">
-                      <strong class="val text-blue" style="font-size:18px;">20</strong>
-                      <span class="lbl">Dikerjakan</span>
-                    </div>
-                    <div class="qs-mini-box bg-green-subtle" style="padding:10px 4px;">
-                      <strong class="val text-green" style="font-size:18px;">6</strong>
-                      <span class="lbl">Selesai</span>
-                    </div>
-                    <div class="qs-mini-box bg-amber-subtle" style="padding:10px 4px;">
-                      <strong class="val text-amber" style="font-size:18px;">5</strong>
-                      <span class="lbl">Jatuh tempo &le;7 hari</span>
-                    </div>
-                    <div class="qs-mini-box bg-red-subtle" style="padding:10px 4px;">
-                      <strong class="val text-red" style="font-size:18px;">1</strong>
-                      <span class="lbl">Overdue</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- TAB 3 CONTENT: QUALITY SAMPLING -->
-            <div class="act-tab-content" id="actTabQualitySampling" style="display:none;">
-              <!-- TOP ROW: CAKUPAN SAMPLING (LEFT 60%) & DASAR PEMILIHAN + HASIL (RIGHT 40%) -->
-              <div class="act-panels-grid act-grid-split-60-40">
-                <!-- CAKUPAN SAMPLING PER DIVISI -->
-                <div class="act-panel-card">
-                  <div class="act-panel-hdr">
-                    <h3 class="act-panel-title">Cakupan Sampling per Divisi</h3>
-                  </div>
-                  <div class="act-table-wrap">
-                    <table class="act-table">
-                      <thead>
-                        <tr>
-                          <th>Divisi</th>
-                          <th>Titik Problem Dicek</th>
-                          <th style="text-align:right;">%</th>
-                          <th>Action Plan Dicek</th>
-                          <th style="text-align:right;">%</th>
-                        </tr>
-                      </thead>
-                      <tbody id="actSamplingDivisionBody">
-                        <tr>
-                          <td><strong>Divisi 1</strong></td>
-                          <td>
-                            <div class="tbl-progress-cell">
-                              <span style="min-width:32px;">3 / 9</span>
-                              <div class="tbl-prog-track"><div class="tbl-prog-fill bg-teal" style="width:33.3%;"></div></div>
-                            </div>
-                          </td>
-                          <td style="text-align:right;font-weight:700;">33,3%</td>
-                          <td>
-                            <div class="tbl-progress-cell">
-                              <span style="min-width:32px;">2 / 8</span>
-                              <div class="tbl-prog-track"><div class="tbl-prog-fill bg-blue" style="width:25.0%;"></div></div>
-                            </div>
-                          </td>
-                          <td style="text-align:right;font-weight:700;">25,0%</td>
-                        </tr>
-                        <tr>
-                          <td><strong>Divisi 2</strong></td>
-                          <td>
-                            <div class="tbl-progress-cell">
-                              <span style="min-width:32px;">4 / 11</span>
-                              <div class="tbl-prog-track"><div class="tbl-prog-fill bg-teal" style="width:36.4%;"></div></div>
-                            </div>
-                          </td>
-                          <td style="text-align:right;font-weight:700;">36,4%</td>
-                          <td>
-                            <div class="tbl-progress-cell">
-                              <span style="min-width:32px;">2 / 9</span>
-                              <div class="tbl-prog-track"><div class="tbl-prog-fill bg-blue" style="width:22.2%;"></div></div>
-                            </div>
-                          </td>
-                          <td style="text-align:right;font-weight:700;">22,2%</td>
-                        </tr>
-                        <tr>
-                          <td><strong>Divisi 3</strong></td>
-                          <td>
-                            <div class="tbl-progress-cell">
-                              <span style="min-width:32px;">3 / 10</span>
-                              <div class="tbl-prog-track"><div class="tbl-prog-fill bg-teal" style="width:30.0%;"></div></div>
-                            </div>
-                          </td>
-                          <td style="text-align:right;font-weight:700;">30,0%</td>
-                          <td>
-                            <div class="tbl-progress-cell">
-                              <span style="min-width:32px;">2 / 9</span>
-                              <div class="tbl-prog-track"><div class="tbl-prog-fill bg-blue" style="width:22.2%;"></div></div>
-                            </div>
-                          </td>
-                          <td style="text-align:right;font-weight:700;">22,2%</td>
-                        </tr>
-                        <tr>
-                          <td><strong>Divisi 5</strong></td>
-                          <td>
-                            <div class="tbl-progress-cell">
-                              <span style="min-width:32px;">1 / 7</span>
-                              <div class="tbl-prog-track"><div class="tbl-prog-fill bg-teal" style="width:14.3%;"></div></div>
-                            </div>
-                          </td>
-                          <td style="text-align:right;font-weight:700;">14,3%</td>
-                          <td>
-                            <div class="tbl-progress-cell">
-                              <span style="min-width:32px;">1 / 7</span>
-                              <div class="tbl-prog-track"><div class="tbl-prog-fill bg-blue" style="width:14.3%;"></div></div>
-                            </div>
-                          </td>
-                          <td style="text-align:right;font-weight:700;">14,3%</td>
-                        </tr>
-                        <tr>
-                          <td><strong>Divisi 6</strong></td>
-                          <td>
-                            <div class="tbl-progress-cell">
-                              <span style="min-width:32px;">1 / 5</span>
-                              <div class="tbl-prog-track"><div class="tbl-prog-fill bg-teal" style="width:20.0%;"></div></div>
-                            </div>
-                          </td>
-                          <td style="text-align:right;font-weight:700;">20,0%</td>
-                          <td>
-                            <div class="tbl-progress-cell">
-                              <span style="min-width:32px;">1 / 5</span>
-                              <div class="tbl-prog-track"><div class="tbl-prog-fill bg-blue" style="width:20.0%;"></div></div>
-                            </div>
-                          </td>
-                          <td style="text-align:right;font-weight:700;">20,0%</td>
-                        </tr>
-                      </tbody>
-                      <tfoot>
-                        <tr style="background:#F8FAFC;font-weight:700;">
-                          <td>Total</td>
-                          <td>12 / 42 titik</td>
-                          <td style="text-align:right;color:#0D9488;">28,6%</td>
-                          <td>8 / 38 action plan</td>
-                          <td style="text-align:right;color:#2563EB;">21,1%</td>
-                        </tr>
-                      </tfoot>
-                    </table>
-                  </div>
-                </div>
-
-                <!-- DASAR PEMILIHAN & TOTAL HASIL SAMPLING -->
-                <div class="act-panel-card">
-                  <!-- SUBPART 1: DASAR PEMILIHAN SAMPEL -->
-                  <div class="act-panel-hdr" style="margin-bottom:3px;">
-                    <h3 class="act-panel-title">Dasar Pemilihan Sampel</h3>
-                  </div>
-                  <div class="qs-method-grid">
-                    <div class="qs-method-box">
-                      <span class="lbl">Random</span>
-                      <strong class="val text-blue">9</strong>
-                    </div>
-                    <div class="qs-method-box">
-                      <span class="lbl">Risk-based</span>
-                      <strong class="val text-amber">7</strong>
-                    </div>
-                    <div class="qs-method-box">
-                      <span class="lbl">Operasional / Visitor</span>
-                      <strong class="val text-purple">4</strong>
-                    </div>
-                  </div>
-
-                  <!-- SUBPART 2: TOTAL HASIL SAMPLING -->
-                  <div style="margin-top:6px;border-top:1px solid #E2E8F0;padding-top:6px;">
-                    <span class="act-subpanel-title">Total Hasil Sampling</span>
-                    <div class="qs-donut-result-wrap">
-                      <div class="qs-donut-box">
-                        <svg viewBox="0 0 36 36" class="qs-donut-svg">
-                          <!-- Background track -->
-                          <circle cx="18" cy="18" r="14" fill="none" stroke="#F1F5F9" stroke-width="4"></circle>
-                          <!-- Green slice 85% (stroke-dasharray: 74.77, 87.96) -->
-                          <circle cx="18" cy="18" r="14" fill="none" stroke="#10B981" stroke-width="4"
-                            stroke-dasharray="74.77 87.96" stroke-dashoffset="0" transform="rotate(-90 18 18)"></circle>
-                          <!-- Red slice 15% (stroke-dasharray: 13.19, 87.96) -->
-                          <circle cx="18" cy="18" r="14" fill="none" stroke="#EF4444" stroke-width="4"
-                            stroke-dasharray="13.19 87.96" stroke-dashoffset="-74.77" transform="rotate(-90 18 18)"></circle>
-                        </svg>
-                        <div class="qs-donut-text">
-                          <strong class="pct">85,0%</strong>
-                          <span class="lbl">Sesuai</span>
-                        </div>
-                      </div>
-                      <div class="qs-donut-meta">
-                        <strong class="checks-total">20 checks</strong>
-                        <div class="meta-item"><span class="dot-green"></span> <strong>17</strong> Sesuai</div>
-                        <div class="meta-item"><span class="dot-red"></span> <strong>3</strong> Perlu Koreksi</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- BOTTOM ROW: SAMPLING TERBARU (LEFT 68%) & MAKNA INDIKATOR (RIGHT 32%) -->
-              <div class="act-panels-grid act-grid-split-68-32" style="margin-bottom:0;">
-                <!-- SAMPLING TERBARU -->
-                <div class="act-panel-card">
-                  <div class="act-panel-hdr">
-                    <h3 class="act-panel-title">Sampling Terbaru</h3>
-                  </div>
-                  <div class="act-table-wrap">
-                    <table class="act-table">
-                      <thead>
-                        <tr>
-                          <th>Entitas</th>
-                          <th>Objek</th>
-                          <th>Lokasi</th>
-                          <th>Alasan</th>
-                          <th>Hasil</th>
-                          <th>Tanggal</th>
-                        </tr>
-                      </thead>
-                      <tbody id="actRecentSamplingBody">
-                        <tr>
-                          <td><span class="badge-ent-prob">Titik Problem</span></td>
-                          <td><strong>Areal Banjir / Tergenang</strong></td>
-                          <td>Divisi 3 &middot; H-49</td>
-                          <td>Risk-based</td>
-                          <td><span class="badge-res-sesuai">Sesuai</span></td>
-                          <td>29 Sep</td>
-                        </tr>
-                        <tr>
-                          <td><span class="badge-ent-ap">Action Plan</span></td>
-                          <td><strong>Pemasangan Jembatan</strong></td>
-                          <td>Divisi 2 &middot; F-60</td>
-                          <td>Operasional</td>
-                          <td><span class="badge-res-koreksi">Perlu Koreksi</span></td>
-                          <td>28 Sep</td>
-                        </tr>
-                        <tr>
-                          <td><span class="badge-ent-prob">Titik Problem</span></td>
-                          <td><strong>HPT</strong></td>
-                          <td>Divisi 1 &middot; C-14</td>
-                          <td>Random</td>
-                          <td><span class="badge-res-sesuai">Sesuai</span></td>
-                          <td>27 Sep</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <!-- MAKNA INDIKATOR -->
-                <div class="act-panel-card act-info-card">
-                  <div class="act-panel-hdr">
-                    <h3 class="act-panel-title text-blue">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="12" y1="16" x2="12" y2="12"></line>
-                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                      </svg>
-                      <span>Makna Indikator</span>
-                    </h3>
-                  </div>
-                  <ul class="act-info-list">
-                    <li>Coverage Sampling = objek dicek &divide; total populasi</li>
-                    <li>Pass Rate = hasil sesuai &divide; sampling selesai</li>
-                    <li>Sampling bukan syarat penyelesaian</li>
-                  </ul>
-                </div>
+              <div class="act-table-wrap">
+                <table class="act-table">
+                  <thead>
+                    <tr>
+                      <th>Action Plan</th>
+                      <th>Blok</th>
+                      <th>PIC</th>
+                      <th style="width:120px;">Progress</th>
+                      <th style="text-align:right;">Deadline Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="actAttentionTableBody"></tbody>
+                </table>
               </div>
             </div>
           </div>
 
-          <!-- 3D. MAIN PRODUKSI DETAIL CONTAINER (SWITCHABLE FROM DASHBOARD CARD 4) -->
+          <!-- 3D. MAIN PRODUKSI DETAIL CONTAINER (TWO-LEVEL: NO NESTED TABS) -->
           <div class="prod-main-container" id="prodMainContainer" style="display:none;">
-            <!-- HEADER DETAIL PRODUKSI -->
             <div class="prod-main-header">
               <div class="prod-header-left">
                 <div class="prod-header-icon-box">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.3">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2">
                     <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
                     <polyline points="17 6 23 6 23 12"></polyline>
                   </svg>
@@ -1780,564 +636,104 @@
                 <span class="prod-header-date-note" id="prodHeaderDateNote">September 2026</span>
               </div>
               <div class="prod-header-right">
-                <div class="prod-tabs-list" role="tablist" aria-label="Tab Produksi">
-                  <button type="button" class="prod-tab-btn active" id="tabProdAktualProyeksi" role="tab" aria-selected="true"
-                    onclick="window.SPT_APP.switchProdTab('aktualProyeksi')">
-                    Aktual &amp; Proyeksi
-                  </button>
-                  <button type="button" class="prod-tab-btn" id="tabProdPerDivisi" role="tab" aria-selected="false"
-                    onclick="window.SPT_APP.switchProdTab('perDivisi')">
-                    Per Divisi
-                  </button>
-                  <button type="button" class="prod-tab-btn" id="tabProdGapOperasional" role="tab" aria-selected="false"
-                    onclick="window.SPT_APP.switchProdTab('gapOperasional')">
-                    Gap &amp; Operasional
-                  </button>
-                </div>
-                <button type="button" class="btn-prod-view-all"
-                  onclick="window.SPT_APP.switchView('production');">
+                <button type="button" class="btn-prod-view-all" onclick="window.SPT_APP.switchView('production')">
                   <span>Lihat Detail Produksi</span>
-                  <span class="btn-prod-arrow">&rarr;</span>
+                  <span>&rarr;</span>
                 </button>
               </div>
             </div>
 
-            <!-- TOP 4 KPIS: PRODUKSI -->
-            <div class="prod-summary-strip" id="prodKpiStrip">
-              <div class="prod-summary-box">
-                <div class="prod-sum-icon-box bg-blue-subtle">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2">
-                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-                  </svg>
+            <!-- TOP ROW: GROUPED MONTHLY CHART & SCOPE-AWARE PERBANDINGAN PRODUKSI -->
+            <div class="prod-panels-grid prod-grid-split-58-42" style="margin-bottom:8px;">
+              <!-- LEFT: AKTUAL, PROYEKSI & POTENSI PER BULAN -->
+              <div class="prod-panel-card">
+                <div class="prod-panel-hdr">
+                  <h3 class="prod-panel-title">Aktual, Proyeksi &amp; Potensi Bulanan</h3>
                 </div>
-                <div class="prod-sum-body">
-                  <span class="prod-sum-lbl">PRODUKSI AKTUAL</span>
-                  <div class="prod-sum-val-row">
-                    <strong class="prod-sum-val text-blue" id="prodKpiAktual">1.842 ton</strong>
+                <div class="prod-chart-wrap" style="position:relative;">
+                  <svg viewBox="0 0 520 148" class="prod-chart-svg" id="prodChartSvg">
+                    <g class="prod-chart-grid">
+                      <line x1="36" y1="18" x2="510" y2="18" stroke="#F1F5F9" stroke-width="1" />
+                      <text x="30" y="21" text-anchor="end" fill="#94A3B8" font-size="8.5" font-weight="600">120%</text>
+                      <line x1="36" y1="36" x2="510" y2="36" stroke="#10B981" stroke-width="1.5" />
+                      <text x="30" y="39" text-anchor="end" fill="#059669" font-size="8.5" font-weight="700">100%</text>
+                      <line x1="36" y1="54" x2="510" y2="54" stroke="#F1F5F9" stroke-width="1" />
+                      <text x="30" y="57" text-anchor="end" fill="#94A3B8" font-size="8.5" font-weight="600">80%</text>
+                      <line x1="36" y1="72" x2="510" y2="72" stroke="#F1F5F9" stroke-width="1" />
+                      <text x="30" y="75" text-anchor="end" fill="#94A3B8" font-size="8.5" font-weight="600">60%</text>
+                      <line x1="36" y1="90" x2="510" y2="90" stroke="#F1F5F9" stroke-width="1" />
+                      <text x="30" y="93" text-anchor="end" fill="#94A3B8" font-size="8.5" font-weight="600">40%</text>
+                      <line x1="36" y1="108" x2="510" y2="108" stroke="#F1F5F9" stroke-width="1" />
+                      <text x="30" y="111" text-anchor="end" fill="#94A3B8" font-size="8.5" font-weight="600">20%</text>
+                      <line x1="36" y1="126" x2="510" y2="126" stroke="#CBD5E1" stroke-width="1" />
+                      <text x="30" y="129" text-anchor="end" fill="#94A3B8" font-size="8.5" font-weight="600">0%</text>
+                    </g>
+                    <g id="prodChartMonthsGroup"></g>
+                  </svg>
+                  <div id="prodChartTooltip" class="prod-chart-tooltip-box" style="display:none;">
+                    <div class="prod-chart-tooltip-title">
+                      <span id="ttMonthName">September 2026</span>
+                      <span class="badge-sel-month" id="ttBadge">Bulan dipilih</span>
+                    </div>
+                    <div class="prod-chart-tooltip-body">
+                      <div class="prod-chart-tooltip-row"><span>Aktual</span><strong id="ttAktual">-</strong></div>
+                      <div class="prod-chart-tooltip-row"><span>Proyeksi</span><strong id="ttProyeksi">-</strong></div>
+                      <div class="prod-chart-tooltip-row"><span>Potensi</span><strong id="ttPotensi">-</strong></div>
+                      <div class="prod-chart-tooltip-row"><span>Gap Proyeksi</span><strong id="ttGap" style="color:#DC2626;">-</strong></div>
+                    </div>
                   </div>
-                  <span class="prod-sum-sub" id="prodKpiAktualSub">September 2026</span>
+                  <div class="prod-chart-legend">
+                    <div class="leg-item"><span class="leg-bar-blue"></span> Aktual</div>
+                    <div class="leg-item"><span class="leg-bar-amber-dashed"></span> Proyeksi</div>
+                    <div class="leg-item"><span class="leg-line-green"></span> Potensi 100%</div>
+                  </div>
                 </div>
               </div>
 
-              <div class="prod-summary-box">
-                <div class="prod-sum-icon-box bg-green-subtle">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="8" y1="12" x2="16" y2="12"></line>
-                    <line x1="12" y1="8" x2="12" y2="16"></line>
-                  </svg>
-                </div>
-                <div class="prod-sum-body">
-                  <span class="prod-sum-lbl">YPH AKTUAL</span>
-                  <div class="prod-sum-val-row">
-                    <strong class="prod-sum-val text-green" id="prodKpiBccr">82,4%</strong>
+              <!-- RIGHT: PERBANDINGAN PRODUKSI (SCOPE-AWARE: DIVISI OR BLOK) -->
+              <div class="prod-panel-card">
+                <div class="prod-panel-hdr">
+                  <h3 class="prod-panel-title" id="prodDivSummaryTitle">Perbandingan Produksi</h3>
+                  <div class="prod-bullet-legend">
+                    <span class="leg-item"><span class="dot-act"></span> Aktual</span>
+                    <span class="leg-item"><span class="dot-proj"></span> Proyeksi</span>
+                    <span class="leg-item"><span class="dot-pot"></span> 100%</span>
                   </div>
-                  <span class="prod-sum-sub" id="prodKpiBccrSub">Aktual Sep &divide; Potensi Sep</span>
                 </div>
+                <div class="prod-bullet-list" id="prodBulletList"></div>
               </div>
+            </div>
 
-              <div class="prod-summary-box">
-                <div class="prod-sum-icon-box bg-amber-subtle">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2">
-                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
-                    <polyline points="17 6 23 6 23 12"></polyline>
-                  </svg>
-                </div>
-                <div class="prod-sum-body">
-                  <span class="prod-sum-lbl">PROYEKSI BULANAN</span>
-                  <div class="prod-sum-val-row">
-                    <strong class="prod-sum-val text-blue" id="prodKpiProyeksi">92,0%</strong>
-                  </div>
-                  <span class="prod-sum-sub" id="prodKpiProyeksiSub">September 2026</span>
-                </div>
-              </div>
-
-              <div class="prod-summary-box">
-                <div class="prod-sum-icon-box bg-red-subtle">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2">
+            <!-- BOTTOM ROW: BLOK MEMBUTUHKAN PERHATIAN (MAX 5 BLOCKS RANKED BY LARGEST GAP) -->
+            <div class="prod-panel-card" style="margin-bottom:0;">
+              <div class="prod-panel-hdr">
+                <h3 class="prod-panel-title text-red" id="prodAttentionTitle">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2">
                     <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
                     <line x1="12" y1="9" x2="12" y2="13"></line>
                     <line x1="12" y1="17" x2="12.01" y2="17"></line>
                   </svg>
-                </div>
-                <div class="prod-sum-body">
-                  <span class="prod-sum-lbl">GAP VS POTENSI</span>
-                  <div class="prod-sum-val-row">
-                    <strong class="prod-sum-val text-red" id="prodKpiGap">8,0%</strong>
-                  </div>
-                  <span class="prod-sum-sub" id="prodKpiGapSub">Proyeksi Sep vs Potensi Sep</span>
-                </div>
+                  <span>Blok Membutuhkan Perhatian</span>
+                </h3>
+                <span class="prod-panel-sub-note">Diurutkan berdasarkan gap proyeksi terbesar terhadap potensi</span>
               </div>
-            </div>
-
-            <!-- TAB 1 CONTENT: AKTUAL & PROYEKSI (DEFAULT ACTIVE) -->
-            <div class="prod-tab-content" id="prodTabAktualProyeksi" style="display:block;">
-              <!-- TOP ROW: AKTUAL, PROYEKSI & POTENSI (LEFT 62%) & RINGKASAN PER DIVISI (RIGHT 38%) -->
-              <div class="prod-panels-grid prod-grid-split-62-38">
-                <!-- PANEL KIRI: GRAFIK AKTUAL, PROYEKSI & POTENSI -->
-                <div class="prod-panel-card">
-                  <div class="prod-panel-hdr">
-                    <h3 class="prod-panel-title" id="prodChartTitle">Aktual, Proyeksi &amp; Potensi per Bulan</h3>
-                  </div>
-                  <div class="prod-chart-container" id="prodMonthlyChartContainer">
-                    <svg viewBox="0 0 540 148" class="prod-line-chart-svg" id="prodMonthlyChartSvg" preserveAspectRatio="none">
-                      <!-- Gridlines & Y-axis labels -->
-                      <g class="chart-grid">
-                        <line x1="36" y1="18" x2="510" y2="18" stroke="#F1F5F9" stroke-width="1" />
-                        <text x="30" y="21" text-anchor="end" fill="#94A3B8" font-size="8.5" font-weight="600">120%</text>
-
-                        <!-- Potensi 100% horizontal green line -->
-                        <line x1="36" y1="36" x2="510" y2="36" stroke="#10B981" stroke-width="1.8" />
-                        <text x="30" y="39" text-anchor="end" fill="#10B981" font-size="8.5" font-weight="700">100%</text>
-                        <text x="513" y="39" text-anchor="start" fill="#10B981" font-size="8" font-weight="700">100%</text>
-
-                        <line x1="36" y1="54" x2="510" y2="54" stroke="#F1F5F9" stroke-width="1" />
-                        <text x="30" y="57" text-anchor="end" fill="#94A3B8" font-size="8.5" font-weight="600">80%</text>
-
-                        <line x1="36" y1="72" x2="510" y2="72" stroke="#F1F5F9" stroke-width="1" />
-                        <text x="30" y="75" text-anchor="end" fill="#94A3B8" font-size="8.5" font-weight="600">60%</text>
-
-                        <line x1="36" y1="90" x2="510" y2="90" stroke="#F1F5F9" stroke-width="1" />
-                        <text x="30" y="93" text-anchor="end" fill="#94A3B8" font-size="8.5" font-weight="600">40%</text>
-
-                        <line x1="36" y1="108" x2="510" y2="108" stroke="#F1F5F9" stroke-width="1" />
-                        <text x="30" y="111" text-anchor="end" fill="#94A3B8" font-size="8.5" font-weight="600">20%</text>
-
-                        <line x1="36" y1="126" x2="510" y2="126" stroke="#CBD5E1" stroke-width="1" />
-                        <text x="30" y="129" text-anchor="end" fill="#94A3B8" font-size="8.5" font-weight="600">0%</text>
-                      </g>
-
-                      <!-- Dynamic Monthly Bars Group -->
-                      <g id="prodChartMonthsGroup">
-                        <!-- Populated by JS renderMonthlyProductionChart() -->
-                      </g>
-                    </svg>
-
-                    <!-- Tooltip Box for Selected Month -->
-                    <div id="prodChartTooltip" class="prod-chart-tooltip-box" style="display:none;">
-                      <div class="prod-chart-tooltip-title">
-                        <span id="ttMonthName">September 2026</span>
-                        <span class="badge-sel-month" id="ttBadge">Bulan dipilih</span>
-                      </div>
-                      <div class="prod-chart-tooltip-body">
-                        <div class="prod-chart-tooltip-row"><span>Aktual</span><strong id="ttAktual">1.842 ton &middot; 82,4%</strong></div>
-                        <div class="prod-chart-tooltip-row"><span>Proyeksi</span><strong id="ttProyeksi">2.057 ton &middot; 92,0%</strong></div>
-                        <div class="prod-chart-tooltip-row"><span>Potensi</span><strong id="ttPotensi">2.236 ton &middot; 100,0%</strong></div>
-                        <div class="prod-chart-tooltip-row"><span>Gap Proyeksi</span><strong id="ttGap" style="color:#DC2626;">179 ton &middot; 8,0%</strong></div>
-                      </div>
-                    </div>
-
-                    <!-- Legend -->
-                    <div class="prod-chart-legend">
-                      <div class="leg-item"><span class="leg-bar-blue"></span> Aktual</div>
-                      <div class="leg-item"><span class="leg-bar-amber-dashed"></span> Proyeksi</div>
-                      <div class="leg-item"><span class="leg-line-green"></span> Potensi 100%</div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- PANEL KANAN: RINGKASAN PER DIVISI -->
-                <div class="prod-panel-card">
-                  <div class="prod-panel-hdr">
-                    <h3 class="prod-panel-title" id="prodDivSummaryTitle">Ringkasan per Divisi &middot; September 2026</h3>
-                    <div class="prod-bullet-legend">
-                      <span>Proyeksi</span>
-                    </div>
-                  </div>
-                  <div class="prod-bullet-subhdr">
-                    <span>Divisi</span>
-                    <span>Aktual</span>
-                    <span style="text-align:right;">Proyeksi</span>
-                  </div>
-                  <div class="prod-bullet-list" id="prodBulletList">
-                    <!-- Divisi 1 -->
-                    <div class="prod-bullet-row">
-                      <span class="prod-bullet-name">Divisi 1</span>
-                      <div class="prod-bullet-track-wrap">
-                        <div class="prod-bullet-fill bg-green" style="width:87.3%;"></div>
-                        <div class="prod-bullet-marker" style="left:95.0%;" title="Proyeksi: 95,0%"></div>
-                      </div>
-                      <div class="prod-bullet-vals">
-                        <span class="val-act font-semibold text-green">87,3%</span>
-                        <span class="val-proj text-amber">95,0%</span>
-                        <span class="val-pot text-muted">100%</span>
-                      </div>
-                    </div>
-                    <!-- Divisi 2 -->
-                    <div class="prod-bullet-row">
-                      <span class="prod-bullet-name">Divisi 2</span>
-                      <div class="prod-bullet-track-wrap">
-                        <div class="prod-bullet-fill bg-amber" style="width:79.5%;"></div>
-                        <div class="prod-bullet-marker" style="left:89.0%;" title="Proyeksi: 89,0%"></div>
-                      </div>
-                      <div class="prod-bullet-vals">
-                        <span class="val-act font-semibold text-amber">79,5%</span>
-                        <span class="val-proj text-amber">89,0%</span>
-                        <span class="val-pot text-muted">100%</span>
-                      </div>
-                    </div>
-                    <!-- Divisi 3 -->
-                    <div class="prod-bullet-row">
-                      <span class="prod-bullet-name">Divisi 3</span>
-                      <div class="prod-bullet-track-wrap">
-                        <div class="prod-bullet-fill bg-green" style="width:85.1%;"></div>
-                        <div class="prod-bullet-marker" style="left:93.0%;" title="Proyeksi: 93,0%"></div>
-                      </div>
-                      <div class="prod-bullet-vals">
-                        <span class="val-act font-semibold text-green">85,1%</span>
-                        <span class="val-proj text-amber">93,0%</span>
-                        <span class="val-pot text-muted">100%</span>
-                      </div>
-                    </div>
-                    <!-- Divisi 5 -->
-                    <div class="prod-bullet-row">
-                      <span class="prod-bullet-name">Divisi 5</span>
-                      <div class="prod-bullet-track-wrap">
-                        <div class="prod-bullet-fill bg-amber" style="width:81.7%;"></div>
-                        <div class="prod-bullet-marker" style="left:91.0%;" title="Proyeksi: 91,0%"></div>
-                      </div>
-                      <div class="prod-bullet-vals">
-                        <span class="val-act font-semibold text-amber">81,7%</span>
-                        <span class="val-proj text-amber">91,0%</span>
-                        <span class="val-pot text-muted">100%</span>
-                      </div>
-                    </div>
-                    <!-- Divisi 6 -->
-                    <div class="prod-bullet-row">
-                      <span class="prod-bullet-name">Divisi 6</span>
-                      <div class="prod-bullet-track-wrap">
-                        <div class="prod-bullet-fill bg-red" style="width:75.7%;"></div>
-                        <div class="prod-bullet-marker" style="left:86.0%;" title="Proyeksi: 86,0%"></div>
-                      </div>
-                      <div class="prod-bullet-vals">
-                        <span class="val-act font-semibold text-red">75,7%</span>
-                        <span class="val-proj text-amber">86,0%</span>
-                        <span class="val-pot text-muted">100%</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- BOTTOM ROW: BLOK MEMBUTUHKAN PERHATIAN (LEFT 62%) & STATUS PROYEKSI (RIGHT 38%) -->
-              <div class="prod-panels-grid prod-grid-split-62-38" style="margin-bottom:0;">
-                <!-- BLOK MEMBUTUHKAN PERHATIAN -->
-                <div class="prod-panel-card">
-                  <div class="prod-panel-hdr">
-                    <h3 class="prod-panel-title" id="prodAttentionTitle">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2">
-                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                        <line x1="12" y1="9" x2="12" y2="13"></line>
-                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                      </svg>
-                      <span>Blok Membutuhkan Perhatian &middot; September 2026</span>
-                    </h3>
-                  </div>
-                  <div class="prod-table-wrap">
-                    <table class="prod-table">
-                      <thead>
-                        <tr>
-                          <th>Blok</th>
-                          <th>Divisi</th>
-                          <th style="text-align:right;">Aktual</th>
-                          <th style="text-align:right;">Proyeksi</th>
-                          <th style="text-align:right;">Gap</th>
-                          <th style="text-align:center;">Problem Aktif</th>
-                          <th>Status</th>
-                        </tr>
-                      </thead>
-                      <tbody id="prodAttentionTableBody">
-                        <tr style="cursor:pointer;" onclick="window.SPT_APP.selectBlock('F-60')">
-                          <td><strong>F-60</strong></td>
-                          <td>Divisi 2</td>
-                          <td style="text-align:right;">72,4%</td>
-                          <td style="text-align:right;color:#D97706;font-weight:600;">81,0%</td>
-                          <td style="text-align:right;color:#DC2626;font-weight:700;">19,0%</td>
-                          <td style="text-align:center;"><strong style="color:#DC2626;">3</strong></td>
-                          <td><span class="badge-status-overdue">🕒 Overdue 1 hari</span></td>
-                        </tr>
-                        <tr style="cursor:pointer;" onclick="window.SPT_APP.selectBlock('H-49')">
-                          <td><strong>H-49</strong></td>
-                          <td>Divisi 3</td>
-                          <td style="text-align:right;">78,6%</td>
-                          <td style="text-align:right;color:#D97706;font-weight:600;">87,0%</td>
-                          <td style="text-align:right;color:#DC2626;font-weight:700;">13,0%</td>
-                          <td style="text-align:center;"><strong style="color:#D97706;">2</strong></td>
-                          <td><span class="badge-status-inprog">⚙️ Dikerjakan</span></td>
-                        </tr>
-                        <tr style="cursor:pointer;" onclick="window.SPT_APP.selectBlock('C-14')">
-                          <td><strong>C-14</strong></td>
-                          <td>Divisi 1</td>
-                          <td style="text-align:right;">83,2%</td>
-                          <td style="text-align:right;color:#D97706;font-weight:600;">91,0%</td>
-                          <td style="text-align:right;color:#DC2626;font-weight:700;">9,0%</td>
-                          <td style="text-align:center;"><strong style="color:#2563EB;">1</strong></td>
-                          <td><span class="badge-status-inprog">⚙️ Dikerjakan</span></td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <!-- STATUS PROYEKSI -->
-                <div class="prod-panel-card">
-                  <div class="prod-panel-hdr">
-                    <h3 class="prod-panel-title">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2">
-                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
-                        <polyline points="17 6 23 6 23 12"></polyline>
-                      </svg>
-                      <span>Status Proyeksi</span>
-                    </h3>
-                  </div>
-                  <div class="prod-status-grid">
-                    <div class="prod-status-card">
-                      <div class="prod-status-circle bg-green" id="prodStatusGe90">3</div>
-                      <span class="prod-status-lbl">Divisi &ge; 90%</span>
-                    </div>
-                    <div class="prod-status-card">
-                      <div class="prod-status-circle bg-amber" id="prodStatus85to90">2</div>
-                      <span class="prod-status-lbl">Divisi 85 &ndash; &lt;90%</span>
-                    </div>
-                    <div class="prod-status-card">
-                      <div class="prod-status-circle bg-red" id="prodStatusLt85">0</div>
-                      <span class="prod-status-lbl">Divisi &lt;85%</span>
-                    </div>
-                  </div>
-                  <div class="prod-status-note">
-                    Indikasi keterkaitan operasional, bukan kesimpulan sebab-akibat.
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- TAB 2 CONTENT: PER DIVISI -->
-            <div class="prod-tab-content" id="prodTabPerDivisi" style="display:none;">
-              <!-- TOP MINI KPIS (HORIZONTAL 5-BOX STRIP) -->
-              <div class="prod-summary-strip" style="grid-template-columns: repeat(5, 1fr); margin-bottom: 4px;">
-                <div class="prod-summary-box" style="padding: 3px 6px; min-height: 34px;">
-                  <div class="prod-sum-body">
-                    <span class="prod-sum-lbl" style="font-size:8.5px;">TOTAL AKTUAL</span>
-                    <strong class="prod-sum-val text-blue" style="font-size:13px;" id="prodDivTotalAktual">1.842 ton</strong>
-                  </div>
-                </div>
-                <div class="prod-summary-box" style="padding: 3px 6px; min-height: 34px;">
-                  <div class="prod-sum-body">
-                    <span class="prod-sum-lbl" style="font-size:8.5px;" id="prodDivTotalPotensiLabel">POTENSI BULANAN</span>
-                    <strong class="prod-sum-val text-muted" style="font-size:13px;" id="prodDivTotalPotensi">2.236 ton</strong>
-                  </div>
-                </div>
-                <div class="prod-summary-box" style="padding: 3px 6px; min-height: 34px;">
-                  <div class="prod-sum-body">
-                    <span class="prod-sum-lbl" style="font-size:8.5px;">YPH AKTUAL ESTATE</span>
-                    <strong class="prod-sum-val text-green" style="font-size:13px;" id="prodDivTotalBccr">82,4%</strong>
-                  </div>
-                </div>
-                <div class="prod-summary-box" style="padding: 3px 6px; min-height: 34px;">
-                  <div class="prod-sum-body">
-                    <span class="prod-sum-lbl" style="font-size:8.5px;">PROYEKSI TERTINGGI</span>
-                    <strong class="prod-sum-val text-teal" style="font-size:13px;">Divisi 1 (95,0%)</strong>
-                  </div>
-                </div>
-                <div class="prod-summary-box" style="padding: 3px 6px; min-height: 34px;">
-                  <div class="prod-sum-body">
-                    <span class="prod-sum-lbl" style="font-size:8.5px;">GAP TERBESAR</span>
-                    <strong class="prod-sum-val text-red" style="font-size:13px;">Divisi 6 (14,0%)</strong>
-                  </div>
-                </div>
-              </div>
-
-              <!-- TABLE PERBANDINGAN DIVISI WITH TOGGLE -->
-              <div class="prod-panel-card" style="padding: 5px 10px;">
-                <div class="prod-panel-hdr">
-                  <h3 class="prod-panel-title">Perbandingan Produksi per Divisi</h3>
-                  <div class="prod-segmented-group" id="prodDivToggleGroup" role="group" aria-label="Sort Toggle">
-                    <button type="button" class="btn-basis-pill active" id="btnSortBccr" onclick="window.SPT_APP.setProdDivSort('bccr')">YPH Aktual</button>
-                    <button type="button" class="btn-basis-pill" id="btnSortProyeksi" onclick="window.SPT_APP.setProdDivSort('proyeksi')">Proyeksi Akhir</button>
-                    <button type="button" class="btn-basis-pill" id="btnSortGap" onclick="window.SPT_APP.setProdDivSort('gap')">Gap Potensi</button>
-                  </div>
-                </div>
-                <div class="prod-table-wrap">
-                  <table class="prod-table">
-                    <thead>
-                      <tr>
-                        <th>Divisi</th>
-                        <th style="text-align:right;">Aktual (Ton)</th>
-                        <th style="text-align:right;">Potensi Bulanan (Ton)</th>
-                        <th style="width:130px;">YPH Aktual</th>
-                        <th style="width:130px;">Proyeksi Bulanan</th>
-                        <th style="text-align:right;">Gap vs Potensi</th>
-                      </tr>
-                    </thead>
-                    <tbody id="prodDivisionTableBody">
-                      <!-- Rendered by JS -->
-                    </tbody>
-                    <tfoot>
-                      <tr style="background:#F8FAFC;font-weight:700;">
-                        <td>Total Estate (Weighted)</td>
-                        <td style="text-align:right;" id="prodDivFootAktual">1.842 ton</td>
-                        <td style="text-align:right;" id="prodDivFootPotensi">2.236 ton</td>
-                        <td>
-                          <div class="tbl-progress-cell">
-                            <div class="tbl-prog-track"><div class="tbl-prog-fill bg-green" id="prodDivFootBccrBar" style="width:82.4%;"></div></div>
-                            <span style="font-weight:800;color:#059669;" id="prodDivFootBccrVal">82,4%</span>
-                          </div>
-                        </td>
-                        <td>
-                          <div class="tbl-progress-cell">
-                            <div class="tbl-prog-track"><div class="tbl-prog-fill bg-blue" id="prodDivFootProjBar" style="width:92.0%;"></div></div>
-                            <span style="font-weight:800;color:#2563EB;" id="prodDivFootProjVal">92,0%</span>
-                          </div>
-                        </td>
-                        <td style="text-align:right;color:#DC2626;font-weight:800;" id="prodDivFootGapVal">8,0%</td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-            <!-- TAB 3 CONTENT: GAP & OPERASIONAL -->
-            <div class="prod-tab-content" id="prodTabGapOperasional" style="display:none;">
-              <!-- TOP SUMMARY GAP STRIP (5 COMPACT CARDS) -->
-              <div class="prod-summary-strip" style="grid-template-columns: repeat(5, 1fr); margin-bottom: 4px;">
-                <div class="prod-summary-box" style="padding: 3px 6px; min-height: 34px;">
-                  <div class="prod-sum-body">
-                    <span class="prod-sum-lbl" style="font-size:8px;">DIVISI &lt;90% PROYEKSI</span>
-                    <strong class="prod-sum-val text-amber" style="font-size:13px;">3 divisi</strong>
-                  </div>
-                </div>
-                <div class="prod-summary-box" style="padding: 3px 6px; min-height: 34px;">
-                  <div class="prod-sum-body">
-                    <span class="prod-sum-lbl" style="font-size:8px;">BLOK GAP &gt;10%</span>
-                    <strong class="prod-sum-val text-red" style="font-size:13px;">24 blok</strong>
-                  </div>
-                </div>
-                <div class="prod-summary-box" style="padding: 3px 6px; min-height: 34px;">
-                  <div class="prod-sum-body">
-                    <span class="prod-sum-lbl" style="font-size:8px;">PROBLEM PADA BLOK GAP TINGGI</span>
-                    <strong class="prod-sum-val text-blue" style="font-size:13px;">18 temuan</strong>
-                  </div>
-                </div>
-                <div class="prod-summary-box" style="padding: 3px 6px; min-height: 34px;">
-                  <div class="prod-sum-body">
-                    <span class="prod-sum-lbl" style="font-size:8px;">ACTION PLAN DIKERJAKAN</span>
-                    <strong class="prod-sum-val text-teal" style="font-size:13px;">7 action plan</strong>
-                  </div>
-                </div>
-                <div class="prod-summary-box" style="padding: 3px 6px; min-height: 34px;">
-                  <div class="prod-sum-body">
-                    <span class="prod-sum-lbl" style="font-size:8px;">ACTION PLAN OVERDUE</span>
-                    <strong class="prod-sum-val text-red" style="font-size:13px;">2 overdue</strong>
-                  </div>
-                </div>
-              </div>
-
-              <!-- SPLIT GRID: TABEL GAP OPERASIONAL (LEFT 68%) & INFO KETERKAITAN (RIGHT 32%) -->
-              <div class="prod-panels-grid prod-grid-split-68-32" style="margin-bottom:0;">
-                <!-- TABEL GAP OPERASIONAL -->
-                <div class="prod-panel-card">
-                  <div class="prod-panel-hdr">
-                    <h3 class="prod-panel-title">Tabel Gap &amp; Problem Operasional Terkait</h3>
-                  </div>
-                  <div class="prod-table-wrap">
-                    <table class="prod-table">
-                      <thead>
-                        <tr>
-                          <th>Blok</th>
-                          <th>Divisi</th>
-                          <th style="text-align:right;">Aktual</th>
-                          <th style="text-align:right;">Proyeksi</th>
-                          <th style="text-align:right;">Gap</th>
-                          <th style="text-align:center;">Problem Terkait</th>
-                          <th>Kategori Dominan</th>
-                          <th>Status AP</th>
-                          <th>Deadline</th>
-                        </tr>
-                      </thead>
-                      <tbody id="prodGapTableBody">
-                        <tr style="cursor:pointer;" onclick="window.SPT_APP.selectBlock('F-60')">
-                          <td><strong>F-60</strong></td>
-                          <td>Divisi 2</td>
-                          <td style="text-align:right;">72,4%</td>
-                          <td style="text-align:right;">81,0%</td>
-                          <td style="text-align:right;color:#DC2626;font-weight:700;">19,0%</td>
-                          <td style="text-align:center;"><span class="badge-ent-prob">3 titik</span></td>
-                          <td>Jembatan / Box Culvert</td>
-                          <td><span class="badge-status-overdue">🕒 Overdue 1 hari</span></td>
-                          <td>25 Okt</td>
-                        </tr>
-                        <tr style="cursor:pointer;" onclick="window.SPT_APP.selectBlock('H-49')">
-                          <td><strong>H-49</strong></td>
-                          <td>Divisi 3</td>
-                          <td style="text-align:right;">78,6%</td>
-                          <td style="text-align:right;">87,0%</td>
-                          <td style="text-align:right;color:#DC2626;font-weight:700;">13,0%</td>
-                          <td style="text-align:center;"><span class="badge-ent-prob">2 titik</span></td>
-                          <td>Areal Banjir / Tergenang</td>
-                          <td><span class="badge-status-inprog">⚙️ Dikerjakan</span></td>
-                          <td>30 Okt</td>
-                        </tr>
-                        <tr style="cursor:pointer;" onclick="window.SPT_APP.selectBlock('C-14')">
-                          <td><strong>C-14</strong></td>
-                          <td>Divisi 1</td>
-                          <td style="text-align:right;">83,2%</td>
-                          <td style="text-align:right;">91,0%</td>
-                          <td style="text-align:right;color:#DC2626;font-weight:700;">9,0%</td>
-                          <td style="text-align:center;"><span class="badge-ent-prob">1 titik</span></td>
-                          <td>HPT</td>
-                          <td><span class="badge-status-inprog">⚙️ Dikerjakan</span></td>
-                          <td>01 Nov</td>
-                        </tr>
-                        <tr style="cursor:pointer;" onclick="window.SPT_APP.selectBlock('B-12')">
-                          <td><strong>B-12</strong></td>
-                          <td>Divisi 1</td>
-                          <td style="text-align:right;">84,5%</td>
-                          <td style="text-align:right;">92,0%</td>
-                          <td style="text-align:right;color:#D97706;font-weight:700;">8,0%</td>
-                          <td style="text-align:center;"><span class="badge-ent-prob">2 titik</span></td>
-                          <td>Jalan Rusak</td>
-                          <td><span class="badge-status-inprog">⚙️ Dikerjakan</span></td>
-                          <td>05 Nov</td>
-                        </tr>
-                        <tr style="cursor:pointer;" onclick="window.SPT_APP.selectBlock('E-33')">
-                          <td><strong>E-33</strong></td>
-                          <td>Divisi 5</td>
-                          <td style="text-align:right;">80,0%</td>
-                          <td style="text-align:right;">89,5%</td>
-                          <td style="text-align:right;color:#D97706;font-weight:700;">10,5%</td>
-                          <td style="text-align:center;"><span class="badge-ent-prob">1 titik</span></td>
-                          <td>Pusingan Panen</td>
-                          <td><span class="badge-status-due">🕒 Dijadwalkan</span></td>
-                          <td>08 Nov</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <!-- INFO GUIDANCE CARD -->
-                <div class="prod-panel-card prod-info-card">
-                  <div class="prod-panel-hdr">
-                    <h3 class="prod-panel-title text-green">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="12" y1="16" x2="12" y2="12"></line>
-                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                      </svg>
-                      <span>Indikasi Keterkaitan Operasional</span>
-                    </h3>
-                  </div>
-                  <ul class="prod-info-list">
-                    <li>Keterkaitan berbasis lokasi (Estate &middot; Divisi &middot; Blok) dan periode observasi yang sama.</li>
-                    <li>Indikasi keterkaitan operasional, bukan pembuktian kausalitas agronomi langsung.</li>
-                    <li>Problem &amp; action plan aktif pada blok memerlukan review lapangan dan validasi agronomi lanjutan.</li>
-                  </ul>
-                </div>
+              <div class="prod-table-wrap">
+                <table class="prod-table">
+                  <thead>
+                    <tr>
+                      <th>Blok</th>
+                      <th style="text-align:right;">YPH Aktual</th>
+                      <th style="text-align:right;">Proyeksi</th>
+                      <th style="text-align:right;">Gap terhadap Potensi</th>
+                      <th style="text-align:center;">Problem Aktif</th>
+                    </tr>
+                  </thead>
+                  <tbody id="prodAttentionTableBody"></tbody>
+                </table>
               </div>
             </div>
           </div>
+
         </div>
       </section>
       <section id="viewMapCoverage" class="view-panel">
@@ -3308,6 +1704,9 @@
           <button class="subtab-btn" data-subtab="subtabActionHistory">
             📜 Audit Trail
           </button>
+          <button class="subtab-btn" data-subtab="subtabActionSampling">
+            🧪 Quality Sampling
+          </button>
         </div>
 
         <!-- SUBTAB A: Action Plan Monitoring Table (was VIEW 3) -->
@@ -3509,6 +1908,80 @@
                   <tr>
                     <td colspan="7" style="text-align:center;color:var(--text-muted);font-style:italic;padding:12px;">—
                       Data audit trail akan ter-populate dari log sistem real produksi —</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB D: Quality Sampling -->
+        <div class="subtab-content" id="subtabActionSampling" style="display:none;">
+          <div class="detail-header-card" style="margin-bottom:12px;">
+            <div>
+              <h3 class="detail-title" style="font-size:15px;">Quality Sampling (Opsional &amp; Independen)</h3>
+              <p class="detail-desc">Audit kualitas tagging problem dan realisasi action plan secara sampling (Random, Risk-based, Operasional). Tidak disampling = netral, bukan temuan negatif.</p>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;">
+            <div class="table-container-card" style="padding:12px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Problem Dicek</div>
+              <div style="font-size:22px;font-weight:800;color:#2563EB;margin-top:4px;">12 / 42 <span style="font-size:12px;color:#64748B;">(28,6%)</span></div>
+            </div>
+            <div class="table-container-card" style="padding:12px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Action Plan Dicek</div>
+              <div style="font-size:22px;font-weight:800;color:#2563EB;margin-top:4px;">8 / 38 <span style="font-size:12px;color:#64748B;">(21,1%)</span></div>
+            </div>
+            <div class="table-container-card" style="padding:12px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Hasil Sesuai</div>
+              <div style="font-size:22px;font-weight:800;color:#059669;margin-top:4px;">17 / 20 <span style="font-size:12px;color:#64748B;">(85,0%)</span></div>
+            </div>
+            <div class="table-container-card" style="padding:12px 14px;">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Perlu Koreksi</div>
+              <div style="font-size:22px;font-weight:800;color:#DC2626;margin-top:4px;">3 <span style="font-size:12px;color:#64748B;">(15,0%)</span></div>
+            </div>
+          </div>
+          <div class="table-container-card">
+            <div style="padding:12px 14px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;">
+              <h3 style="font-family:var(--font-heading);font-size:13px;font-weight:700;">Catatan Sampling Terbaru</h3>
+              <span style="font-size:11px;color:#64748B;">Metode: Random (9) · Risk-based (7) · Operasional (4)</span>
+            </div>
+            <div class="table-scroll-wrapper">
+              <table class="dense-table">
+                <thead>
+                  <tr>
+                    <th>Objek</th>
+                    <th>Kategori / Tindakan</th>
+                    <th>Lokasi</th>
+                    <th>Metode</th>
+                    <th>Hasil</th>
+                    <th>Tanggal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Titik Problem</td>
+                    <td><strong>Areal Banjir / Tergenang</strong></td>
+                    <td>Divisi 3 &middot; H-49</td>
+                    <td>Risk-based</td>
+                    <td><span class="badge-div-sesuai">Sesuai</span></td>
+                    <td>29 Sep 2026</td>
+                  </tr>
+                  <tr>
+                    <td>Action Plan</td>
+                    <td><strong>Perbaikan Jembatan</strong></td>
+                    <td>Divisi 2 &middot; F-60</td>
+                    <td>Operasional</td>
+                    <td><span class="badge-div-tertinggal">Perlu Koreksi</span></td>
+                    <td>28 Sep 2026</td>
+                  </tr>
+                  <tr>
+                    <td>Titik Problem</td>
+                    <td><strong>HPT</strong></td>
+                    <td>Divisi 1 &middot; C-14</td>
+                    <td>Random</td>
+                    <td><span class="badge-div-sesuai">Sesuai</span></td>
+                    <td>27 Sep 2026</td>
                   </tr>
                 </tbody>
               </table>
@@ -3775,8 +2248,8 @@
       <section id="viewProduction" class="view-panel detail-view">
         <div class="detail-header-card">
           <div>
-            <h2 class="detail-title">Kinerja Produksi, BCCR &amp; Proyeksi Pemulihan</h2>
-            <p class="detail-desc">Trend yield moving 24 bulan, distribusi BCCR YTD per divisi/blok, dan analisa
+            <h2 class="detail-title">Kinerja Produksi &amp; Proyeksi Pemulihan</h2>
+            <p class="detail-desc">Trend yield moving 24 bulan, distribusi pencapaian YPH YTD per divisi/blok, dan analisa
               granular rotasi panen.</p>
           </div>
           <div class="detail-actions" style="display:flex;gap:8px;align-items:center;">
@@ -3797,10 +2270,10 @@
             📈 Yield Moving 24 Bulan
           </button>
           <button class="subtab-btn" data-subtab="subtabProdBccr">
-            📊 Rekap BCCR Matrix
+            📊 Rekap Matriks Produksi
           </button>
           <button class="subtab-btn" data-subtab="subtabProdAnalysis">
-            🔍 Detail Analisa BCCR &amp; Rotasi
+            🔍 Detail Analisa Produksi &amp; Rotasi
           </button>
         </div>
 
@@ -3816,7 +2289,7 @@
                     Moving (Ton/Ha)</button>
                   <button type="button" class="trend-metric-btn" id="btnMetricBccr" data-metric="bccr"
                     style="border:none;background:transparent;color:#64748B;font-size:11px;font-weight:600;padding:4px 10px;border-radius:4px;cursor:pointer;">Rasio
-                    BCCR (%)</button>
+                    Pencapaian YPH (%)</button>
                 </div>
                 <span class="scale-info" style="font-size:11px;color:var(--text-secondary);font-weight:500;">Trailing 12
                   Bulan · Cut-off Jul 2026</span>
@@ -4524,6 +2997,7 @@
   <script src="skde_geojson.js"></script>
   <script src="data.js"></script>
   <script src="yield_service.js"></script>
+  <script src="dashboard_selectors.js"></script>
   <script src="app.js"></script>
   <script src="login.js"></script>
 </body>
