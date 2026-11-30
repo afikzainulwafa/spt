@@ -63,7 +63,7 @@
     actionPlanMockup: null,
     problemAnalytics: null,
     estate: 'TNKE',
-    division: 'DIVISI 2',
+    division: 'all',
     block: 'all',
     period: 'September 2026',
     activeLegendFilter: null,
@@ -722,6 +722,7 @@
     return window.SPT_SELECTORS.getDashboardSelectors({
       estate: state.estate || 'TNKE',
       division: state.division || 'all',
+      block: state.block || 'all',
       period: state.period || 'September 2026'
     });
   }
@@ -2369,7 +2370,7 @@
       : null;
 
     var elHdrDate = document.getElementById('prodHeaderDateNote');
-    if (elHdrDate) elHdrDate.textContent = stats.monthLabel;
+    if (elHdrDate) elHdrDate.textContent = stats.monthLabel + ' · YPH Proxy Luas Total (areaHa)';
 
     renderMonthlyProductionChart(periodStr, state.division);
 

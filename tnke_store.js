@@ -736,12 +736,15 @@
   };
 
   // Aggregated Observation Metrics for Selected Division / Estate Scope
-  TNKEStore.prototype.getAggregatedObservation = function (estateFilter, divisionFilter, activityFilter) {
+  TNKEStore.prototype.getAggregatedObservation = function (estateFilter, divisionFilter, activityFilter, blockFilter) {
     if (!this.state || !this.masterData) return null;
 
     var blocks = this.masterData.blocks;
     if (divisionFilter && divisionFilter !== 'all') {
       blocks = blocks.filter(function (b) { return b.divisi === divisionFilter; });
+    }
+    if (blockFilter && blockFilter !== 'all') {
+      blocks = blocks.filter(function (b) { return b.blok === blockFilter || b.key === blockFilter; });
     }
 
     var totalLuasBlokHa = 0;
@@ -777,6 +780,7 @@
     // Count total visits in scope
     totalKunjunganCount = visits.filter(function (v) {
       if (divisionFilter && divisionFilter !== 'all' && v.divisi !== divisionFilter) return false;
+      if (blockFilter && blockFilter !== 'all' && v.blok !== blockFilter && v.blockKey !== blockFilter) return false;
       if (activityFilter && activityFilter !== 'all' && v.activityId !== activityFilter) return false;
       return true;
     }).length;

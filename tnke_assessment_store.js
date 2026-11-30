@@ -15,7 +15,7 @@
     var blk = blok || 'F-40';
     var key = est + '|' + div + '|' + blk;
     var masterInfo = window.TNKEMaster ? window.TNKEMaster.ATTACHMENT_DATA[key] : null;
-    var totalArea = masterInfo ? masterInfo.areaHa : 25.0;
+    var totalArea = masterInfo ? masterInfo.areaHa : null;
 
     return {
       compositeKey: key, blockKey: key, estate: est, divisi: div, blok: blk,
@@ -29,7 +29,7 @@
     getBlockData: getBlockData,
     getAssessmentSummary: function (estateFilter, divisiFilter, blockFilter, activityFilter) {
       if (window.tnkeStore) {
-        return window.tnkeStore.getAggregatedObservation(estateFilter, divisiFilter, activityFilter);
+        return window.tnkeStore.getAggregatedObservation(estateFilter, divisiFilter, activityFilter, blockFilter);
       }
       return {
         totalLuasBlokHa: 0,

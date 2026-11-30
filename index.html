@@ -165,13 +165,12 @@
 
           <div class="filter-item" title="Divisi">
             <select id="divisionFilter" class="filter-select" aria-label="Divisi">
-              <option value="all">All</option>
+              <option value="all" selected>All</option>
               <option value="DIVISI 1">DIVISI 1</option>
-              <option value="DIVISI 2" selected>DIVISI 2</option>
+              <option value="DIVISI 2">DIVISI 2</option>
               <option value="DIVISI 3">DIVISI 3</option>
               <option value="DIVISI 5">DIVISI 5</option>
               <option value="DIVISI 6">DIVISI 6</option>
-              <option value="Non DIVISI">Non DIVISI</option>
             </select>
           </div>
 
@@ -490,7 +489,7 @@
             <div class="prob-panel-card" style="margin-bottom:10px;padding:10px 14px;">
               <div class="prob-panel-hdr" style="margin-bottom:6px;">
                 <h3 class="prob-panel-title">Status Penyelesaian Problem</h3>
-                <span class="prob-panel-scale-note" id="probStatusOpenNote">14 terbuka (Belum ada AP + AP belum selesai)</span>
+                <span class="prob-panel-scale-note" id="probStatusOpenNote">14 terbuka (Belum ada Action Plan + Action Plan belum selesai)</span>
               </div>
               <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;">
                 <div class="donut-chart-box" style="width:128px;height:128px;">
@@ -949,7 +948,7 @@
 
               <!-- SECTION G: BCCR PRODUCTION & PROYEKSI -->
               <section class="drawer-section">
-                <h4 class="section-heading">📈 Produksi, Proyeksi &amp; BCCR</h4>
+                <h4 class="section-heading">📈 Produksi, Proyeksi &amp; YPH</h4>
                 <div class="bccr-prod-card">
                   <div class="prod-period-tag" id="dBccrPeriod">Periode: YTD September 2026</div>
                   <div class="prod-grid">
@@ -962,7 +961,7 @@
                       <strong class="val" id="dBccrPotency">300 ton</strong>
                     </div>
                     <div class="p-box">
-                      <span class="lbl">Pencapaian BCCR</span>
+                      <span class="lbl">Pencapaian YPH</span>
                       <strong class="val text-primary" id="dBccrPct">80,0%</strong>
                     </div>
                     <div class="p-box full-width">
@@ -1066,7 +1065,7 @@
             🛤️ Cakupan Observasi (Pasar Pikul)
           </button>
           <button class="subtab-btn" data-subtab="subtabMapBccr">
-            📊 Peta BCCR Spasial
+            📊 Peta Produksi Spasial
           </button>
         </div>
 
@@ -1290,12 +1289,12 @@
         <div class="subtab-content" id="subtabMapBccr" style="display:none;">
           <div class="detail-header-card">
             <div>
-              <h3 class="detail-title" style="font-size:15px;">Peta Spasial BCCR per Blok</h3>
+              <h3 class="detail-title" style="font-size:15px;">Peta Spasial Produksi per Blok</h3>
               <p class="detail-desc">Visualisasi kinerja BCCR per blok pada peta GeoJSON SKDE. Warna blok menunjukkan
                 range pencapaian BCCR saat ini.</p>
             </div>
             <div style="display:flex;gap:8px;">
-              <button class="btn-secondary" data-view="production">Detail Rekap BCCR Matrix →</button>
+              <button class="btn-secondary" data-view="production">Detail Production Matrix →</button>
             </div>
           </div>
           <div
@@ -1303,7 +1302,7 @@
             <div id="mapBCCR" style="width:100%;height:100%;"></div>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-            <span style="font-size:11px;color:var(--text-muted);">Legenda BCCR:</span>
+            <span style="font-size:11px;color:var(--text-muted);">Legenda Pencapaian:</span>
             <span class="badge-status" style="background:#ECFDF5;color:#047857;">≥90% Excellent</span>
             <span class="badge-status" style="background:#FEF9C3;color:#854D0E;">80–90% Good</span>
             <span class="badge-status" style="background:#FEF3C7;color:#B45309;">70–80% Monitor</span>
@@ -2270,7 +2269,7 @@
             📈 Yield Moving 24 Bulan
           </button>
           <button class="subtab-btn" data-subtab="subtabProdBccr">
-            📊 Rekap Matriks Produksi
+            📊 Production Matrix
           </button>
           <button class="subtab-btn" data-subtab="subtabProdAnalysis">
             🔍 Detail Analisa Produksi &amp; Rotasi
@@ -2348,7 +2347,7 @@
         <div class="subtab-content" id="subtabProdBccr" style="display:none;">
           <div class="detail-header-card" style="margin-bottom:12px;">
             <div>
-              <h2 class="detail-title">Rekap Distribusi BCCR YTD Divisi</h2>
+              <h2 class="detail-title">Production Matrix — Rekap Distribusi YTD Divisi</h2>
               <p class="detail-desc">Distribusi jumlah blok berdasarkan 6 range pencapaian BCCR per bulan (14 bulan
                 historis). Klik cell untuk melihat daftar blok.</p>
             </div>
@@ -2392,7 +2391,7 @@
         <div class="subtab-content" id="subtabProdAnalysis" style="display:none;">
           <div class="detail-header-card" style="margin-bottom:12px;">
             <div>
-              <h2 class="detail-title">Detail Analisa BCCR &amp; Rotasi Panen</h2>
+              <h2 class="detail-title">Detail Analisa Produksi &amp; Rotasi Panen</h2>
               <p class="detail-desc">Analisa granular per blok: realisasi rotasi 1–4, JJG, sisa buah, month-to-date, dan
                 estimasi BCCR akhir bulan dengan conditional formatting standar.</p>
             </div>
@@ -2418,7 +2417,7 @@
                     <th>Thn Tanam</th>
                     <th>Potensi</th>
                     <th>Aktual</th>
-                    <th>BCCR %</th>
+                    <th>YPH %</th>
                     <th>JJG</th>
                     <th>Ton</th>
                     <th>Sisa</th>
@@ -2434,7 +2433,7 @@
                     <th>Total JJG</th>
                     <th>Total Ton</th>
                     <th>Ton/Ha</th>
-                    <th>Est BCCR</th>
+                    <th>Est YPH</th>
                     <th>Est Ton/Ha</th>
                     <th>Trend</th>
                     <th>Gap</th>
@@ -2940,7 +2939,7 @@
     aria-labelledby="modalBccrDetailTitle">
     <div class="spt-modal-card" style="max-width:480px;">
       <div class="spt-modal-header">
-        <h3 class="spt-modal-title" id="modalBccrDetailTitle">📊 Detail Capaian BCCR Blok</h3>
+        <h3 class="spt-modal-title" id="modalBccrDetailTitle">📊 Detail Capaian Produksi Blok</h3>
         <button type="button" class="spt-modal-close-btn" id="btnCloseModalBccrDetail" aria-label="Tutup">✕</button>
       </div>
       <div class="spt-modal-body" id="modalBccrDetailBody">
@@ -2948,7 +2947,7 @@
       </div>
       <div class="spt-modal-footer">
         <button type="button" class="btn-secondary" id="btnCloseBccrDetail">Tutup</button>
-        <button type="button" class="btn-primary" id="btnGoToBccrAnalysis">Detail Analisa BCCR →</button>
+        <button type="button" class="btn-primary" id="btnGoToBccrAnalysis">Detail Analisa Produksi →</button>
       </div>
     </div>
   </div>
