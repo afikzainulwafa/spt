@@ -7515,6 +7515,116 @@ body.has-fullscreen-map .app-layout {
   font-weight: 600;
 }
 
+/* Two-Column Problem Terbuka Layout & Stacked Severity Bars */
+.prob-two-col-grid {
+  display: grid;
+  grid-template-columns: minmax(255px, 31fr) minmax(0, 69fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+.prob-status-col {
+  padding: 10px 12px;
+}
+
+.prob-dist-col {
+  padding: 10px 14px;
+}
+
+.prob-status-vertical-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  justify-content: space-between;
+}
+
+.prob-status-legend-vertical {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.prob-bars-container.prob-bars-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 14px;
+  align-content: start;
+  justify-content: stretch;
+}
+
+.prob-bars-two-col .prob-bar-row {
+  gap: 6px;
+  padding: 2px 4px;
+  font-size: 10.5px;
+}
+
+.prob-bars-two-col .prob-bar-cat-name {
+  width: 132px;
+}
+
+.prob-bars-two-col .prob-bar-track {
+  height: 14px;
+}
+
+.prob-bars-two-col .prob-bar-vol-lbl {
+  width: 48px;
+  font-size: 10px;
+}
+
+.prob-severity-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.prob-sev-dot-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.prob-sev-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.prob-bar-stacked-group {
+  height: 100%;
+  display: flex;
+  border-radius: 4px;
+  overflow: hidden;
+  transition: width 0.3s ease;
+}
+
+.prob-bar-seg {
+  height: 100%;
+  transition: width 0.3s ease;
+}
+
+.prob-bar-track-pct {
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #334155;
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  .prob-two-col-grid {
+    grid-template-columns: 1fr;
+  }
+  .prob-bars-container.prob-bars-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Heatmap Table */
 .prob-panel-card.prob-panel-heatmap .prob-panel-hdr {
   display: flex;
@@ -9121,6 +9231,90 @@ body.has-fullscreen-map .app-layout {
 
 .prod-table tbody tr:hover td {
   background: #F8FAFC;
+}
+
+.prod-table-compact {
+  table-layout: fixed;
+  font-size: 11px;
+}
+
+.prod-table-compact th {
+  padding: 6px 10px;
+  font-size: 10px;
+}
+
+.prod-table-compact td {
+  padding: 6px 10px;
+}
+
+.prod-blk-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prod-div-pill {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #475569;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+
+.prod-num-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.prod-sub-pct {
+  font-size: 9.5px;
+  font-weight: 500;
+  color: #94A3B8;
+}
+
+.prod-prob-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #FEF2F2;
+  color: #DC2626;
+  border: 1px solid #FECACA;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.prod-prob-pill:hover {
+  background: #FEE2E2;
+}
+
+.prod-prob-pill-zero {
+  font-size: 10px;
+  color: #94A3B8;
+}
+
+.prod-prio-p1 {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #C2410C;
+  background: #FFEDD5;
+  border: 1px solid #FDBA74;
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+
+.prod-prio-p2 {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #B91C1C;
+  background: #FEE2E2;
+  border: 1px solid #FCA5A5;
+  border-radius: 999px;
+  padding: 1px 6px;
 }
 
 /* STATUS PROYEKSI */

@@ -1,0 +1,362 @@
+[
+  {
+    "action_id": "ACT-001",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-002",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-002",
+    "stage": "Progress",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-003",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-003",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-004",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-004",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-005",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-005",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-006",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-006",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-007",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-007",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-008",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-008",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-009",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-010",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-010",
+    "stage": "Progress",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-011",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-011",
+    "stage": "Progress",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-012",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-012",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-013",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-013",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-014",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-014",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-015",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-015",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-016",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-016",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-017",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-017",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-018",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-018",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-019",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-020",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-020",
+    "stage": "Progress",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-021",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-021",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-022",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-022",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-023",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-023",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-024",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-024",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-025",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-025",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-026",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-026",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-027",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-027",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-028",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-028",
+    "stage": "Progress",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-029",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-029",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-030",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-030",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-031",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-031",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-032",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-032",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-033",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-033",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-034",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-035",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-035",
+    "stage": "Progress",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-036",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-036",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-037",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-037",
+    "stage": "Sesudah",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-038",
+    "stage": "Sebelum",
+    "placeholder": true
+  },
+  {
+    "action_id": "ACT-038",
+    "stage": "Sesudah",
+    "placeholder": true
+  }
+]

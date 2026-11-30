@@ -14,23 +14,23 @@
   // Centralized Problem Categories Mapping (Normalized)
     // Centralized 16 Canonical Problem Categories Mapping (Master tnke_spt_problem_master_16.json)
   window.SPT_PROBLEM_CATEGORIES = {
-    'pasar pikul semak': { id: 'SPT-01', code: 'pasar_pikul_semak', name: 'Pasar Pikul Semak', unit: 'm', icon: '🌿', color: '#2563EB', bgColor: '#DBEAFE', borderColor: '#93C5FD' },
-    'underpruning': { id: 'SPT-02', code: 'underpruning', name: 'Underpruning', unit: 'pokok', icon: '🪓', color: '#EA580C', bgColor: '#FFEDD5', borderColor: '#FDBA74' },
-    'areal banjir / tergenang': { id: 'SPT-03', code: 'areal_banjir_tergenang', name: 'Areal Banjir / Tergenang', unit: 'ha', icon: '💧', color: '#0284C7', bgColor: '#E0F2FE', borderColor: '#7DD3FC' },
-    'areal banjir': { id: 'SPT-03', code: 'areal_banjir_tergenang', name: 'Areal Banjir / Tergenang', unit: 'ha', icon: '💧', color: '#0284C7', bgColor: '#E0F2FE', borderColor: '#7DD3FC' },
-    'titi panen kurang / rusak': { id: 'SPT-04', code: 'titi_panen_kurang_rusak', name: 'Titi Panen Kurang / Rusak', unit: 'unit', icon: '🪵', color: '#7C3AED', bgColor: '#F3E8FF', borderColor: '#D8B4FE' },
-    'piringan semak': { id: 'SPT-05', code: 'piringan_semak', name: 'Piringan Semak', unit: 'pokok', icon: '⭕', color: '#059669', bgColor: '#D1FAE5', borderColor: '#6EE7B7' },
-    'tph bermasalah': { id: 'SPT-06', code: 'tph_bermasalah', name: 'TPH Bermasalah', unit: 'titik', icon: '🧺', color: '#0891B2', bgColor: '#CFFAFE', borderColor: '#67E8F9' },
-    'gawangan semak': { id: 'SPT-07', code: 'gawangan_semak', name: 'Gawangan Semak', unit: 'ha', icon: '🌾', color: '#D97706', bgColor: '#FEF3C7', borderColor: '#FCD34D' },
-    'defisiensi hara': { id: 'SPT-08', code: 'defisiensi_hara', name: 'Defisiensi Hara', unit: 'pokok', icon: '🍃', color: '#CA8A04', bgColor: '#FEF9C3', borderColor: '#FDE047' },
-    'titik kosong': { id: 'SPT-09', code: 'titik_kosong', name: 'Titik Kosong', unit: 'titik', icon: '⚪', color: '#64748B', bgColor: '#F1F5F9', borderColor: '#CBD5E1' },
-    'hpt': { id: 'SPT-10', code: 'hpt', name: 'HPT', unit: 'pokok', icon: '🐛', color: '#E11D48', bgColor: '#FFE4E6', borderColor: '#FDA4AF' },
-    'konektiviti teras / pasar pikul': { id: 'SPT-11', code: 'konektiviti_teras_pasar_pikul', name: 'Konektiviti Teras / Pasar Pikul', unit: 'm', icon: '🛤️', color: '#4F46E5', bgColor: '#EEF2FF', borderColor: '#C7D2FE' },
-    'pokok abnormal': { id: 'SPT-12', code: 'pokok_abnormal', name: 'Pokok Abnormal', unit: 'pokok', icon: '🌴', color: '#9333EA', bgColor: '#FAF5FF', borderColor: '#E9D5FF' },
-    'semak di gawangan (bambu)': { id: 'SPT-13', code: 'semak_di_gawangan_bambu', name: 'Semak di Gawangan (Bambu)', unit: 'ha', icon: '🎋', color: '#475569', bgColor: '#F8FAFC', borderColor: '#E2E8F0' },
-    'semak di gawangan (pisang)': { id: 'SPT-14', code: 'semak_di_gawangan_pisang', name: 'Semak di Gawangan (Pisang)', unit: 'ha', icon: '🍌', color: '#D946EF', bgColor: '#FDF4FF', borderColor: '#F5D0FE' },
-    'gorong-gorong': { id: 'SPT-15', code: 'gorong_gorong', name: 'Gorong-gorong', unit: 'unit', icon: '🕳️', color: '#F97316', bgColor: '#FFF7ED', borderColor: '#FED7AA' },
-    'jembatan / box culvert': { id: 'SPT-16', code: 'jembatan_box_culvert', name: 'Jembatan / Box culvert', unit: 'unit', icon: '🌉', color: '#DB2777', bgColor: '#FDF2F8', borderColor: '#FBCFE8' }
+    'pasar pikul semak': { id: 'SPT-01', code: 'pasar_pikul_semak', name: 'Pasar Pikul Semak', unit: 'Ha', timeframe: 'Short Term', sensitivity: 'Major', icon: '🌿', color: '#2563EB', bgColor: '#DBEAFE', borderColor: '#93C5FD' },
+    'underpruning': { id: 'SPT-02', code: 'underpruning', name: 'Underpruning', unit: 'Pkk', timeframe: 'Short Term', sensitivity: 'Major', icon: '🪓', color: '#EA580C', bgColor: '#FFEDD5', borderColor: '#FDBA74' },
+    'areal banjir / tergenang': { id: 'SPT-03', code: 'areal_banjir_tergenang', name: 'Areal Banjir / Tergenang', unit: 'Ha', timeframe: 'Short Term', sensitivity: 'Major', icon: '💧', color: '#0284C7', bgColor: '#E0F2FE', borderColor: '#7DD3FC' },
+    'areal banjir': { id: 'SPT-03', code: 'areal_banjir_tergenang', name: 'Areal Banjir / Tergenang', unit: 'Ha', timeframe: 'Short Term', sensitivity: 'Major', icon: '💧', color: '#0284C7', bgColor: '#E0F2FE', borderColor: '#7DD3FC' },
+    'titi panen kurang / rusak': { id: 'SPT-04', code: 'titi_panen_kurang_rusak', name: 'Titi Panen Kurang / Rusak', unit: 'Unit', timeframe: 'Short Term', sensitivity: 'Major', icon: '🪵', color: '#7C3AED', bgColor: '#F3E8FF', borderColor: '#D8B4FE' },
+    'piringan semak': { id: 'SPT-05', code: 'piringan_semak', name: 'Piringan Semak', unit: 'Pkk', timeframe: 'Short Term', sensitivity: 'Minor', icon: '⭕', color: '#059669', bgColor: '#D1FAE5', borderColor: '#6EE7B7' },
+    'tph bermasalah': { id: 'SPT-06', code: 'tph_bermasalah', name: 'TPH Bermasalah', unit: 'Ha', timeframe: 'Short Term', sensitivity: 'Minor', icon: '🧺', color: '#0891B2', bgColor: '#CFFAFE', borderColor: '#67E8F9' },
+    'gawangan semak': { id: 'SPT-07', code: 'gawangan_semak', name: 'Gawangan Semak', unit: 'Pkk', timeframe: 'Long Term', sensitivity: 'Minor', icon: '🌾', color: '#D97706', bgColor: '#FEF3C7', borderColor: '#FCD34D' },
+    'defisiensi hara': { id: 'SPT-08', code: 'defisiensi_hara', name: 'Defisiensi Hara', unit: 'Ha', timeframe: 'Very long term', sensitivity: 'Major', icon: '🍃', color: '#CA8A04', bgColor: '#FEF9C3', borderColor: '#FDE047' },
+    'titik kosong': { id: 'SPT-09', code: 'titik_kosong', name: 'Titik Kosong', unit: 'Pkk', timeframe: 'Very long term', sensitivity: 'Major', icon: '⚪', color: '#64748B', bgColor: '#F1F5F9', borderColor: '#CBD5E1' },
+    'hpt': { id: 'SPT-10', code: 'hpt', name: 'HPT', unit: 'Ha', timeframe: 'Very long term', sensitivity: 'Major', icon: '🐛', color: '#E11D48', bgColor: '#FFE4E6', borderColor: '#FDA4AF' },
+    'konektiviti teras / pasar pikul': { id: 'SPT-11', code: 'konektiviti_teras_pasar_pikul', name: 'Konektiviti Teras / Pasar Pikul', unit: 'Ha', timeframe: 'Short Term', sensitivity: 'Major', icon: '🛤️', color: '#4F46E5', bgColor: '#EEF2FF', borderColor: '#C7D2FE' },
+    'pokok abnormal': { id: 'SPT-12', code: 'pokok_abnormal', name: 'Pokok Abnormal', unit: 'Pkk', timeframe: 'Very long term', sensitivity: 'Minor', icon: '🌴', color: '#9333EA', bgColor: '#FAF5FF', borderColor: '#E9D5FF' },
+    'semak di gawangan (bambu)': { id: 'SPT-13', code: 'semak_di_gawangan_bambu', name: 'Semak di Gawangan (Bambu)', unit: 'Ha', timeframe: 'Long Term', sensitivity: 'Minor', icon: '🎋', color: '#475569', bgColor: '#F8FAFC', borderColor: '#E2E8F0' },
+    'semak di gawangan (pisang)': { id: 'SPT-14', code: 'semak_di_gawangan_pisang', name: 'Semak di Gawangan (Pisang)', unit: 'Ha', timeframe: 'Long Term', sensitivity: 'Minor', icon: '🍌', color: '#D946EF', bgColor: '#FDF4FF', borderColor: '#F5D0FE' },
+    'gorong-gorong': { id: 'SPT-15', code: 'gorong_gorong', name: 'Gorong-gorong', unit: 'Unit', timeframe: 'Short Term', sensitivity: 'Major / Minor', icon: '🕳️', color: '#F97316', bgColor: '#FFF7ED', borderColor: '#FED7AA' },
+    'jembatan / box culvert': { id: 'SPT-16', code: 'jembatan_box_culvert', name: 'Jembatan / Box culvert', unit: 'Unit', timeframe: 'Short Term', sensitivity: 'Major / Minor', icon: '🌉', color: '#DB2777', bgColor: '#FDF2F8', borderColor: '#FBCFE8' }
   };
   window.getProblemCategoryConfig = function(problemNormalized) {
     var raw = String(problemNormalized || '').toLowerCase().trim().replace(/\s+/g, ' ');
@@ -1219,6 +1219,7 @@
 
   state.activeDashCard = 'observasi';
   state.problemMeasurementBasis = 'luas';
+  state.problemDistributionTab = 'tagging';
   state.activeProbTab = 'kategoriDivisi';
 
   var SPT_PROBLEM_DENOMINATORS = {
@@ -1295,320 +1296,152 @@
   };
 
   var SPT_PROBLEM_MASTER_CONFIG = {
-    // --- LUAS ---
-    'gawangan_semak': {
-      id: 'gawangan_semak',
-      problemCategory: 'Gawangan Semak',
+    // --- LUAS (Ha): 8 Categories ---
+    'pasar_pikul_semak': {
+      id: 'pasar_pikul_semak',
+      problemCategory: 'Pasar Pikul Semak',
       basis: 'luas',
-      measurementUnit: 'ha',
-      denominatorType: 'total_agronomic_area',
-      aggregationRule: 'union_polygon_ha',
-      businessCriticality: 'medium',
-      slaDays: 7,
-      warningThreshold: 2.0,
-      criticalThreshold: 3.5,
-      priorityTier: 'P3',
-      defaultActionPlan: 'Semprot gawangan',
-      divisions: {
-        'DIVISI 1': { uniqueVol: '26,1 ha', exposurePct: 2.6, taggingCount: 4, open: 2, inProgress: 1, closed: 1 },
-        'DIVISI 2': { uniqueVol: '24,5 ha', exposurePct: 3.4, taggingCount: 3, open: 2, inProgress: 1, closed: 0 },
-        'DIVISI 3': { uniqueVol: '18,2 ha', exposurePct: 2.0, taggingCount: 3, open: 1, inProgress: 1, closed: 1 },
-        'DIVISI 5': { uniqueVol: '12,7 ha', exposurePct: 2.7, taggingCount: 2, open: 1, inProgress: 1, closed: 0 },
-        'DIVISI 6': { uniqueVol: '8,4 ha', exposurePct: 1.8, taggingCount: 2, open: 1, inProgress: 0, closed: 1 }
-      },
-      totalEstate: { uniqueVol: '89,9 ha', exposurePct: 3.0, taggingCount: 14 }
+      measurementUnit: 'Ha',
+      timeframe: 'Short Term',
+      sensitivity: 'Major',
+      totalEstate: { uniqueVol: '64,2 Ha', exposurePct: 2.0, taggingCount: 9 }
     },
     'areal_banjir': {
       id: 'areal_banjir',
       problemCategory: 'Areal Banjir / Tergenang',
       basis: 'luas',
-      measurementUnit: 'ha',
-      denominatorType: 'total_agronomic_area',
-      aggregationRule: 'union_polygon_ha',
-      businessCriticality: 'critical',
-      slaDays: 3,
-      warningThreshold: 1.5,
-      criticalThreshold: 2.5,
-      priorityTier: 'P1',
-      defaultActionPlan: 'Tanggul, individual bund, cuci parit, atau continuous bund',
-      divisions: {
-        'DIVISI 1': { uniqueVol: '12,3 ha', exposurePct: 1.2, taggingCount: 2, open: 1, inProgress: 1, closed: 0 },
-        'DIVISI 2': { uniqueVol: '18,6 ha', exposurePct: 2.1, taggingCount: 3, open: 2, inProgress: 1, closed: 0 },
-        'DIVISI 3': { uniqueVol: '8,1 ha', exposurePct: 1.0, taggingCount: 2, open: 1, inProgress: 0, closed: 1 },
-        'DIVISI 5': { uniqueVol: '7,5 ha', exposurePct: 1.6, taggingCount: 1, open: 1, inProgress: 0, closed: 0 },
-        'DIVISI 6': { uniqueVol: '5,1 ha', exposurePct: 1.1, taggingCount: 1, open: 0, inProgress: 1, closed: 0 }
-      },
-      totalEstate: { uniqueVol: '51,6 ha', exposurePct: 1.6, taggingCount: 9 }
+      measurementUnit: 'Ha',
+      timeframe: 'Short Term',
+      sensitivity: 'Major',
+      totalEstate: { uniqueVol: '51,6 Ha', exposurePct: 1.6, taggingCount: 5 }
     },
-    'semak_gawangan_bambu': {
-      id: 'semak_gawangan_bambu',
-      problemCategory: 'Semak Gawangan Bambu',
+    'tph_bermasalah': {
+      id: 'tph_bermasalah',
+      problemCategory: 'TPH Bermasalah',
       basis: 'luas',
-      measurementUnit: 'ha',
-      denominatorType: 'total_agronomic_area',
-      aggregationRule: 'union_polygon_ha',
-      businessCriticality: 'low',
-      slaDays: 14,
-      warningThreshold: 1.0,
-      criticalThreshold: 2.0,
-      priorityTier: 'P4',
-      defaultActionPlan: 'Pengendalian chemist',
-      divisions: {
-        'DIVISI 1': { uniqueVol: '7,8 ha', exposurePct: 0.8, taggingCount: 1, open: 1, inProgress: 0, closed: 0 },
-        'DIVISI 2': { uniqueVol: '9,4 ha', exposurePct: 1.1, taggingCount: 2, open: 1, inProgress: 1, closed: 0 },
-        'DIVISI 3': { uniqueVol: '6,2 ha', exposurePct: 0.8, taggingCount: 1, open: 0, inProgress: 1, closed: 0 },
-        'DIVISI 5': { uniqueVol: '5,0 ha', exposurePct: 1.0, taggingCount: 1, open: 1, inProgress: 0, closed: 0 },
-        'DIVISI 6': { uniqueVol: '3,6 ha', exposurePct: 0.7, taggingCount: 1, open: 0, inProgress: 0, closed: 1 }
-      },
-      totalEstate: { uniqueVol: '32,0 ha', exposurePct: 1.0, taggingCount: 6 }
-    },
-    'semak_gawangan_pisang': {
-      id: 'semak_gawangan_pisang',
-      problemCategory: 'Semak Gawangan Pisang',
-      basis: 'luas',
-      measurementUnit: 'ha',
-      denominatorType: 'total_agronomic_area',
-      aggregationRule: 'union_polygon_ha',
-      businessCriticality: 'low',
-      slaDays: 14,
-      warningThreshold: 1.0,
-      criticalThreshold: 2.0,
-      priorityTier: 'P4',
-      defaultActionPlan: 'Pengendalian chemist',
-      divisions: {
-        'DIVISI 1': { uniqueVol: '5,1 ha', exposurePct: 0.5, taggingCount: 1, open: 0, inProgress: 1, closed: 0 },
-        'DIVISI 2': { uniqueVol: '8,2 ha', exposurePct: 1.0, taggingCount: 2, open: 1, inProgress: 0, closed: 1 },
-        'DIVISI 3': { uniqueVol: '4,7 ha', exposurePct: 0.6, taggingCount: 1, open: 1, inProgress: 0, closed: 0 },
-        'DIVISI 5': { uniqueVol: '4,1 ha', exposurePct: 0.9, taggingCount: 1, open: 0, inProgress: 1, closed: 0 },
-        'DIVISI 6': { uniqueVol: '3,8 ha', exposurePct: 0.8, taggingCount: 1, open: 0, inProgress: 0, closed: 1 }
-      },
-      totalEstate: { uniqueVol: '25,9 ha', exposurePct: 0.8, taggingCount: 6 }
-    },
-
-    // --- PANJANG ---
-    'pasar_pikul_semak': {
-      id: 'pasar_pikul_semak',
-      problemCategory: 'Pasar Pikul Semak',
-      basis: 'panjang',
-      measurementUnit: 'm/km',
-      denominatorType: 'total_pasar_pikul_length',
-      aggregationRule: 'union_line_segment',
-      businessCriticality: 'high',
-      slaDays: 5,
-      warningThreshold: 5.0,
-      criticalThreshold: 8.0,
-      priorityTier: 'P2',
-      defaultActionPlan: 'Semprot pasar pikul',
-      divisions: {
-        'DIVISI 1': { uniqueVol: '1,15 km', exposurePct: 8.1, taggingCount: 3, open: 1, inProgress: 1, closed: 1 },
-        'DIVISI 2': { uniqueVol: '1,20 km', exposurePct: 10.0, taggingCount: 4, open: 2, inProgress: 1, closed: 1 },
-        'DIVISI 3': { uniqueVol: '1,30 km', exposurePct: 9.6, taggingCount: 3, open: 1, inProgress: 1, closed: 1 },
-        'DIVISI 5': { uniqueVol: '720 m', exposurePct: 8.6, taggingCount: 2, open: 1, inProgress: 1, closed: 0 },
-        'DIVISI 6': { uniqueVol: '480 m', exposurePct: 7.1, taggingCount: 1, open: 1, inProgress: 0, closed: 0 }
-      },
-      totalEstate: { uniqueVol: '4,85 km', exposurePct: 8.8, taggingCount: 13 }
-    },
-    'konektivitas_pasar_pikul': {
-      id: 'konektivitas_pasar_pikul',
-      problemCategory: 'Konektivitas Teras/Pasar Pikul',
-      basis: 'panjang',
-      measurementUnit: 'm/km',
-      denominatorType: 'total_pasar_pikul_length',
-      aggregationRule: 'union_line_segment',
-      businessCriticality: 'high',
-      slaDays: 7,
-      warningThreshold: 3.0,
-      criticalThreshold: 5.0,
-      priorityTier: 'P2',
-      defaultActionPlan: 'Perbaikan akses',
-      divisions: {
-        'DIVISI 1': { uniqueVol: '340 m', exposurePct: 2.4, taggingCount: 2, open: 1, inProgress: 1, closed: 0 },
-        'DIVISI 2': { uniqueVol: '520 m', exposurePct: 4.3, taggingCount: 2, open: 1, inProgress: 0, closed: 1 },
-        'DIVISI 3': { uniqueVol: '380 m', exposurePct: 2.8, taggingCount: 1, open: 1, inProgress: 0, closed: 0 },
-        'DIVISI 5': { uniqueVol: '210 m', exposurePct: 2.5, taggingCount: 1, open: 0, inProgress: 1, closed: 0 },
-        'DIVISI 6': { uniqueVol: '170 m', exposurePct: 2.5, taggingCount: 1, open: 0, inProgress: 0, closed: 1 }
-      },
-      totalEstate: { uniqueVol: '1,62 km', exposurePct: 3.0, taggingCount: 7 }
-    },
-
-    // --- POKOK ---
-    'underpruning': {
-      id: 'underpruning',
-      problemCategory: 'Underpruning',
-      basis: 'pokok',
-      measurementUnit: 'pokok',
-      denominatorType: 'total_productive_trees',
-      aggregationRule: 'unique_tree_id',
-      businessCriticality: 'medium',
-      slaDays: 10,
-      warningThreshold: 2.0,
-      criticalThreshold: 4.0,
-      priorityTier: 'P3',
-      defaultActionPlan: 'Penambahan HK pruning / Borongan',
-      divisions: {
-        'DIVISI 1': { uniqueVol: '2.800 pkk', exposurePct: 2.6, taggingCount: 4, open: 2, inProgress: 1, closed: 1 },
-        'DIVISI 2': { uniqueVol: '4.250 pkk', exposurePct: 3.7, taggingCount: 5, open: 2, inProgress: 2, closed: 1 },
-        'DIVISI 3': { uniqueVol: '2.950 pkk', exposurePct: 2.7, taggingCount: 3, open: 1, inProgress: 1, closed: 1 },
-        'DIVISI 5': { uniqueVol: '1.450 pkk', exposurePct: 2.2, taggingCount: 2, open: 1, inProgress: 1, closed: 0 },
-        'DIVISI 6': { uniqueVol: '1.000 pkk', exposurePct: 2.0, taggingCount: 2, open: 1, inProgress: 0, closed: 1 }
-      },
-      totalEstate: { uniqueVol: '12.450 pkk', exposurePct: 2.8, taggingCount: 16 }
+      measurementUnit: 'Ha',
+      timeframe: 'Short Term',
+      sensitivity: 'Minor',
+      totalEstate: { uniqueVol: '14,2 Ha', exposurePct: 0.4, taggingCount: 1 }
     },
     'defisiensi_hara': {
       id: 'defisiensi_hara',
       problemCategory: 'Defisiensi Hara',
+      basis: 'luas',
+      measurementUnit: 'Ha',
+      timeframe: 'Very long term',
+      sensitivity: 'Major',
+      totalEstate: { uniqueVol: '38,5 Ha', exposurePct: 1.2, taggingCount: 2 }
+    },
+    'hpt': {
+      id: 'hpt',
+      problemCategory: 'HPT',
+      basis: 'luas',
+      measurementUnit: 'Ha',
+      timeframe: 'Very long term',
+      sensitivity: 'Major',
+      totalEstate: { uniqueVol: '28,4 Ha', exposurePct: 0.9, taggingCount: 2 }
+    },
+    'konektiviti_teras_pasar_pikul': {
+      id: 'konektiviti_teras_pasar_pikul',
+      problemCategory: 'Konektiviti Teras / Pasar Pikul',
+      basis: 'luas',
+      measurementUnit: 'Ha',
+      timeframe: 'Short Term',
+      sensitivity: 'Major',
+      totalEstate: { uniqueVol: '19,8 Ha', exposurePct: 0.6, taggingCount: 1 }
+    },
+    'semak_gawangan_bambu': {
+      id: 'semak_gawangan_bambu',
+      problemCategory: 'Semak di Gawangan (Bambu)',
+      basis: 'luas',
+      measurementUnit: 'Ha',
+      timeframe: 'Long Term',
+      sensitivity: 'Minor',
+      totalEstate: { uniqueVol: '32,0 Ha', exposurePct: 1.0, taggingCount: 1 }
+    },
+    'semak_gawangan_pisang': {
+      id: 'semak_gawangan_pisang',
+      problemCategory: 'Semak di Gawangan (Pisang)',
+      basis: 'luas',
+      measurementUnit: 'Ha',
+      timeframe: 'Long Term',
+      sensitivity: 'Minor',
+      totalEstate: { uniqueVol: '25,9 Ha', exposurePct: 0.8, taggingCount: 1 }
+    },
+    // --- POKOK (Pkk): 5 Categories ---
+    'underpruning': {
+      id: 'underpruning',
+      problemCategory: 'Underpruning',
       basis: 'pokok',
-      measurementUnit: 'pokok',
-      denominatorType: 'total_productive_trees',
-      aggregationRule: 'unique_tree_id',
-      businessCriticality: 'medium',
-      slaDays: 14,
-      warningThreshold: 1.5,
-      criticalThreshold: 3.0,
-      priorityTier: 'P3',
-      defaultActionPlan: 'Semprot defisiensi',
-      divisions: {
-        'DIVISI 1': { uniqueVol: '1.620 pkk', exposurePct: 1.5, taggingCount: 2, open: 1, inProgress: 0, closed: 1 },
-        'DIVISI 2': { uniqueVol: '2.340 pkk', exposurePct: 2.0, taggingCount: 3, open: 1, inProgress: 1, closed: 1 },
-        'DIVISI 3': { uniqueVol: '1.480 pkk', exposurePct: 1.4, taggingCount: 2, open: 1, inProgress: 1, closed: 0 },
-        'DIVISI 5': { uniqueVol: '980 pkk', exposurePct: 1.5, taggingCount: 1, open: 0, inProgress: 1, closed: 0 },
-        'DIVISI 6': { uniqueVol: '700 pkk', exposurePct: 1.4, taggingCount: 1, open: 1, inProgress: 0, closed: 0 }
-      },
-      totalEstate: { uniqueVol: '7.120 pkk', exposurePct: 1.6, taggingCount: 9 }
+      measurementUnit: 'Pkk',
+      timeframe: 'Short Term',
+      sensitivity: 'Major',
+      totalEstate: { uniqueVol: '846 Pkk', exposurePct: 1.8, taggingCount: 8 }
+    },
+    'piringan_semak': {
+      id: 'piringan_semak',
+      problemCategory: 'Piringan Semak',
+      basis: 'pokok',
+      measurementUnit: 'Pkk',
+      timeframe: 'Short Term',
+      sensitivity: 'Minor',
+      totalEstate: { uniqueVol: '516 Pkk', exposurePct: 1.1, taggingCount: 2 }
+    },
+    'gawangan_semak': {
+      id: 'gawangan_semak',
+      problemCategory: 'Gawangan Semak',
+      basis: 'pokok',
+      measurementUnit: 'Pkk',
+      timeframe: 'Long Term',
+      sensitivity: 'Minor',
+      totalEstate: { uniqueVol: '340 Pkk', exposurePct: 0.7, taggingCount: 2 }
     },
     'titik_kosong': {
       id: 'titik_kosong',
       problemCategory: 'Titik Kosong',
       basis: 'pokok',
-      measurementUnit: 'pokok',
-      denominatorType: 'total_productive_trees',
-      aggregationRule: 'unique_tree_id',
-      businessCriticality: 'low',
-      slaDays: 30,
-      warningThreshold: 1.0,
-      criticalThreshold: 2.0,
-      priorityTier: 'P4',
-      defaultActionPlan: 'Penyisipan',
-      divisions: {
-        'DIVISI 1': { uniqueVol: '1.100 pkk', exposurePct: 1.0, taggingCount: 2, open: 1, inProgress: 0, closed: 1 },
-        'DIVISI 2': { uniqueVol: '1.550 pkk', exposurePct: 1.3, taggingCount: 2, open: 1, inProgress: 1, closed: 0 },
-        'DIVISI 3': { uniqueVol: '1.050 pkk', exposurePct: 1.0, taggingCount: 2, open: 1, inProgress: 0, closed: 1 },
-        'DIVISI 5': { uniqueVol: '690 pkk', exposurePct: 1.1, taggingCount: 1, open: 0, inProgress: 1, closed: 0 },
-        'DIVISI 6': { uniqueVol: '500 pkk', exposurePct: 1.0, taggingCount: 1, open: 0, inProgress: 0, closed: 1 }
-      },
-      totalEstate: { uniqueVol: '4.890 pkk', exposurePct: 1.1, taggingCount: 8 }
+      measurementUnit: 'Pkk',
+      timeframe: 'Very long term',
+      sensitivity: 'Major',
+      totalEstate: { uniqueVol: '185 Pkk', exposurePct: 0.4, taggingCount: 1 }
     },
     'pokok_abnormal': {
       id: 'pokok_abnormal',
       problemCategory: 'Pokok Abnormal',
       basis: 'pokok',
-      measurementUnit: 'pokok',
-      denominatorType: 'total_productive_trees',
-      aggregationRule: 'unique_tree_id',
-      businessCriticality: 'medium',
-      slaDays: 14,
-      warningThreshold: 0.5,
-      criticalThreshold: 1.0,
-      priorityTier: 'P3',
-      defaultActionPlan: 'Tumbang pokok abnormal',
-      divisions: {
-        'DIVISI 1': { uniqueVol: '620 pkk', exposurePct: 0.6, taggingCount: 1, open: 1, inProgress: 0, closed: 0 },
-        'DIVISI 2': { uniqueVol: '890 pkk', exposurePct: 0.8, taggingCount: 2, open: 1, inProgress: 1, closed: 0 },
-        'DIVISI 3': { uniqueVol: '580 pkk', exposurePct: 0.5, taggingCount: 1, open: 0, inProgress: 1, closed: 0 },
-        'DIVISI 5': { uniqueVol: '350 pkk', exposurePct: 0.5, taggingCount: 1, open: 0, inProgress: 0, closed: 1 },
-        'DIVISI 6': { uniqueVol: '240 pkk', exposurePct: 0.5, taggingCount: 1, open: 1, inProgress: 0, closed: 0 }
-      },
-      totalEstate: { uniqueVol: '2.680 pkk', exposurePct: 0.6, taggingCount: 6 }
+      measurementUnit: 'Pkk',
+      timeframe: 'Very long term',
+      sensitivity: 'Minor',
+      totalEstate: { uniqueVol: '104 Pkk', exposurePct: 0.2, taggingCount: 1 }
     },
-
-    // --- INFRASTRUKTUR ---
-    'jembatan': {
-      id: 'jembatan',
-      problemCategory: 'Jembatan / Box Culvert',
+    // --- INFRASTRUKTUR (Unit): 3 Categories ---
+    'titi_panen': {
+      id: 'titi_panen',
+      problemCategory: 'Titi Panen Kurang / Rusak',
       basis: 'infrastruktur',
-      measurementUnit: 'unit',
-      denominatorType: 'total_bridge_assets',
-      aggregationRule: 'unique_asset_id',
-      businessCriticality: 'critical',
-      slaDays: 2,
-      warningThreshold: 5.0,
-      criticalThreshold: 10.0,
-      priorityTier: 'P1',
-      defaultActionPlan: 'Pemasangan jembatan',
-      divisions: {
-        'DIVISI 1': { uniqueVol: '0 unit', exposurePct: 0.0, taggingCount: 0, open: 0, inProgress: 0, closed: 0 },
-        'DIVISI 2': { uniqueVol: '1 unit', exposurePct: 33.3, taggingCount: 3, open: 1, inProgress: 0, closed: 0 },
-        'DIVISI 3': { uniqueVol: '0 unit', exposurePct: 0.0, taggingCount: 0, open: 0, inProgress: 0, closed: 0 },
-        'DIVISI 5': { uniqueVol: '0 unit', exposurePct: 0.0, taggingCount: 0, open: 0, inProgress: 0, closed: 0 },
-        'DIVISI 6': { uniqueVol: '0 unit', exposurePct: 0.0, taggingCount: 0, open: 0, inProgress: 0, closed: 0 }
-      },
-      totalEstate: { uniqueVol: '1 unit', exposurePct: 12.5, taggingCount: 3 }
+      measurementUnit: 'Unit',
+      timeframe: 'Short Term',
+      sensitivity: 'Major',
+      totalEstate: { uniqueVol: '14 Unit', exposurePct: 1.4, taggingCount: 4 }
     },
     'gorong_gorong': {
       id: 'gorong_gorong',
       problemCategory: 'Gorong-gorong',
       basis: 'infrastruktur',
-      measurementUnit: 'unit',
-      denominatorType: 'total_culvert_assets',
-      aggregationRule: 'unique_asset_id',
-      businessCriticality: 'high',
-      slaDays: 4,
-      warningThreshold: 5.0,
-      criticalThreshold: 8.0,
-      priorityTier: 'P2',
-      defaultActionPlan: 'Pemasangan gorong-gorong',
-      divisions: {
-        'DIVISI 1': { uniqueVol: '1 unit', exposurePct: 10.0, taggingCount: 2, open: 1, inProgress: 0, closed: 0 },
-        'DIVISI 2': { uniqueVol: '1 unit', exposurePct: 8.3, taggingCount: 2, open: 1, inProgress: 0, closed: 0 },
-        'DIVISI 3': { uniqueVol: '1 unit', exposurePct: 9.1, taggingCount: 1, open: 0, inProgress: 1, closed: 0 },
-        'DIVISI 5': { uniqueVol: '0 unit', exposurePct: 0.0, taggingCount: 0, open: 0, inProgress: 0, closed: 0 },
-        'DIVISI 6': { uniqueVol: '0 unit', exposurePct: 0.0, taggingCount: 0, open: 0, inProgress: 0, closed: 0 }
-      },
-      totalEstate: { uniqueVol: '3 unit', exposurePct: 7.1, taggingCount: 5 }
+      measurementUnit: 'Unit',
+      timeframe: 'Short Term',
+      sensitivity: 'Major / Minor',
+      totalEstate: { uniqueVol: '7 Unit', exposurePct: 0.7, taggingCount: 1 }
     },
-    'titi_panen': {
-      id: 'titi_panen',
-      problemCategory: 'Titi Panen Kurang/Rusak',
+    'jembatan': {
+      id: 'jembatan',
+      problemCategory: 'Jembatan / Box culvert',
       basis: 'infrastruktur',
-      measurementUnit: 'unit',
-      denominatorType: 'total_titi_panen_assets',
-      aggregationRule: 'unique_asset_id',
-      businessCriticality: 'high',
-      slaDays: 5,
-      warningThreshold: 2.0,
-      criticalThreshold: 4.0,
-      priorityTier: 'P2',
-      defaultActionPlan: 'Penambahan titi panen',
-      divisions: {
-        'DIVISI 1': { uniqueVol: '3 unit', exposurePct: 2.7, taggingCount: 4, open: 2, inProgress: 1, closed: 0 },
-        'DIVISI 2': { uniqueVol: '5 unit', exposurePct: 3.8, taggingCount: 5, open: 2, inProgress: 2, closed: 1 },
-        'DIVISI 3': { uniqueVol: '3 unit', exposurePct: 2.6, taggingCount: 3, open: 1, inProgress: 1, closed: 1 },
-        'DIVISI 5': { uniqueVol: '2 unit', exposurePct: 2.8, taggingCount: 2, open: 1, inProgress: 0, closed: 1 },
-        'DIVISI 6': { uniqueVol: '1 unit', exposurePct: 1.9, taggingCount: 1, open: 0, inProgress: 1, closed: 0 }
-      },
-      totalEstate: { uniqueVol: '14 unit', exposurePct: 2.9, taggingCount: 15 }
-    },
-    'tph_bermasalah': {
-      id: 'tph_bermasalah',
-      problemCategory: 'TPH Bermasalah',
-      basis: 'infrastruktur',
-      measurementUnit: 'unit',
-      denominatorType: 'total_tph_assets',
-      aggregationRule: 'unique_asset_id',
-      businessCriticality: 'medium',
-      slaDays: 7,
-      warningThreshold: 2.0,
-      criticalThreshold: 3.5,
-      priorityTier: 'P3',
-      defaultActionPlan: 'Semprot TPH',
-      divisions: {
-        'DIVISI 1': { uniqueVol: '2 unit', exposurePct: 2.5, taggingCount: 3, open: 1, inProgress: 1, closed: 0 },
-        'DIVISI 2': { uniqueVol: '3 unit', exposurePct: 3.3, taggingCount: 4, open: 2, inProgress: 1, closed: 0 },
-        'DIVISI 3': { uniqueVol: '2 unit', exposurePct: 2.6, taggingCount: 2, open: 1, inProgress: 0, closed: 1 },
-        'DIVISI 5': { uniqueVol: '1 unit', exposurePct: 2.0, taggingCount: 1, open: 0, inProgress: 1, closed: 0 },
-        'DIVISI 6': { uniqueVol: '1 unit', exposurePct: 2.5, taggingCount: 1, open: 1, inProgress: 0, closed: 0 }
-      },
-      totalEstate: { uniqueVol: '9 unit', exposurePct: 2.8, taggingCount: 11 }
+      measurementUnit: 'Unit',
+      timeframe: 'Short Term',
+      sensitivity: 'Major / Minor',
+      totalEstate: { uniqueVol: '6 Unit', exposurePct: 0.6, taggingCount: 1 }
     }
   };
 
@@ -1960,21 +1793,42 @@
     if (attTbody) {
       var list = sel.attentionActionPlans || [];
       if (list.length === 0) {
-        attTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94A3B8;padding:12px;">Tidak ada action plan aktif yang membutuhkan perhatian.</td></tr>';
+        attTbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94A3B8;padding:12px;">Tidak ada action plan aktif yang membutuhkan perhatian.</td></tr>';
       } else {
         attTbody.innerHTML = list.map(function (item) {
           var badgeCls = item.deadlineBucket === 'overdue' ? 'badge-status-overdue'
             : (item.deadlineBucket === 'due_soon' ? 'badge-status-due' : 'badge-data-simulasi');
-          return '<tr style="cursor:pointer;" onclick="window.SPT_APP.switchView(&quot;action&quot;)">' +
+          var pNum = item.matrixPriority || 4;
+          var pStyle = pNum === 1
+            ? 'background:#FEE2E2;color:#DC2626;border:1px solid #FCA5A5;'
+            : (pNum === 2 || pNum === 3
+              ? 'background:#FFEDD5;color:#C2410C;border:1px solid #FDBA74;'
+              : 'background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;');
+          return '<tr style="cursor:pointer;" onclick="window.SPT_APP.goToActionPlanWithFilters({ search: \'' + item.block + '\', openId: \'' + item.id + '\' })">' +
             '<td><strong>' + item.action + '</strong></td>' +
             '<td>' + item.block + '</td>' +
             '<td>' + item.pic + '</td>' +
             '<td><div class="tbl-progress-cell"><div class="tbl-prog-track"><div class="tbl-prog-fill bg-blue" style="width:' + item.progress + '%;"></div></div><span>' + item.progress + '%</span></div></td>' +
+            '<td style="text-align:center;"><span style="display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;' + pStyle + '">P' + pNum + '</span></td>' +
             '<td style="text-align:right;"><span class="' + badgeCls + '">' + item.deadlineLabel + '</span></td>' +
           '</tr>';
         }).join('');
       }
     }
+  }
+
+  function toggleActPrioInfo(e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    var pop = document.getElementById('actPrioInfoPopover');
+    if (!pop) return;
+    pop.style.display = (pop.style.display === 'none' || !pop.style.display) ? 'block' : 'none';
+  }
+
+  function toggleProdPrioInfo(e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    var pop = document.getElementById('prodPrioInfoPopover');
+    if (!pop) return;
+    pop.style.display = (pop.style.display === 'none' || !pop.style.display) ? 'block' : 'none';
   }
 
   // =========================================================================
@@ -2153,11 +2007,33 @@
     var curSelMonth = getSelectedProductionMonth(state.period);
     var isSelected = (m.month === curSelMonth.month);
 
-    if (elName) elName.textContent = m.fullName + ' ' + m.year;
+    if (elName) elName.textContent = m.fullName + ' ' + m.year + ' (YPH 12 Bln)';
     if (elBadge) {
       elBadge.textContent = isSelected ? 'Bulan dipilih' : 'Preview';
       elBadge.style.background = isSelected ? '#EFF6FF' : '#F1F5F9';
       elBadge.style.color = isSelected ? '#2563EB' : '#64748B';
+    }
+
+    var pSel = (window.SPT_SELECTORS && m.isActualFinal)
+      ? window.SPT_SELECTORS.getProductionSelectors(state.division, m.fullName + ' ' + m.year)
+      : (window.SPT_SELECTORS ? window.SPT_SELECTORS.getProductionSelectors(state.division, 'September 2026') : null);
+    var sum = pSel && pSel.summary ? pSel.summary : null;
+
+    if (sum && sum.rolling12mPotYph != null) {
+      var rPot = sum.rolling12mPotYph;
+      var rProj = m.isActualFinal ? sum.rolling12mProjYph : +((m.projectedTon / m.potentialTon) * rPot).toFixed(1);
+      var rAct = m.isActualFinal ? sum.rolling12mYph : null;
+      var rGap = (rAct != null) ? +(Math.max(0, rPot - rAct)).toFixed(1) : +(Math.max(0, rPot - rProj)).toFixed(1);
+
+      var actPctStr = rAct != null && rPot > 0 ? formatNum((rAct / rPot) * 100, 1) + '%' : '—';
+      var projPctStr = rPot > 0 ? formatNum((rProj / rPot) * 100, 1) + '%' : '—';
+      var gapPctStr = rPot > 0 ? formatNum((rGap / rPot) * 100, 1) + '%' : '—';
+
+      if (elAktual) elAktual.textContent = (m.isActualFinal && rAct != null) ? (formatNum(rAct, 1) + ' ton/ha · ' + actPctStr) : '— (Belum Final)';
+      if (elProyeksi) elProyeksi.textContent = formatNum(rProj, 1) + ' ton/ha · ' + projPctStr;
+      if (elPotensi) elPotensi.textContent = formatNum(rPot, 1) + ' ton/ha · 100,0%';
+      if (elGap) elGap.textContent = formatNum(rGap, 1) + ' ton/ha · ' + gapPctStr;
+      return;
     }
 
     var actPct = m.isActualFinal ? formatNum(m.actualTon / m.potentialTon * 100, 1) + '%' : '—';
@@ -2370,7 +2246,13 @@
       : null;
 
     var elHdrDate = document.getElementById('prodHeaderDateNote');
-    if (elHdrDate) elHdrDate.textContent = stats.monthLabel + ' · YPH Proxy Luas Total (areaHa)';
+    if (elHdrDate) {
+      var r12Yph = (prodSel && prodSel.summary) ? prodSel.summary.rolling12mYph : null;
+      var yph12Note = r12Yph != null
+        ? (' · YPH 12 Bln: ' + formatNum(r12Yph, 1) + ' ton/ha')
+        : '';
+      elHdrDate.textContent = stats.monthLabel + yph12Note + ' · Proxy areaHa';
+    }
 
     renderMonthlyProductionChart(periodStr, state.division);
 
@@ -2414,18 +2296,28 @@
     if (attTbody && prodSel) {
       var attBlocks = prodSel.attentionBlocks || [];
       if (attBlocks.length === 0) {
-        attTbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94A3B8;padding:12px;">Tidak ada blok membutuhkan perhatian.</td></tr>';
+        attTbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94A3B8;padding:12px;">Tidak ada blok membutuhkan perhatian.</td></tr>';
       } else {
         attTbody.innerHTML = attBlocks.map(function (b) {
-          var actTxt = b.actualPct != null ? (formatNum(b.actualPct, 1) + '%') : '—';
-          var projTxt = b.projPct != null ? (formatNum(b.projPct, 1) + '%') : '—';
-          var gapTxt = b.gapPct != null ? (formatNum(b.gapPct, 1) + '%') : '—';
+          var actYphTxt = b.rollingActualYph != null ? (formatNum(b.rollingActualYph, 1) + ' ton/ha') : '—';
+          var projYphTxt = b.rollingProjYph != null ? (formatNum(b.rollingProjYph, 1) + ' ton/ha') : '—';
+          var potYphTxt = b.rollingPotYph != null ? (formatNum(b.rollingPotYph, 1) + ' ton/ha') : '—';
+          var gapYphTxt = b.rollingGapYph != null ? ('-' + formatNum(b.rollingGapYph, 1) + ' ton/ha') : '—';
+          var actPctSub = b.rollingActualPct != null ? (' <span class="prod-sub-pct">(' + formatNum(b.rollingActualPct, 0) + '%)</span>') : '';
+          var gapPctSub = b.rollingGapPct != null ? (' <span class="prod-sub-pct">(' + formatNum(b.rollingGapPct, 1) + '%)</span>') : '';
+          var probCnt = b.activeProblems || 0;
+          var probBadge = probCnt > 0
+            ? ('<button type="button" class="prod-prob-pill" onclick="event.stopPropagation();window.SPT_APP.goToProblemTaggingWithFilters({ search: \'' + b.key + '\' })" title="Lihat temuan aktif pada blok ' + b.label + '">' + probCnt + ' temuan</button>')
+            : '<span class="prod-prob-pill-zero">0 temuan</span>';
+          var prioCls = b.priorityTier === 'P1' ? 'prod-prio-p1' : (b.priorityTier === 'P2' ? 'prod-prio-p2' : 'prod-div-pill');
+          var prioBadge = b.priorityLabel ? ('<span class="' + prioCls + '">' + b.priorityLabel + '</span>') : '';
           return '<tr style="cursor:pointer;" onclick="window.SPT_APP.selectBlock(&quot;TNKE&quot;, &quot;' + b.division.toUpperCase() + '&quot;, &quot;' + b.key + '&quot;)">' +
-            '<td><strong>' + b.label + '</strong> <span style="font-size:10.5px;color:#64748B;">(' + b.division + ')</span></td>' +
-            '<td style="text-align:right;">' + actTxt + '</td>' +
-            '<td style="text-align:right;color:#D97706;font-weight:600;">' + projTxt + '</td>' +
-            '<td style="text-align:right;color:#DC2626;font-weight:700;">' + gapTxt + '</td>' +
-            '<td style="text-align:center;"><strong style="color:#DC2626;">' + b.activeProblems + ' temuan</strong></td>' +
+            '<td><div class="prod-blk-cell"><strong>' + b.label + '</strong><span class="prod-div-pill">' + b.division + '</span>' + prioBadge + '</div></td>' +
+            '<td class="prod-num-cell">' + actYphTxt + actPctSub + '</td>' +
+            '<td class="prod-num-cell" style="color:#D97706;font-weight:600;">' + projYphTxt + '</td>' +
+            '<td class="prod-num-cell" style="color:#475569;">' + potYphTxt + '</td>' +
+            '<td class="prod-num-cell" style="color:#DC2626;font-weight:700;">' + gapYphTxt + gapPctSub + '</td>' +
+            '<td style="text-align:center;">' + probBadge + '</td>' +
           '</tr>';
         }).join('');
       }
@@ -2459,25 +2351,68 @@
     }
   }
 
+  function normalizeProblemCatKey(name) {
+    var s = String(name || '').toLowerCase().trim();
+    if (s === 'areal banjir' || s === 'areal banjir / tergenang') return 'areal banjir / tergenang';
+    if (s === 'semak di gawangan (bambu)' || s === 'semak gawangan bambu') return 'semak gawangan bambu';
+    if (s === 'semak di gawangan (pisang)' || s === 'semak gawangan pisang') return 'semak gawangan pisang';
+    return s;
+  }
+
+  function getGeoJsonSeverityByCategory() {
+    var result = {};
+    var geo = window.TNKE_PROBLEM_TAGS_GEOJSON;
+    if (!geo || !Array.isArray(geo.features)) return result;
+
+    var filters = (typeof getActiveDashboardFilters === 'function') ? getActiveDashboardFilters() : {};
+    var activeDiv = filters && filters.divisi && filters.divisi !== 'ALL' ? String(filters.divisi).toUpperCase().trim() : null;
+    var blockDivMap = {};
+    if (activeDiv && window.TNKEMaster && Array.isArray(window.TNKEMaster.ATTACHMENT_DATA)) {
+      window.TNKEMaster.ATTACHMENT_DATA.forEach(function (b) {
+        if (b && b.blok) blockDivMap[String(b.blok).toUpperCase().trim()] = String(b.divisi || '').toUpperCase().trim();
+      });
+    }
+
+    geo.features.forEach(function (f) {
+      var p = f && f.properties ? f.properties : {};
+      if (activeDiv && p.blok) {
+        var bDiv = blockDivMap[String(p.blok).toUpperCase().trim()];
+        if (bDiv && bDiv !== activeDiv) return;
+      }
+      var key = normalizeProblemCatKey(p.problem_normalized || p.problem);
+      if (!key) return;
+      if (!result[key]) result[key] = { count: 0, ringan: 0, sedang: 0, berat: 0 };
+      result[key].count += 1;
+      result[key].ringan += Number(p.ringan) || 0;
+      result[key].sedang += Number(p.sedang) || 0;
+      result[key].berat += Number(p.berat) || 0;
+    });
+    return result;
+  }
+
   function setProblemMeasurementBasis(basisKey) {
-    state.problemMeasurementBasis = basisKey;
-    var bases = ['luas', 'panjang', 'pokok', 'infrastruktur'];
+    state.problemDistributionTab = basisKey || 'tagging';
+    if (basisKey && basisKey !== 'tagging') {
+      state.problemMeasurementBasis = basisKey;
+    }
     var btnMap = {
+      tagging: 'btnBasisTagging',
       luas: 'btnBasisLuas',
-      panjang: 'btnBasisPanjang',
       pokok: 'btnBasisPokok',
       infrastruktur: 'btnBasisInfrastruktur'
     };
-    bases.forEach(function (b) {
+    Object.keys(btnMap).forEach(function (b) {
       var btn = document.getElementById(btnMap[b]);
       if (btn) {
-        if (b === basisKey) btn.classList.add('active');
+        if (b === state.problemDistributionTab) btn.classList.add('active');
         else btn.classList.remove('active');
       }
     });
 
     renderProblemRankingBars();
-    renderProblemHeatmapTable();
+    if (basisKey !== 'tagging') {
+      renderProblemHeatmapTable();
+    }
   }
 
   function getProblemCategoriesByBasis(basis) {
@@ -2502,25 +2437,101 @@
     var titleEl = document.getElementById('probRankingTitle');
     var scaleEl = document.getElementById('probScaleNote');
     var noteEl = document.getElementById('probRankingNote');
+    var sevLegEl = document.getElementById('probSeverityLegend');
     if (!container) return;
 
-    var basis = state.problemMeasurementBasis || 'luas';
+    var activeTab = state.problemDistributionTab || 'tagging';
+    var geoSev = getGeoJsonSeverityByCategory();
+
+    if (activeTab === 'tagging') {
+      if (sevLegEl) sevLegEl.style.display = 'none';
+      container.classList.add('prob-bars-two-col');
+
+      var sel = getActiveDashboardSelectors();
+      var totalProblems = sel && sel.problems ? sel.problems.total : 0;
+      var activeCats = (sel && sel.categories && Array.isArray(sel.categories.all)) ? sel.categories.all : [];
+      var masterCats = (window.TNKE_SPT_PROBLEM_MASTER_16 && Array.isArray(window.TNKE_SPT_PROBLEM_MASTER_16.categories))
+        ? window.TNKE_SPT_PROBLEM_MASTER_16.categories
+        : [];
+
+      var countMap = {};
+      activeCats.forEach(function (c) {
+        countMap[normalizeProblemCatKey(c.name)] = c;
+      });
+
+      var all16 = [];
+      if (masterCats.length > 0) {
+        masterCats.forEach(function (mc) {
+          var cname = mc.problemCategory || mc.name;
+          var key = normalizeProblemCatKey(cname);
+          var matched = countMap[key];
+          all16.push({
+            name: cname,
+            unit: mc.unit || '',
+            count: matched ? matched.count : 0,
+            pct: matched ? matched.pct : 0,
+            color: matched ? matched.color : '#CBD5E1'
+          });
+        });
+      } else {
+        all16 = activeCats.slice();
+      }
+      all16.sort(function (a, b) { return b.count - a.count || a.name.localeCompare(b.name); });
+
+      var maxCount = all16.reduce(function (m, c) { return Math.max(m, c.count || 0); }, 0);
+
+      if (titleEl) titleEl.textContent = '16 Kategori Resmi SPT (berdasarkan jumlah tagging)';
+      if (scaleEl) scaleEl.textContent = 'Total: ' + totalProblems + ' tagging';
+      if (noteEl) {
+        noteEl.textContent = 'Menampilkan seluruh 16 kategori resmi SPT. Klik kategori untuk melihat daftar temuan di Problem Tagging.';
+      }
+
+      var tagHtml = '';
+      all16.forEach(function (cat) {
+        var sharePct = totalProblems > 0 ? +((cat.count / totalProblems) * 100).toFixed(1) : 0;
+        var fillW = maxCount > 0 && cat.count > 0 ? Math.max(10, (cat.count / maxCount) * 100) : 0;
+        var g = geoSev[normalizeProblemCatKey(cat.name)];
+        var tt = cat.name + ': ' + cat.count + ' temuan (' + formatNum(sharePct, 1) + '%)';
+        if (g) {
+          tt += '\nMap GeoJSON (' + g.count + ' titik): Ringan ' + formatNum(g.ringan, 1) + ' ' + cat.unit +
+            ' · Sedang ' + formatNum(g.sedang, 1) + ' ' + cat.unit +
+            ' · Berat ' + formatNum(g.berat, 1) + ' ' + cat.unit;
+        }
+        var barBg = cat.count > 0 ? '#DC2626' : '#E2E8F0';
+        var catEsc = cat.name.replace(/'/g, "\\'");
+
+        tagHtml += '<div class="prob-bar-row" onclick="window.SPT_APP.goToProblemTaggingWithFilters({ category: \'' + catEsc + '\' })" title="' + tt.replace(/"/g, '&quot;') + '">';
+        tagHtml += '  <span class="prob-bar-cat-name">' + cat.name + '</span>';
+        tagHtml += '  <div class="prob-bar-track">';
+        if (fillW > 0) {
+          tagHtml += '    <div class="prob-bar-fill" style="width:' + fillW.toFixed(1) + '%;background:' + barBg + ';padding-right:4px;"></div>';
+        }
+        tagHtml += '    <span class="prob-bar-track-pct">' + formatNum(sharePct, 1) + '%</span>';
+        tagHtml += '  </div>';
+        tagHtml += '  <span class="prob-bar-vol-lbl">' + cat.count + ' tag</span>';
+        tagHtml += '</div>';
+      });
+      container.innerHTML = tagHtml;
+      return;
+    }
+
+    container.classList.remove('prob-bars-two-col');
+    if (sevLegEl) sevLegEl.style.display = 'inline-flex';
+
+    var basis = activeTab;
     var cats = getProblemCategoriesByBasis(basis);
 
     var titles = {
-      luas: 'Proporsi masalah berbasis luas (% dari total luas)',
-      panjang: 'Proporsi masalah berbasis panjang (% dari total panjang)',
-      pokok: 'Proporsi masalah berbasis populasi pokok (% dari total pokok)',
-      infrastruktur: 'Proporsi masalah berbasis unit infrastruktur (% dari total unit)'
+      luas: 'Proporsi masalah berbasis luas (% dari total Ha)',
+      pokok: 'Proporsi masalah berbasis populasi pokok (% dari total Pkk)',
+      infrastruktur: 'Proporsi masalah berbasis infrastruktur (% dari total Unit)'
     };
     var unitLabels = {
-      luas: 'ha',
-      panjang: 'm / km',
-      pokok: 'pokok',
-      infrastruktur: 'unit'
+      luas: 'Ha',
+      pokok: 'Pkk',
+      infrastruktur: 'Unit'
     };
 
-    // Calculate total problem volume for this measurement basis
     var totalBasisVol = 0;
     cats.forEach(function (c) {
       totalBasisVol += parseVolNum(c.totalEstate.uniqueVol);
@@ -2530,30 +2541,44 @@
     if (titleEl) titleEl.textContent = titles[basis] || titles.luas;
     if (scaleEl) scaleEl.textContent = 'Total: ' + formatNum(totalBasisVol, 1) + ' ' + (unitLabels[basis] || '') + ' (100%)';
     if (noteEl) {
-      noteEl.textContent = 'Persentase dihitung terhadap total akumulasi volume masalah pada satuan yang sama (total: ' +
-        formatNum(totalBasisVol, 1) + ' ' + (unitLabels[basis] || '') + ').';
+      noteEl.textContent = 'Batang terbagi menurut proporsi volume Ringan, Sedang, dan Berat dari data tagging peta pada kategori yang sama.';
     }
 
     var html = '';
     cats.forEach(function (cat) {
       var catVol = parseVolNum(cat.totalEstate.uniqueVol);
       var sharePct = totalBasisVol > 0 ? +((catVol / totalBasisVol) * 100).toFixed(1) : 0;
-      var fillW = Math.min(100, Math.max(6, sharePct));
+      var fillW = Math.min(82, Math.max(8, sharePct));
 
-      // Bar color sequential red
-      var barBg = '#B91C1C';
-      if (sharePct < 15.0) barBg = '#FECACA';
-      else if (sharePct < 25.0) barBg = '#FCA5A5';
-      else if (sharePct < 35.0) barBg = '#EF4444';
+      var g = geoSev[normalizeProblemCatKey(cat.problemCategory)];
+      var sevTotal = g ? (g.ringan + g.sedang + g.berat) : 0;
+      var rPct = sevTotal > 0 ? (g.ringan / sevTotal) * 100 : 0;
+      var sPct = sevTotal > 0 ? (g.sedang / sevTotal) * 100 : 0;
+      var bPct = sevTotal > 0 ? (g.berat / sevTotal) * 100 : 100;
 
-      var barTextColor = (sharePct >= 20.0) ? '#FFFFFF' : '#991B1B';
+      var unitTxt = cat.measurementUnit || unitLabels[basis] || '';
+      var tt = cat.problemCategory + ' — Total: ' + cat.totalEstate.uniqueVol + ' (' + formatNum(sharePct, 1) + '%)';
+      if (g && sevTotal > 0) {
+        tt += '\nTagging Map (' + g.count + ' titik):' +
+          ' Ringan ' + formatNum(g.ringan, 1) + ' ' + unitTxt + ' (' + formatNum(rPct, 0) + '%)' +
+          ' · Sedang ' + formatNum(g.sedang, 1) + ' ' + unitTxt + ' (' + formatNum(sPct, 0) + '%)' +
+          ' · Berat ' + formatNum(g.berat, 1) + ' ' + unitTxt + ' (' + formatNum(bPct, 0) + '%)';
+      }
 
-      html += '<div class="prob-bar-row" onclick="window.SPT_APP.goToProblemTaggingWithFilters({ category: \'' + cat.problemCategory + '\' })" title="Klik untuk drill-down ke Problem Tagging">';
+      var catEsc = cat.problemCategory.replace(/'/g, "\\'");
+      html += '<div class="prob-bar-row" onclick="window.SPT_APP.goToProblemTaggingWithFilters({ category: \'' + catEsc + '\' })" title="' + tt.replace(/"/g, '&quot;') + '">';
       html += '  <span class="prob-bar-cat-name">' + cat.problemCategory + '</span>';
       html += '  <div class="prob-bar-track">';
-      html += '    <div class="prob-bar-fill" style="width:' + fillW.toFixed(1) + '%;background:' + barBg + ';color:' + barTextColor + ';">';
-      html += '      <span>' + formatNum(sharePct, 1) + '%</span>';
+      html += '    <div class="prob-bar-stacked-group" style="width:' + fillW.toFixed(1) + '%;">';
+      if (sevTotal > 0) {
+        if (rPct > 0) html += '<div class="prob-bar-seg" style="width:' + rPct.toFixed(1) + '%;background:#FBBF24;"></div>';
+        if (sPct > 0) html += '<div class="prob-bar-seg" style="width:' + sPct.toFixed(1) + '%;background:#F97316;"></div>';
+        if (bPct > 0) html += '<div class="prob-bar-seg" style="width:' + bPct.toFixed(1) + '%;background:#DC2626;"></div>';
+      } else {
+        html += '<div class="prob-bar-seg" style="width:100%;background:#DC2626;"></div>';
+      }
       html += '    </div>';
+      html += '    <span class="prob-bar-track-pct">' + formatNum(sharePct, 1) + '%</span>';
       html += '  </div>';
       html += '  <span class="prob-bar-vol-lbl">' + cat.totalEstate.uniqueVol + '</span>';
       html += '</div>';
@@ -2712,7 +2737,7 @@
       matrix[cat.id] = {};
 
       divisions.forEach(function (divName) {
-        var dInfo = cat.divisions[divName] || { uniqueVol: '0', exposurePct: 0.0, taggingCount: 0, open: 0, inProgress: 0, closed: 0 };
+        var dInfo = (cat.divisions && cat.divisions[divName]) || { uniqueVol: '0', exposurePct: 0.0, taggingCount: 0, open: 0, inProgress: 0, closed: 0 };
         var rawVol = dInfo.uniqueVol || '0';
         var numVol = parseVolNum(rawVol);
 
@@ -2839,7 +2864,7 @@
     if (!tt || !cat) return;
 
     mode = mode || state.problemHeatmapMode || 'problem';
-    var dInfo = cat.divisions[divName] || { uniqueVol: rawVol || '0', exposurePct: 0.0, taggingCount: 0, open: 0, inProgress: 0, closed: 0 };
+    var dInfo = (cat.divisions && cat.divisions[divName]) || { uniqueVol: rawVol || '0', exposurePct: 0.0, taggingCount: 0, open: 0, inProgress: 0, closed: 0 };
     if (!rawVol) rawVol = dInfo.uniqueVol;
 
     var basisNames = {
@@ -3177,12 +3202,12 @@
       var elTotal = document.getElementById('probStatusTotal');
       if (elTotal) elTotal.textContent = String(pr.total);
       var elOpenNote = document.getElementById('probStatusOpenNote');
-      if (elOpenNote) elOpenNote.textContent = pr.open + ' terbuka (Belum ada AP + AP belum selesai)';
+      if (elOpenNote) elOpenNote.textContent = pr.open + ' terbuka';
 
       var statusSlices = [
         { label: 'Belum ada Action Plan', value: pr.withoutAp, color: '#DC2626' },
-        { label: 'Ada Action Plan · Belum selesai', value: pr.incompleteAp, color: '#E9A11B' },
-        { label: 'Ada Action Plan · Selesai', value: pr.completedAp, color: '#059669' }
+        { label: 'Ada AP · Belum selesai', value: pr.incompleteAp, color: '#E9A11B' },
+        { label: 'Ada AP · Selesai', value: pr.completedAp, color: '#059669' }
       ];
       renderSimpleDonutSvg(document.getElementById('probStatusDonutSvg'), statusSlices);
 
@@ -3190,59 +3215,21 @@
       if (statusLeg) {
         statusLeg.innerHTML = statusSlices.map(function (s) {
           var pctStr = pr.total > 0 ? (formatNum((s.value / pr.total) * 100, 1) + '%') : '—';
-          return '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:8px 10px;">' +
-            '<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#475569;font-weight:600;">' +
-              '<span style="width:9px;height:9px;border-radius:50%;background:' + s.color + ';flex-shrink:0;"></span>' +
-              '<span>' + s.label + '</span>' +
+          return '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:7px;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+            '<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#334155;font-weight:600;min-width:0;">' +
+              '<span style="width:8px;height:8px;border-radius:50%;background:' + s.color + ';flex-shrink:0;"></span>' +
+              '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + s.label + '</span>' +
             '</div>' +
-            '<div style="margin-top:4px;display:flex;align-items:baseline;gap:6px;">' +
-              '<strong style="font-size:18px;color:' + s.color + ';">' + s.value + '</strong>' +
-              '<span style="font-size:11px;color:#64748B;">(' + pctStr + ')</span>' +
+            '<div style="display:flex;align-items:baseline;gap:5px;flex-shrink:0;">' +
+              '<strong style="font-size:15px;color:' + s.color + ';">' + s.value + '</strong>' +
+              '<span style="font-size:10.5px;color:#64748B;">(' + pctStr + ')</span>' +
             '</div>' +
           '</div>';
         }).join('');
       }
-
-      // Container 2 Left: Jumlah Tagging per Kategori
-      var catTotalEl = document.getElementById('probCatTotal');
-      if (catTotalEl) catTotalEl.textContent = String(pr.total);
-
-      var cats = sel.categories.grouped || [];
-      var catSlices = cats.map(function (c) {
-        var tt = c.name + ': ' + c.count + ' (' + (c.pct != null ? formatNum(c.pct, 1) + '%' : '—') + ')';
-        if (c.children && c.children.length > 0) {
-          tt += ' — terdiri dari: ' + c.children.map(function (ch) { return ch.name + ' (' + ch.count + ')'; }).join(', ');
-        }
-        return { label: c.name, value: c.count, color: c.color, tooltip: tt, children: c.children };
-      });
-      renderSimpleDonutSvg(document.getElementById('probCatDonutSvg'), catSlices);
-
-      var catLegBody = document.getElementById('probCatLegendBody');
-      if (catLegBody) {
-        if (catSlices.length === 0) {
-          catLegBody.innerHTML = '<tr><td style="color:#94A3B8;font-size:11px;">Belum ada temuan.</td></tr>';
-        } else {
-          catLegBody.innerHTML = catSlices.map(function (c) {
-            var pctStr = c.value > 0 && pr.total > 0 ? (formatNum((c.value / pr.total) * 100, 1) + '%') : '—';
-            return '<tr title="' + c.tooltip + '">' +
-              '<td style="text-align:left;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + c.color + ';margin-right:6px;"></span><strong>' + c.label + '</strong></td>' +
-              '<td style="text-align:right;font-weight:700;">' + c.value + '</td>' +
-              '<td style="text-align:right;color:#64748B;">' + pctStr + '</td>' +
-            '</tr>';
-          }).join('');
-        }
-      }
-
-      var lainnyaItem = cats.find(function (c) { return c.key === 'lainnya' && c.children; });
-      var lainnyaNote = document.getElementById('probCatLainnyaNote');
-      if (lainnyaNote) {
-        lainnyaNote.textContent = lainnyaItem
-          ? ('Lainnya mencakup: ' + lainnyaItem.children.map(function (ch) { return ch.name + ' (' + ch.count + ')'; }).join(', '))
-          : 'Semua kategori tagging pada scope aktif ditampilkan langsung.';
-      }
     }
 
-    // Container 2 Right: Preserve existing Proporsi Masalah (16 categories & union polygon)
+    // Right Column: Unified Distribusi Kategori Problem (Jumlah Tagging default + 4 unit bases with stacked R/S/B)
     renderProblemRankingBars();
   }
 
@@ -7806,19 +7793,47 @@
     }
   }
   function focusBlockOnProblemMap(divisi, blok, bounds) {
-    state.focusedBlock = blok;
-    state.problemFilterBlock = blok;
+    var normDiv = divisi ? String(divisi).toUpperCase().trim() : '';
+    var normBlok = blok ? String(blok).toUpperCase().trim() : '';
+    state.focusedBlock = normBlok;
+    state.problemFilterBlock = normBlok;
+
+    if (normDiv) {
+      var dSel = document.getElementById('divisionFilter');
+      if (dSel && dSel.value !== normDiv) {
+        dSel.value = normDiv;
+        state.division = normDiv;
+      }
+    }
+    var bSel = document.getElementById('blockFilter');
+    if (bSel && normBlok) {
+      bSel.value = normBlok;
+      state.block = normBlok;
+    }
+
+    if (typeof switchView === 'function') {
+      switchView('map');
+    }
+
     var blkSelect = document.getElementById('hudFilterBlock');
-    if (blkSelect) blkSelect.value = blok;
+    if (blkSelect && normBlok) blkSelect.value = normBlok;
     var locText = document.getElementById('hudProblemLocationText');
     if (locText) {
-      locText.textContent = 'Estate SKDE · ' + divisi + ' · Blok ' + blok;
+      locText.textContent = 'Estate TNKE · ' + (normDiv || 'Semua Divisi') + ' · Blok ' + normBlok;
     }
-    if (state.mapProblem && bounds) {
-      state.mapProblem.fitBounds(bounds, { maxZoom: 16, padding: [30, 30] });
-    }
-    updateProblemMapSemanticZoom();
-    showToast('Fokus Blok ' + blok + ' · Memuat titik temuan masalah');
+
+    setTimeout(function () {
+      if (normDiv && normBlok && typeof selectBlock === 'function') {
+        selectBlock('TNKE', normDiv, normBlok);
+      }
+      if (state.mapProblem && bounds) {
+        state.mapProblem.fitBounds(bounds, { maxZoom: 16, padding: [30, 30] });
+      }
+      if (typeof updateProblemMapSemanticZoom === 'function') {
+        updateProblemMapSemanticZoom();
+      }
+    }, 120);
+    showToast('Fokus Blok ' + normBlok + ' · Menampilkan lokasi di Peta');
   }
   // =========================================================================
   // SIMULASI TAMBAH TEMUAN MANUAL & MODAL WORKFLOW
@@ -8405,6 +8420,8 @@
     renderActionPlanDashboardDetail: renderActionPlanDashboardDetail,
     switchProbTab: switchProbTab,
     setProblemMeasurementBasis: setProblemMeasurementBasis,
+    toggleActPrioInfo: toggleActPrioInfo,
+    toggleProdPrioInfo: toggleProdPrioInfo,
     renderProblemDashboardDetail: renderProblemDashboardDetail,
     switchMapMode: switchMapMode,
     setBasemapLayer: setBasemapLayer,

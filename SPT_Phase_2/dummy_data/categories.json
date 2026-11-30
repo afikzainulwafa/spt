@@ -1,0 +1,97 @@
+[
+  {
+    "id": "C01",
+    "name": "Jembatan / Box Culvert",
+    "unit": "unit",
+    "action": "Perbaikan Jembatan",
+    "action_unit": "unit",
+    "provisional": true
+  },
+  {
+    "id": "C02",
+    "name": "Areal Banjir / Tergenang",
+    "unit": "ha",
+    "action": "Cuci Parit",
+    "action_unit": "m",
+    "provisional": true
+  },
+  {
+    "id": "C03",
+    "name": "HPT",
+    "unit": "pokok",
+    "action": "Pengendalian HPT",
+    "action_unit": "pokok",
+    "provisional": true
+  },
+  {
+    "id": "C04",
+    "name": "Jalan Rusak",
+    "unit": "m",
+    "action": "Perbaikan Jalan",
+    "action_unit": "m",
+    "provisional": true
+  },
+  {
+    "id": "C05",
+    "name": "Pusingan Panen",
+    "unit": "ha",
+    "action": "Perbaikan Pusingan Panen",
+    "action_unit": "ha",
+    "provisional": true
+  },
+  {
+    "id": "C06",
+    "name": "Kategori master existing 06 (mapping pending)",
+    "provisional": true
+  },
+  {
+    "id": "C07",
+    "name": "Kategori master existing 07 (mapping pending)",
+    "provisional": true
+  },
+  {
+    "id": "C08",
+    "name": "Kategori master existing 08 (mapping pending)",
+    "provisional": true
+  },
+  {
+    "id": "C09",
+    "name": "Kategori master existing 09 (mapping pending)",
+    "provisional": true
+  },
+  {
+    "id": "C10",
+    "name": "Kategori master existing 10 (mapping pending)",
+    "provisional": true
+  },
+  {
+    "id": "C11",
+    "name": "Kategori master existing 11 (mapping pending)",
+    "provisional": true
+  },
+  {
+    "id": "C12",
+    "name": "Kategori master existing 12 (mapping pending)",
+    "provisional": true
+  },
+  {
+    "id": "C13",
+    "name": "Kategori master existing 13 (mapping pending)",
+    "provisional": true
+  },
+  {
+    "id": "C14",
+    "name": "Kategori master existing 14 (mapping pending)",
+    "provisional": true
+  },
+  {
+    "id": "C15",
+    "name": "Kategori master existing 15 (mapping pending)",
+    "provisional": true
+  },
+  {
+    "id": "C16",
+    "name": "Kategori master existing 16 (mapping pending)",
+    "provisional": true
+  }
+]

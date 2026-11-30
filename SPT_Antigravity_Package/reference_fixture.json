@@ -1,0 +1,68 @@
+{
+  "note": "Illustrative reference only; not production data. Confirm target, deadline and closure rules.",
+  "scope": {
+    "estate": "TNKE",
+    "division": "DIVISI 2",
+    "period": "2026-09",
+    "evaluation_cutoff": "2026-09-30"
+  },
+  "observation": {
+    "cycle_start": "2026-09-01",
+    "cycle_end": "2026-10-20",
+    "eligible_area_ha": 854.0,
+    "unique_observed_ha": 449.7,
+    "target_percent_example": 60,
+    "remaining_operational_days_example": 17,
+    "activities_ha": {
+      "IPD Panen": 234.8,
+      "Pengancakan": 153.7,
+      "Blok Checklist": 136.6,
+      "Inspeksi Upkeep": 102.5,
+      "Inspeksi Pemupukan": 70.0
+    },
+    "weekly_actual_cumulative_ha": [
+      98.9,
+      206.9,
+      319.3,
+      449.7,
+      null,
+      null,
+      null
+    ]
+  },
+  "problem_status": {
+    "without_ap": 4,
+    "with_incomplete_ap": 10,
+    "with_completed_ap": 28
+  },
+  "action_plan_stages": {
+    "scheduled": 4,
+    "in_progress": 6,
+    "completed": 28
+  },
+  "active_deadline_status": {
+    "safe": 6,
+    "due_soon": 3,
+    "overdue": 1
+  },
+  "production_monthly_achievement_percent": {
+    "actual": 79.5,
+    "projection": 89.1,
+    "potential": 100
+  },
+  "expected": {
+    "total_findings": 42,
+    "open_problems": 14,
+    "open_percent_rounded": 33.3,
+    "total_ap": 38,
+    "active_ap": 10,
+    "completed_ap_percent_rounded": 73.7,
+    "observation_percent_rounded": 52.7,
+    "activity_sum_ha": 697.6,
+    "target_ha": 512.4,
+    "shortfall_ha": 62.7,
+    "remaining_ha": 404.3,
+    "required_ha_per_day_rounded": 23.8,
+    "projected_gap_percentage_points": 10.9
+  }
+}

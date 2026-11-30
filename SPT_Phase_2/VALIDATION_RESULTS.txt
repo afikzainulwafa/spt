@@ -1,0 +1,3 @@
+PASS: record counts, foreign keys, status and deadline totals, division 2, sampling, production keys and split files
+Monthly {'actual_t': 1.42, 'projection_t': 1.54, 'potential_t': 1.65}
+Rolling 12 months {'actual_t': 16.85, 'projection_t': 18.34, 'potential_t': 19.65}

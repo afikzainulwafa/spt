@@ -1,0 +1,765 @@
+[
+  {
+    "id": "D1-01",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 44.1,
+    "synthetic": true
+  },
+  {
+    "id": "D1-02",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 36.0,
+    "synthetic": true
+  },
+  {
+    "id": "D1-03",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 45.0,
+    "synthetic": true
+  },
+  {
+    "id": "D1-04",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 41.8,
+    "synthetic": true
+  },
+  {
+    "id": "D1-05",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 41.2,
+    "synthetic": true
+  },
+  {
+    "id": "D1-06",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 50.9,
+    "synthetic": true
+  },
+  {
+    "id": "D1-07",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 37.9,
+    "synthetic": true
+  },
+  {
+    "id": "D1-08",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 37.0,
+    "synthetic": true
+  },
+  {
+    "id": "D1-09",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 44.0,
+    "synthetic": true
+  },
+  {
+    "id": "D1-10",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 37.2,
+    "synthetic": true
+  },
+  {
+    "id": "D1-11",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 36.0,
+    "synthetic": true
+  },
+  {
+    "id": "D1-12",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 39.0,
+    "synthetic": true
+  },
+  {
+    "id": "D1-13",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 43.0,
+    "synthetic": true
+  },
+  {
+    "id": "D1-14",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 34.3,
+    "synthetic": true
+  },
+  {
+    "id": "D1-15",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 41.4,
+    "synthetic": true
+  },
+  {
+    "id": "D1-16",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 49.6,
+    "synthetic": true
+  },
+  {
+    "id": "D1-17",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 46.7,
+    "synthetic": true
+  },
+  {
+    "id": "D1-18",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 39.1,
+    "synthetic": true
+  },
+  {
+    "id": "D1-19",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 44.9,
+    "synthetic": true
+  },
+  {
+    "id": "D1-20",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 49.4,
+    "synthetic": true
+  },
+  {
+    "id": "D1-21",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 35.9,
+    "synthetic": true
+  },
+  {
+    "id": "D1-22",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 40.6,
+    "synthetic": true
+  },
+  {
+    "id": "D1-23",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 47.6,
+    "synthetic": true
+  },
+  {
+    "id": "D1-24",
+    "division": 1,
+    "estate": "TNKE",
+    "area_ha": 38.2,
+    "synthetic": true
+  },
+  {
+    "id": "D2-01",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 46.7,
+    "synthetic": true
+  },
+  {
+    "id": "D2-02",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 39.8,
+    "synthetic": true
+  },
+  {
+    "id": "D2-03",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 39.2,
+    "synthetic": true
+  },
+  {
+    "id": "D2-04",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 50.9,
+    "synthetic": true
+  },
+  {
+    "id": "D2-05",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 36.8,
+    "synthetic": true
+  },
+  {
+    "id": "D2-06",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 47.6,
+    "synthetic": true
+  },
+  {
+    "id": "D2-07",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 37.4,
+    "synthetic": true
+  },
+  {
+    "id": "D2-08",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 49.3,
+    "synthetic": true
+  },
+  {
+    "id": "D2-09",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 45.9,
+    "synthetic": true
+  },
+  {
+    "id": "D2-10",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 50.8,
+    "synthetic": true
+  },
+  {
+    "id": "D2-11",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 44.9,
+    "synthetic": true
+  },
+  {
+    "id": "D2-12",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 37.5,
+    "synthetic": true
+  },
+  {
+    "id": "D2-13",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 32.2,
+    "synthetic": true
+  },
+  {
+    "id": "D2-14",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 37.6,
+    "synthetic": true
+  },
+  {
+    "id": "D2-15",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 49.7,
+    "synthetic": true
+  },
+  {
+    "id": "D2-16",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 48.4,
+    "synthetic": true
+  },
+  {
+    "id": "D2-17",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 43.5,
+    "synthetic": true
+  },
+  {
+    "id": "D2-18",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 50.4,
+    "synthetic": true
+  },
+  {
+    "id": "D2-19",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 50.8,
+    "synthetic": true
+  },
+  {
+    "id": "D2-20",
+    "division": 2,
+    "estate": "TNKE",
+    "area_ha": 33.0,
+    "synthetic": true
+  },
+  {
+    "id": "D3-01",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 39.2,
+    "synthetic": true
+  },
+  {
+    "id": "D3-02",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 45.2,
+    "synthetic": true
+  },
+  {
+    "id": "D3-03",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 34.2,
+    "synthetic": true
+  },
+  {
+    "id": "D3-04",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 38.6,
+    "synthetic": true
+  },
+  {
+    "id": "D3-05",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 34.2,
+    "synthetic": true
+  },
+  {
+    "id": "D3-06",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 47.7,
+    "synthetic": true
+  },
+  {
+    "id": "D3-07",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 49.7,
+    "synthetic": true
+  },
+  {
+    "id": "D3-08",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 50.3,
+    "synthetic": true
+  },
+  {
+    "id": "D3-09",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 37.9,
+    "synthetic": true
+  },
+  {
+    "id": "D3-10",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 36.3,
+    "synthetic": true
+  },
+  {
+    "id": "D3-11",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 50.1,
+    "synthetic": true
+  },
+  {
+    "id": "D3-12",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 47.7,
+    "synthetic": true
+  },
+  {
+    "id": "D3-13",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 48.8,
+    "synthetic": true
+  },
+  {
+    "id": "D3-14",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 45.3,
+    "synthetic": true
+  },
+  {
+    "id": "D3-15",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 37.8,
+    "synthetic": true
+  },
+  {
+    "id": "D3-16",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 33.4,
+    "synthetic": true
+  },
+  {
+    "id": "D3-17",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 36.3,
+    "synthetic": true
+  },
+  {
+    "id": "D3-18",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 43.8,
+    "synthetic": true
+  },
+  {
+    "id": "D3-19",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 47.6,
+    "synthetic": true
+  },
+  {
+    "id": "D3-20",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 47.3,
+    "synthetic": true
+  },
+  {
+    "id": "D3-21",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 49.2,
+    "synthetic": true
+  },
+  {
+    "id": "D3-22",
+    "division": 3,
+    "estate": "TNKE",
+    "area_ha": 46.5,
+    "synthetic": true
+  },
+  {
+    "id": "D5-01",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 48.7,
+    "synthetic": true
+  },
+  {
+    "id": "D5-02",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 36.4,
+    "synthetic": true
+  },
+  {
+    "id": "D5-03",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 39.8,
+    "synthetic": true
+  },
+  {
+    "id": "D5-04",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 43.5,
+    "synthetic": true
+  },
+  {
+    "id": "D5-05",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 49.8,
+    "synthetic": true
+  },
+  {
+    "id": "D5-06",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 48.1,
+    "synthetic": true
+  },
+  {
+    "id": "D5-07",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 35.6,
+    "synthetic": true
+  },
+  {
+    "id": "D5-08",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 39.3,
+    "synthetic": true
+  },
+  {
+    "id": "D5-09",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 33.4,
+    "synthetic": true
+  },
+  {
+    "id": "D5-10",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 33.3,
+    "synthetic": true
+  },
+  {
+    "id": "D5-11",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 51.0,
+    "synthetic": true
+  },
+  {
+    "id": "D5-12",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 39.2,
+    "synthetic": true
+  },
+  {
+    "id": "D5-13",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 47.6,
+    "synthetic": true
+  },
+  {
+    "id": "D5-14",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 45.5,
+    "synthetic": true
+  },
+  {
+    "id": "D5-15",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 39.3,
+    "synthetic": true
+  },
+  {
+    "id": "D5-16",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 47.4,
+    "synthetic": true
+  },
+  {
+    "id": "D5-17",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 42.3,
+    "synthetic": true
+  },
+  {
+    "id": "D5-18",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 39.2,
+    "synthetic": true
+  },
+  {
+    "id": "D5-19",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 33.4,
+    "synthetic": true
+  },
+  {
+    "id": "D5-20",
+    "division": 5,
+    "estate": "TNKE",
+    "area_ha": 35.4,
+    "synthetic": true
+  },
+  {
+    "id": "D6-01",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 44.1,
+    "synthetic": true
+  },
+  {
+    "id": "D6-02",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 41.9,
+    "synthetic": true
+  },
+  {
+    "id": "D6-03",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 37.2,
+    "synthetic": true
+  },
+  {
+    "id": "D6-04",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 33.2,
+    "synthetic": true
+  },
+  {
+    "id": "D6-05",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 40.5,
+    "synthetic": true
+  },
+  {
+    "id": "D6-06",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 43.4,
+    "synthetic": true
+  },
+  {
+    "id": "D6-07",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 40.4,
+    "synthetic": true
+  },
+  {
+    "id": "D6-08",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 38.0,
+    "synthetic": true
+  },
+  {
+    "id": "D6-09",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 50.9,
+    "synthetic": true
+  },
+  {
+    "id": "D6-10",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 49.6,
+    "synthetic": true
+  },
+  {
+    "id": "D6-11",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 43.2,
+    "synthetic": true
+  },
+  {
+    "id": "D6-12",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 43.8,
+    "synthetic": true
+  },
+  {
+    "id": "D6-13",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 50.9,
+    "synthetic": true
+  },
+  {
+    "id": "D6-14",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 37.7,
+    "synthetic": true
+  },
+  {
+    "id": "D6-15",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 45.6,
+    "synthetic": true
+  },
+  {
+    "id": "D6-16",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 45.5,
+    "synthetic": true
+  },
+  {
+    "id": "D6-17",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 47.0,
+    "synthetic": true
+  },
+  {
+    "id": "D6-18",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 45.4,
+    "synthetic": true
+  },
+  {
+    "id": "D6-19",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 45.4,
+    "synthetic": true
+  },
+  {
+    "id": "D6-20",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 32.3,
+    "synthetic": true
+  },
+  {
+    "id": "D6-21",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 49.4,
+    "synthetic": true
+  },
+  {
+    "id": "D6-22",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 38.1,
+    "synthetic": true
+  },
+  {
+    "id": "D6-23",
+    "division": 6,
+    "estate": "TNKE",
+    "area_ha": 39.6,
+    "synthetic": true
+  }
+]

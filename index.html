@@ -450,7 +450,7 @@
                   <div class="obs-weekly-legend" style="display:flex;justify-content:center;gap:16px;font-size:11px;color:#64748B;margin-top:4px;">
                     <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:12px;height:2.5px;background:#94A3B8;display:inline-block;"></i> Target</span>
                     <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:12px;height:2.5px;background:#0D9488;display:inline-block;"></i> Aktual</span>
-                    <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:12px;height:0;border-top:2px dashed #0D9488;display:inline-block;"></i> Laju kebutuhan (putus-putus)</span>
+                    <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:12px;height:0;border-top:2px dashed #0D9488;display:inline-block;"></i> Proyeksi laju coverage</span>
                   </div>
                 </div>
                 <div class="obs-pacing-bar" style="margin-top:8px;padding:7px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:7px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -485,70 +485,51 @@
               </div>
             </div>
 
-            <!-- CONTAINER 1: STATUS PENYELESAIAN PROBLEM -->
-            <div class="prob-panel-card" style="margin-bottom:10px;padding:10px 14px;">
-              <div class="prob-panel-hdr" style="margin-bottom:6px;">
-                <h3 class="prob-panel-title">Status Penyelesaian Problem</h3>
-                <span class="prob-panel-scale-note" id="probStatusOpenNote">14 terbuka (Belum ada Action Plan + Action Plan belum selesai)</span>
-              </div>
-              <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;">
-                <div class="donut-chart-box" style="width:128px;height:128px;">
-                  <svg viewBox="0 0 160 160" class="activity-donut-svg" id="probStatusDonutSvg"></svg>
-                  <div class="donut-center-metric">
-                    <strong class="donut-center-ha" id="probStatusTotal" style="font-size:18px;">42</strong>
-                    <span class="donut-center-lbl" style="font-size:9.5px;">Total temuan</span>
-                  </div>
+            <!-- TWO-COLUMN LAYOUT: LEFT = STATUS PENYELESAIAN (VERTICAL), RIGHT = DISTRIBUSI KATEGORI (UNIFIED TABS) -->
+            <div class="prob-two-col-grid">
+              <!-- LEFT COLUMN: STATUS PENYELESAIAN PROBLEM -->
+              <div class="prob-panel-card prob-status-col">
+                <div class="prob-panel-hdr" style="height:auto;margin-bottom:6px;flex-wrap:wrap;gap:4px;">
+                  <h3 class="prob-panel-title">Status Penyelesaian Problem</h3>
+                  <span class="prob-panel-scale-note" id="probStatusOpenNote">14 terbuka</span>
                 </div>
-                <div id="probStatusLegend" style="flex:1;min-width:240px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;"></div>
-              </div>
-            </div>
-
-            <!-- CONTAINER 2: DISTRIBUSI KATEGORI PROBLEM (JUMLAH TAGGING + PROPORSI MASALAH EXISTING) -->
-            <div class="prob-panel-card" style="padding:10px 14px;">
-              <div class="prob-panel-hdr" style="margin-bottom:8px;flex-wrap:wrap;gap:8px;">
-                <h3 class="prob-panel-title">Distribusi Kategori Problem</h3>
-                <div class="prob-segmented-group">
-                  <button type="button" class="btn-prob-basis active" id="btnBasisLuas" onclick="window.SPT_APP.setProblemMeasurementBasis('luas')">Luas &middot; ha</button>
-                  <button type="button" class="btn-prob-basis" id="btnBasisPanjang" onclick="window.SPT_APP.setProblemMeasurementBasis('panjang')">Panjang &middot; m/km</button>
-                  <button type="button" class="btn-prob-basis" id="btnBasisPokok" onclick="window.SPT_APP.setProblemMeasurementBasis('pokok')">Pokok</button>
-                  <button type="button" class="btn-prob-basis" id="btnBasisInfrastruktur" onclick="window.SPT_APP.setProblemMeasurementBasis('infrastruktur')">Infrastruktur &middot; unit</button>
-                </div>
-              </div>
-
-              <div class="prob-panels-grid">
-                <!-- LEFT: DONUT JUMLAH TAGGING PER KATEGORI -->
-                <div style="border:1px solid #E2E8F0;border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;justify-content:space-between;">
-                  <div class="prob-panel-hdr" style="margin-bottom:4px;">
-                    <h4 class="prob-panel-title" style="font-size:12.5px;">Jumlah Tagging</h4>
-                    <span class="prob-panel-scale-note">Berdasarkan jumlah titik</span>
-                  </div>
-                  <div class="obs-donut-and-legend-wrap">
-                    <div class="donut-chart-box" style="width:126px;height:126px;">
-                      <svg viewBox="0 0 160 160" class="activity-donut-svg" id="probCatDonutSvg"></svg>
-                      <div class="donut-center-metric">
-                        <strong class="donut-center-ha" id="probCatTotal" style="font-size:18px;">42</strong>
-                        <span class="donut-center-lbl" style="font-size:9.5px;">Tagging</span>
-                      </div>
-                    </div>
-                    <div class="donut-legend-box">
-                      <table class="donut-legend-table">
-                        <tbody id="probCatLegendBody"></tbody>
-                      </table>
+                <div class="prob-status-vertical-body">
+                  <div class="donut-chart-box" style="width:118px;height:118px;margin:2px auto 8px;">
+                    <svg viewBox="0 0 160 160" class="activity-donut-svg" id="probStatusDonutSvg"></svg>
+                    <div class="donut-center-metric">
+                      <strong class="donut-center-ha" id="probStatusTotal" style="font-size:18px;">42</strong>
+                      <span class="donut-center-lbl" style="font-size:9.5px;">Total temuan</span>
                     </div>
                   </div>
-                  <div class="prob-panel-note" id="probCatLainnyaNote" style="font-size:10px;color:#64748B;margin-top:4px;"></div>
+                  <div id="probStatusLegend" class="prob-status-legend-vertical"></div>
                 </div>
+              </div>
 
-                <!-- RIGHT: EXISTING PROPORSI MASALAH (16 KATEGORI & UNION POLYGON METHODOLOGY) -->
-                <div style="border:1px solid #E2E8F0;border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;justify-content:space-between;">
-                  <div class="prob-panel-hdr" style="margin-bottom:4px;">
-                    <h4 class="prob-panel-title" id="probRankingTitle" style="font-size:12.5px;">Proporsi masalah berbasis luas</h4>
-                    <span class="prob-panel-scale-note" id="probScaleNote">Skala proporsi %</span>
+              <!-- RIGHT COLUMN: DISTRIBUSI KATEGORI PROBLEM (UNIFIED TABS: TAGGING DEFAULT + 4 UNIT BASES) -->
+              <div class="prob-panel-card prob-dist-col">
+                <div class="prob-panel-hdr" style="height:auto;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+                  <h3 class="prob-panel-title">Distribusi Kategori Problem</h3>
+                  <div class="prob-segmented-group">
+                    <button type="button" class="btn-prob-basis active" id="btnBasisTagging" onclick="window.SPT_APP.setProblemMeasurementBasis('tagging')">Jumlah Tagging</button>
+                    <button type="button" class="btn-prob-basis" id="btnBasisLuas" onclick="window.SPT_APP.setProblemMeasurementBasis('luas')">Luas &middot; Ha</button>
+                    <button type="button" class="btn-prob-basis" id="btnBasisPokok" onclick="window.SPT_APP.setProblemMeasurementBasis('pokok')">Pokok &middot; Pkk</button>
+                    <button type="button" class="btn-prob-basis" id="btnBasisInfrastruktur" onclick="window.SPT_APP.setProblemMeasurementBasis('infrastruktur')">Infrastruktur &middot; Unit</button>
                   </div>
-                  <div class="prob-bars-container" id="probBarsContainer"></div>
-                  <div class="prob-panel-note" id="probRankingNote">
-                    Volume unik menggunakan union polygon; persentase terhadap total volume masalah sejenis.
+                </div>
+                <div class="prob-panel-hdr" style="height:auto;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+                  <span class="prob-panel-scale-note" id="probRankingTitle" style="font-weight:600;color:#334155;">16 Kategori Resmi SPT (berdasarkan jumlah tagging)</span>
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <div id="probSeverityLegend" class="prob-severity-legend" style="display:none;">
+                      <span class="prob-sev-dot-item"><span class="prob-sev-dot" style="background:#FBBF24;"></span>Ringan</span>
+                      <span class="prob-sev-dot-item"><span class="prob-sev-dot" style="background:#F97316;"></span>Sedang</span>
+                      <span class="prob-sev-dot-item"><span class="prob-sev-dot" style="background:#DC2626;"></span>Berat</span>
+                    </div>
+                    <span class="prob-panel-scale-note" id="probScaleNote">Total: 42 tagging</span>
                   </div>
+                </div>
+                <div class="prob-bars-container" id="probBarsContainer"></div>
+                <div class="prob-panel-note" id="probRankingNote">
+                  Klik kategori untuk melihat daftar temuan di Problem Tagging.
                 </div>
               </div>
             </div>
@@ -598,10 +579,40 @@
             </div>
 
             <!-- BOTTOM ROW: ACTION PLAN MEMBUTUHKAN PERHATIAN (MAX 5 RECORDS) -->
-            <div class="act-panel-card" style="margin-bottom:0;">
+            <div class="act-panel-card" style="margin-bottom:0;position:relative;">
               <div class="act-panel-hdr">
                 <h3 class="act-panel-title">Action Plan Membutuhkan Perhatian</h3>
-                <span class="prob-panel-scale-note">Maksimal 5 teratas &middot; Overdue &amp; deadline terdekat</span>
+                <div style="display:inline-flex;align-items:center;gap:6px;">
+                  <span class="prob-panel-scale-note">Maksimal 5 teratas &middot; Matriks Prioritas</span>
+                  <button type="button" id="btnActPrioInfo" onclick="window.SPT_APP.toggleActPrioInfo(event)" title="Lihat aturan Matriks Prioritas" aria-label="Informasi Matriks Prioritas" style="width:18px;height:18px;border-radius:50%;border:1px solid #CBD5E1;background:#F8FAFC;color:#475569;font-size:11px;font-weight:700;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;">i</button>
+                </div>
+              </div>
+              <div id="actPrioInfoPopover" style="display:none;position:absolute;top:36px;right:12px;z-index:30;width:330px;background:#FFFFFF;border:1px solid #CBD5E1;border-radius:8px;box-shadow:0 10px 25px rgba(15,23,42,0.14);padding:10px 12px;font-size:11px;color:#1E293B;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <strong style="font-size:11.5px;">Matriks Prioritas (Due Date &times; % Volume)</strong>
+                  <button type="button" onclick="window.SPT_APP.toggleActPrioInfo(event)" style="border:none;background:none;color:#64748B;cursor:pointer;font-size:13px;font-weight:700;padding:0;">&times;</button>
+                </div>
+                <table style="width:100%;border-collapse:collapse;font-size:10.5px;text-align:center;">
+                  <thead>
+                    <tr style="background:#F8FAFC;color:#475569;">
+                      <th style="border:1px solid #E2E8F0;padding:4px;">Due Date</th>
+                      <th style="border:1px solid #E2E8F0;padding:4px;">Vol &gt; 80% (Tinggi)</th>
+                      <th style="border:1px solid #E2E8F0;padding:4px;">Vol &le; 80% (Rendah)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style="border:1px solid #E2E8F0;padding:4px;font-weight:600;">&le; 7 Hari (Dekat / Overdue)</td>
+                      <td style="border:1px solid #E2E8F0;padding:4px;background:#FFEDD5;color:#C2410C;font-weight:700;">Prioritas 3</td>
+                      <td style="border:1px solid #E2E8F0;padding:4px;background:#FEE2E2;color:#DC2626;font-weight:700;">Prioritas 1</td>
+                    </tr>
+                    <tr>
+                      <td style="border:1px solid #E2E8F0;padding:4px;font-weight:600;">&gt; 7 Hari (Jauh)</td>
+                      <td style="border:1px solid #E2E8F0;padding:4px;background:#DCFCE7;color:#15803D;font-weight:700;">Prioritas 4</td>
+                      <td style="border:1px solid #E2E8F0;padding:4px;background:#FFEDD5;color:#C2410C;font-weight:700;">Prioritas 2</td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
               <div class="act-table-wrap">
                 <table class="act-table">
@@ -611,6 +622,7 @@
                       <th>Blok</th>
                       <th>PIC</th>
                       <th style="width:120px;">Progress</th>
+                      <th style="text-align:center;width:72px;">Prioritas</th>
                       <th style="text-align:right;">Deadline Status</th>
                     </tr>
                   </thead>
@@ -703,8 +715,8 @@
               </div>
             </div>
 
-            <!-- BOTTOM ROW: BLOK MEMBUTUHKAN PERHATIAN (MAX 5 BLOCKS RANKED BY LARGEST GAP) -->
-            <div class="prod-panel-card" style="margin-bottom:0;">
+            <!-- BOTTOM ROW: BLOK MEMBUTUHKAN PERHATIAN (MAX 5 BLOCKS RANKED BY PRIORITY) -->
+            <div class="prod-panel-card" style="margin-bottom:0;position:relative;">
               <div class="prod-panel-hdr">
                 <h3 class="prod-panel-title text-red" id="prodAttentionTitle">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2">
@@ -714,17 +726,34 @@
                   </svg>
                   <span>Blok Membutuhkan Perhatian</span>
                 </h3>
-                <span class="prod-panel-sub-note">Diurutkan berdasarkan gap proyeksi terbesar terhadap potensi</span>
+                <div style="display:inline-flex;align-items:center;gap:6px;">
+                  <span class="prod-panel-sub-note">Maksimal 5 teratas &middot; Siklus 12 bulan (ton/ha)</span>
+                  <button type="button" id="btnProdPrioInfo" onclick="window.SPT_APP.toggleProdPrioInfo(event)" title="Lihat aturan 5 level prioritas blok" aria-label="Informasi Prioritas Blok" style="width:18px;height:18px;border-radius:50%;border:1px solid #CBD5E1;background:#F8FAFC;color:#475569;font-size:11px;font-weight:700;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;">i</button>
+                </div>
+              </div>
+              <div id="prodPrioInfoPopover" style="display:none;position:absolute;top:36px;right:12px;z-index:30;width:360px;background:#FFFFFF;border:1px solid #CBD5E1;border-radius:8px;box-shadow:0 10px 25px rgba(15,23,42,0.14);padding:10px 12px;font-size:11px;color:#1E293B;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <strong style="font-size:11.5px;">Kriteria 5 Level Prioritas Blok</strong>
+                  <button type="button" onclick="window.SPT_APP.toggleProdPrioInfo(event)" style="border:none;background:none;color:#64748B;cursor:pointer;font-size:13px;font-weight:700;padding:0;">&times;</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:4px;font-size:10.5px;">
+                  <div><strong style="color:#C2410C;">P1 · A80:</strong> 77%&ndash;79% menuju target 80%</div>
+                  <div><strong style="color:#B91C1C;">P2 · A60:</strong> 57%&ndash;59% menuju target 60%</div>
+                  <div><strong style="color:#D97706;">P3 · U80:</strong> 60%&ndash;&lt;77% (U80)</div>
+                  <div><strong style="color:#DC2626;">P4 · U60:</strong> &lt;57% (U60)</div>
+                  <div><strong style="color:#15803D;">P5 · A80+:</strong> &ge;80% (A80)</div>
+                </div>
               </div>
               <div class="prod-table-wrap">
-                <table class="prod-table">
+                <table class="prod-table prod-table-compact">
                   <thead>
                     <tr>
-                      <th>Blok</th>
-                      <th style="text-align:right;">YPH Aktual</th>
-                      <th style="text-align:right;">Proyeksi</th>
-                      <th style="text-align:right;">Gap terhadap Potensi</th>
-                      <th style="text-align:center;">Problem Aktif</th>
+                      <th style="width:24%;">Blok &amp; Prioritas</th>
+                      <th style="text-align:right;width:16%;">YPH Aktual (12 Bln)</th>
+                      <th style="text-align:right;width:15%;">Proyeksi (12 Bln)</th>
+                      <th style="text-align:right;width:14%;">Potensi (12 Bln)</th>
+                      <th style="text-align:right;width:17%;">Gap Aktual vs Potensi</th>
+                      <th style="text-align:center;width:14%;">Problem Aktif</th>
                     </tr>
                   </thead>
                   <tbody id="prodAttentionTableBody"></tbody>
@@ -1318,8 +1347,8 @@
             <section id="viewTagging" class="view-panel detail-view">
         <div class="detail-header-card">
           <div>
-            <h2 class="detail-title">Problem Tagging — Inventaris Masalah</h2>
-            <p class="detail-desc">Inventaris temuan lapangan terintegrasi dengan master 133 blok TNKE &amp; 16 kategori resmi SPT. Detail realisasi dikelola terpisah pada halaman Action Plan.</p>
+            <h2 class="detail-title">Inventaris Masalah</h2>
+            <p class="detail-desc">Daftar temuan lapangan dan status tindak lanjut.</p>
           </div>
           <div class="detail-actions" style="display:flex;gap:8px;align-items:center;">
             <span class="badge-data-simulasi">Data Simulasi · Cutoff 30 Sep 2026</span>
@@ -1327,18 +1356,7 @@
           </div>
         </div>
 
-        <!-- Subtabs Bar (Default: Inventaris Masalah) -->
-        <div class="view-subtabs-bar">
-          <button class="subtab-btn active" data-subtab="subtabTaggingAll">
-            📋 Inventaris Masalah <span class="badge-pill" id="ptTabBadgeCount">42</span>
-          </button>
-          <button class="subtab-btn" data-subtab="subtabTaggingQueue">
-            ✅ Antrian Verifikasi <span class="badge-pill">21</span>
-          </button>
-          <button class="subtab-btn" data-subtab="subtabTaggingAsesmen">
-            🏘️ Asesmen Blok &amp; Pasar Pikul
-          </button>
-        </div>
+        <!-- Inventaris Masalah (Single Clean View) -->
 
         <!-- SUBTAB A (DEFAULT): Inventaris Masalah -->
         <div class="subtab-content" id="subtabTaggingAll" style="display:block;">
@@ -1512,28 +1530,16 @@
            Subtabs: Daftar Action Plan | Dokumentasi Lapangan | Audit Trail
            ==================================================================== -->
             <section id="viewAction" class="view-panel detail-view">
-        <div class="detail-header-card">
-          <div>
-            <h2 class="detail-title">Action Plan — Monitoring &amp; Quality Sampling</h2>
-            <p class="detail-desc">Pengelolaan eksekusi Action Plan (Dijadwalkan, Dikerjakan, Selesai), pemantauan kondisi deadline, serta audit Quality Sampling independen.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <h2 class="detail-title" style="margin:0;font-size:16px;">Monitoring Action Plan</h2>
+            <span class="badge-pill" id="apTabBadgeCount">38</span>
+            <span class="badge-data-simulasi">Data Simulasi &middot; Cutoff 30 Sep 2026</span>
           </div>
-          <div class="detail-actions" style="display:flex;gap:8px;align-items:center;">
-            <span class="badge-data-simulasi">Data Simulasi · Cutoff 30 Sep 2026</span>
-            <button type="button" class="btn-secondary" onclick="window.SPT_APP.exportActionPlanCsv()">Export CSV</button>
-          </div>
+          <button type="button" class="btn-secondary" onclick="window.SPT_APP.exportActionPlanCsv()">Export CSV</button>
         </div>
 
-        <!-- Two Principal Tabs Only -->
-        <div class="view-subtabs-bar">
-          <button class="subtab-btn active" data-subtab="subtabActionList" id="tabBtnApMonitoring">
-            📋 Monitoring Action Plan <span class="badge-pill" id="apTabBadgeCount">38</span>
-          </button>
-          <button class="subtab-btn" data-subtab="subtabActionSampling" id="tabBtnApSampling">
-            🧪 Quality Sampling <span class="badge-pill" id="qsTabBadgeCount">20</span>
-          </button>
-        </div>
-
-        <!-- TAB 1: Monitoring Action Plan -->
+        <!-- Monitoring Action Plan -->
         <div class="subtab-content" id="subtabActionList" style="display:block;">
           <!-- 4 Compact Counts + Completion & Overdue -->
           <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px;">
@@ -1614,71 +1620,6 @@
           </div>
         </div>
 
-        <!-- TAB 2: Quality Sampling (Independent Cross-Record Monitoring) -->
-        <div class="subtab-content" id="subtabActionSampling" style="display:none;">
-          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;">
-            <div class="table-container-card" style="padding:10px 14px;">
-              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Sampel Problem</div>
-              <div style="font-size:22px;font-weight:800;color:#2563EB;margin-top:2px;" id="qsKpiProb">12</div>
-            </div>
-            <div class="table-container-card" style="padding:10px 14px;">
-              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Sampel Action Plan</div>
-              <div style="font-size:22px;font-weight:800;color:#2563EB;margin-top:2px;" id="qsKpiAp">8</div>
-            </div>
-            <div class="table-container-card" style="padding:10px 14px;">
-              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Hasil Sesuai</div>
-              <div style="font-size:22px;font-weight:800;color:#059669;margin-top:2px;" id="qsKpiSesuai">17</div>
-            </div>
-            <div class="table-container-card" style="padding:10px 14px;">
-              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Perlu Koreksi</div>
-              <div style="font-size:22px;font-weight:800;color:#DC2626;margin-top:2px;" id="qsKpiKoreksi">3</div>
-            </div>
-          </div>
-
-          <div class="action-tools-card" style="margin-bottom:10px;">
-            <div class="tools-row" style="align-items:flex-end;gap:10px;flex-wrap:wrap;">
-              <div class="tool-field">
-                <label for="qsFilterType">Tipe Objek</label>
-                <select id="qsFilterType" class="tool-select" onchange="window.SPT_APP.renderQualitySamplingPage()">
-                  <option value="all">Semua (Problem &amp; Action Plan)</option>
-                  <option value="Problem">Problem</option>
-                  <option value="Action Plan">Action Plan</option>
-                </select>
-              </div>
-              <div class="tool-field">
-                <label for="qsFilterResult">Hasil Sampling</label>
-                <select id="qsFilterResult" class="tool-select" onchange="window.SPT_APP.renderQualitySamplingPage()">
-                  <option value="all">Semua Hasil</option>
-                  <option value="Sesuai">Sesuai</option>
-                  <option value="Perlu Koreksi">Perlu Koreksi</option>
-                </select>
-              </div>
-              <span style="font-size:11px;color:#64748B;padding-bottom:6px;">Sampling bersifat independen; koreksi tidak otomatis membuka kembali Action Plan selesai.</span>
-            </div>
-          </div>
-
-          <div class="table-container-card">
-            <div class="table-scroll-wrapper">
-              <table class="dense-table">
-                <thead>
-                  <tr>
-                    <th>ID Sampling</th>
-                    <th>Tipe Objek</th>
-                    <th>ID Record</th>
-                    <th>Divisi · Blok</th>
-                    <th>Kategori / Tindakan</th>
-                    <th>Metode</th>
-                    <th>Reviewer</th>
-                    <th>Tanggal</th>
-                    <th>Hasil</th>
-                    <th>Catatan Tindak Lanjut</th>
-                  </tr>
-                </thead>
-                <tbody id="qsTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
       </section>
 
       <!-- ====================================================================
@@ -1939,8 +1880,8 @@
             <section id="viewProduction" class="view-panel detail-view">
         <div class="detail-header-card">
           <div>
-            <h2 class="detail-title">Production — Kinerja Bulanan, Matrix &amp; Pemulihan</h2>
-            <p class="detail-desc">Evaluasi pencapaian produksi bulanan, <span title="Menggunakan areaHa total blok sebagai proxy luas produktif hingga data luas produktif terverifikasi tersedia." style="text-decoration:underline dotted;cursor:help;">YPH (ton/ha)</span>, Production Matrix, dan Yield Moving 24 bulan pada 133 blok TNKE.</p>
+            <h2 class="detail-title">Production — Kinerja Bulanan &amp; Production Matrix</h2>
+            <p class="detail-desc">Evaluasi pencapaian produksi 12 bulan &amp; bulanan, <span title="Menggunakan areaHa total blok sebagai proxy luas produktif hingga data luas produktif terverifikasi tersedia." style="text-decoration:underline dotted;cursor:help;">YPH (ton/ha)</span>, dan Production Matrix pada 133 blok TNKE.</p>
           </div>
           <div class="detail-actions" style="display:flex;gap:8px;align-items:center;">
             <span class="badge-data-simulasi" title="Menggunakan areaHa total blok sebagai proxy luas produktif hingga data luas produktif terverifikasi tersedia.">Proxy Luas Total (areaHa)</span>
@@ -1950,7 +1891,7 @@
           </div>
         </div>
 
-        <!-- Three Principal Tabs -->
+        <!-- Two Principal Tabs -->
         <div class="view-subtabs-bar">
           <button class="subtab-btn active" data-subtab="subtabProdMonthly" id="tabBtnProdMonthly">
             📊 Monthly Performance
@@ -1958,18 +1899,14 @@
           <button class="subtab-btn" data-subtab="subtabProdBccr" id="tabBtnProdMatrix">
             🧮 Production Matrix
           </button>
-          <button class="subtab-btn" data-subtab="subtabProdYield" id="tabBtnProdYield">
-            📈 Yield Moving &amp; Recovery
-          </button>
         </div>
 
         <!-- TAB 1 (DEFAULT): Monthly Performance -->
         <div class="subtab-content" id="subtabProdMonthly" style="display:block;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
             <div class="act-segmented-group" id="prodUnitToggleGroup" role="group" aria-label="Satuan Pengukuran Produksi">
-              <button type="button" class="btn-basis-pill active" data-unit="pct" onclick="window.SPT_APP.setProdPageUnit('pct')">Persentase (%)</button>
+              <button type="button" class="btn-basis-pill active" data-unit="yph_12" title="YPH 12 bulan = akumulasi 12 bulan terakhir / luas unik blok (proxy luas produktif)" onclick="window.SPT_APP.setProdPageUnit('yph_12')">YPH 12 Bulan (ton/ha)</button>
               <button type="button" class="btn-basis-pill" data-unit="yph_m" title="YPH bulanan = tonase bulan terpilih / luas total blok (proxy luas produktif)" onclick="window.SPT_APP.setProdPageUnit('yph_m')">YPH Bulanan (ton/ha)</button>
-              <button type="button" class="btn-basis-pill" data-unit="yph_12" title="YPH 12 bulan = akumulasi 12 bulan terakhir / luas unik blok (proxy luas produktif)" onclick="window.SPT_APP.setProdPageUnit('yph_12')">YPH 12 Bulan (ton/ha)</button>
             </div>
             <span id="pmScopeDisclosure" style="font-size:11px;color:#64748B;">Agregasi tertimbang luas unik blok TNKE (tanpa fallback 25 ha)</span>
           </div>
@@ -2023,11 +1960,12 @@
                   <thead>
                     <tr>
                       <th id="pmColScope">Divisi</th>
-                      <th style="text-align:right;">Luas (ha)</th>
-                      <th style="text-align:right;" id="pmColActual">Aktual</th>
-                      <th style="text-align:right;" id="pmColProj">Proyeksi</th>
-                      <th style="text-align:right;" id="pmColGap">Gap</th>
-                      <th style="text-align:center;">Problem Aktif</th>
+                      <th style="text-align:right;">Luas (Ha)</th>
+                      <th style="text-align:right;" id="pmColActual">YPH 12 Bln</th>
+                      <th style="text-align:right;" id="pmColProj">Proyeksi 12 Bln</th>
+                      <th style="text-align:right;" id="pmColPot">Potensi 12 Bln</th>
+                      <th style="text-align:right;" id="pmColGap">Gap (%)</th>
+                      <th style="text-align:center;">Problem Terbuka</th>
                     </tr>
                   </thead>
                   <tbody id="pmScopeTableBody"></tbody>
@@ -2037,75 +1975,7 @@
           </div>
         </div>
 
-        <!-- TAB 3: Yield Moving & Recovery (Preserved Existing 24-Month Methodology) -->
-        <div class="subtab-content" id="subtabProdYield" style="display:none;">
-
-          <div class="trend-chart-card">
-            <div class="trend-toolbar">
-              <div class="trend-scale-banner">
-                <div class="trend-toggle-group" id="trendMetricToggleGroup"
-                  style="display:inline-flex;background:#F1F5F9;border:1px solid #CBD5E1;border-radius:6px;padding:2px;gap:2px;">
-                  <button type="button" class="trend-metric-btn active" id="btnMetricMoving" data-metric="moving"
-                    style="border:none;background:#FFFFFF;color:#0F172A;font-size:11px;font-weight:700;padding:4px 10px;border-radius:4px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,0.06);">Yield
-                    Moving (Ton/Ha)</button>
-                  <button type="button" class="trend-metric-btn" id="btnMetricBccr" data-metric="bccr"
-                    style="border:none;background:transparent;color:#64748B;font-size:11px;font-weight:600;padding:4px 10px;border-radius:4px;cursor:pointer;">Rasio
-                    Pencapaian YPH (%)</button>
-                </div>
-                <span class="scale-info" style="font-size:11px;color:var(--text-secondary);font-weight:500;">Trailing 12
-                  Bulan · Cut-off Jul 2026</span>
-              </div>
-              <div class="trend-legend">
-                <span class="legend-entry"><i class="leg-solid-red"></i>Actual Moving</span>
-                <span class="legend-entry"><i class="leg-dashed-gray" style="background:#64748B;"></i>Potency
-                  Moving</span>
-                <span class="legend-entry"><i class="leg-solid-orange"></i>Proyeksi Skenario (Easing)</span>
-                <span class="legend-entry"><i class="leg-line-cutoff"></i>Cut-off (Jul 2026)</span>
-                <span class="legend-entry" title="Aug–Dec 2025 merupakan estimasi historis"><i
-                    style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#F8FAFC;border:1.5px solid #64748B;"></i>Sintetis
-                  Historis</span>
-              </div>
-            </div>
-            <div class="chart-canvas-wrapper" id="trendChartSvgContainer">
-              <!-- Dynamic SVG Timeline rendered by JS -->
-            </div>
-            <div class="trend-disclaimer" style="margin-top:10px;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="8" x2="12" y2="12"></line>
-                <line x1="12" y1="16" x2="12.01" y2="16"></line>
-              </svg>
-              <span><strong>Catatan Agribisnis &amp; Provenance:</strong> S-28 menggunakan nilai moving sumber Jan–Jul
-                2026 dan 5 bulan sintetis historis Aug–Dec 2025. Proyeksi 12 bulan ke depan merupakan skenario pemulihan
-                menuju 100% potensi agronomis pada bulan target pemulihan, bukan model prediksi statistik
-                tervalidasi.</span>
-            </div>
-          </div>
-          <div class="trend-table-card">
-            <div class="trend-table-header-row">
-              <div>
-                <h3 class="trend-table-title" id="trendTableTitle">Tabel Data 24 Bulan Trailing Yield Moving (Ton/Ha)
-                </h3>
-                <p style="font-size:11px;color:var(--text-muted);margin:2px 0 0 0;">Asumsi: Trailing 12 Bulan · Cut-off
-                  Jul 2026 · Scroll ke bawah untuk melihat semua baris</p>
-              </div>
-              <button type="button" class="btn-secondary" id="btnExportTrendCsv2" title="Export CSV"
-                style="padding:4px 8px;font-size:11px;">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                  <polyline points="7 10 12 15 17 10"></polyline>
-                  <line x1="12" y1="15" x2="12" y2="3"></line>
-                </svg>
-                <span>Export CSV</span>
-              </button>
-            </div>
-            <div class="trend-table-wrapper" id="trendTableContainer">
-              <!-- Populated by JS -->
-            </div>
-          </div>
-        </div>
-
-        <!-- SUBTAB B: BCCR Matrix (was VIEW 2) -->
+        <!-- SUBTAB B: Production Matrix -->
         <div class="subtab-content" id="subtabProdBccr" style="display:none;">
           <div class="detail-header-card" style="margin-bottom:12px;">
             <div>

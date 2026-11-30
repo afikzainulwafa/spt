@@ -19,7 +19,10 @@
       return {
         id: c.id,
         name: c.name,
-        unit: c.unit || "unit",
+        timeframe: c.timeframe || "Short Term",
+        sensitivity: c.sensitivity || "Minor",
+        unit: c.unit || "Unit",
+        basis: c.basis || "infrastruktur",
         exampleAction: c.example_action || ("Tindak lanjut " + c.name),
         color: CAT_PALETTE[idx % CAT_PALETTE.length]
       };
@@ -104,6 +107,89 @@
       blocksByDiv[b.divisi].push(b);
     });
 
+    // Build 24-month Production History (2024-10 .. 2026-09) FIRST so active findings can target priority (high-gap) blocks
+    var months24 = [];
+    for (var mOffset = 0; mOffset < 24; mOffset++) {
+      var dt = new Date(2024, 9 + mOffset, 1); // Oct 2024 = month index 9
+      var ym = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0");
+      var monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      months24.push({
+        key: ym,
+        label: monthNames[dt.getMonth()] + " " + String(dt.getFullYear()).slice(-2),
+        fullLabel: monthNames[dt.getMonth()] + " " + dt.getFullYear(),
+        idx: mOffset
+      });
+    }
+
+    function getBlockPriorityMeta(actPct) {
+      if (actPct == null) return { rank: 9, tier: "P5", label: "—", targetPct: 80 };
+      if (actPct >= 77 && actPct < 80) return { rank: 1, tier: "P1", label: "P1 · A80", targetPct: 80 };
+      if (actPct >= 57 && actPct < 60) return { rank: 2, tier: "P2", label: "P2 · A60", targetPct: 60 };
+      if (actPct >= 60 && actPct < 77) return { rank: 3, tier: "P3", label: "P3 · U80", targetPct: 80 };
+      if (actPct < 57) return { rank: 4, tier: "P4", label: "P4 · U60", targetPct: 60 };
+      return { rank: 5, tier: "P5", label: "P5 · A80+", targetPct: 100 };
+    }
+
+    function comparePriorityBlocks(pctA, pctB) {
+      var mA = getBlockPriorityMeta(pctA);
+      var mB = getBlockPriorityMeta(pctB);
+      if (mA.rank !== mB.rank) return mA.rank - mB.rank;
+      // Within P1..P4 (<80%): closest to upper target (highest %) comes first
+      if (mA.rank <= 4) return (pctB || 0) - (pctA || 0);
+      return (pctA || 0) - (pctB || 0);
+    }
+
+    var production = [];
+    var rolling12ActPctByBlock = {};
+    masterBlocks.forEach(function (blk, bIdx) {
+      var annualPotYph = blk.tonHa || 19.5;
+      var monthlyPotTon = (annualPotYph / 12) * blk.effectiveYphAreaHa;
+      var trail12Act = 0;
+      var trail12Pot = 0;
+
+      // Realistic block performance tiers so P1 (70-<80% near A80) & P2 (<60% near A60) exist in every division
+      var baseRatio = 0.85 + ((bIdx * 7) % 14) / 100; // default 0.85..0.98
+      if (bIdx % 13 === 2) baseRatio = 0.588;          // P2 Red (~58-59% approaching A60)
+      else if (bIdx % 13 === 8) baseRatio = 0.574;     // P2 Red (~57% approaching A60)
+      else if (bIdx % 11 === 1) baseRatio = 0.788;     // P1 Orange 1 (~78-79% approaching A80)
+      else if (bIdx % 11 === 4) baseRatio = 0.774;     // P1 Orange 1 (~77% approaching A80)
+      else if (bIdx % 11 === 7) baseRatio = 0.742;     // P1 Orange 1 (~74%)
+      else if (bIdx % 11 === 5) baseRatio = 0.665;     // Orange 2 (60-<70%)
+
+      months24.forEach(function (m, mIdx) {
+        var seasonal = (((bIdx + mIdx) % 5) - 2) * 0.012; // -0.024..+0.024
+        var actRatio = Math.max(0.50, Math.min(1.04, baseRatio + seasonal));
+        var projRatio = Math.min(1.04, Math.max(actRatio + 0.04, baseRatio + 0.06));
+        var actTon = +(monthlyPotTon * actRatio).toFixed(2);
+        var projTon = +(monthlyPotTon * projRatio).toFixed(2);
+        var potTon = +monthlyPotTon.toFixed(2);
+        if (mIdx >= 12) {
+          trail12Act += actTon;
+          trail12Pot += potTon;
+        }
+        production.push({
+          blockKey: blk.compositeKey,
+          estate: blk.estate,
+          divisi: blk.divisi,
+          blok: blk.blok,
+          month: m.key,
+          monthLabel: m.fullLabel,
+          areaHa: blk.effectiveYphAreaHa,
+          actualTon: actTon,
+          projectionTon: projTon,
+          potentialTon: potTon
+        });
+      });
+      rolling12ActPctByBlock[blk.compositeKey] = trail12Pot > 0 ? +((trail12Act / trail12Pot) * 100).toFixed(1) : 0;
+    });
+
+    var priorityBlocksByDiv = {};
+    Object.keys(blocksByDiv).forEach(function (div) {
+      priorityBlocksByDiv[div] = blocksByDiv[div].slice().sort(function (a, b) {
+        return comparePriorityBlocks(rolling12ActPctByBlock[a.compositeKey], rolling12ActPctByBlock[b.compositeKey]);
+      });
+    });
+
     var problems = [];
     var actionPlans = [];
     var updates = [];
@@ -114,10 +200,10 @@
     // DIVISI 2 = 11 findings (1 without AP, 1 scheduled, 2 in_progress, 7 completed -> 4 open, 10 AP, 7 completed)
     // Active deadlines (10 active): 6 safe (>7d), 3 due_soon (<=7d), 1 overdue
     var specsByDiv = [
-      { div: "DIVISI 1", withoutAp: 1, sched: 1, inProg: 1, comp: 7 },
+      { div: "DIVISI 1", withoutAp: 1, sched: 0, inProg: 0, comp: 9 },
       { div: "DIVISI 2", withoutAp: 1, sched: 1, inProg: 2, comp: 7 },
-      { div: "DIVISI 3", withoutAp: 1, sched: 1, inProg: 1, comp: 7 },
-      { div: "DIVISI 5", withoutAp: 1, sched: 1, inProg: 1, comp: 4 },
+      { div: "DIVISI 3", withoutAp: 1, sched: 2, inProg: 3, comp: 4 },
+      { div: "DIVISI 5", withoutAp: 1, sched: 1, inProg: 0, comp: 5 },
       { div: "DIVISI 6", withoutAp: 0, sched: 0, inProg: 1, comp: 3 }
     ];
 
@@ -136,9 +222,24 @@
     var apSeq = 1;
     var catSeq = 0;
 
+    // Pareto operational scenario (42 total findings):
+    // #1 Pasar Pikul Semak (idx 0) = 9 (21.4%)
+    // #2 Underpruning (idx 1) = 8 (19.0%)
+    // #3 Areal Banjir / Tergenang (idx 2) = 5 (11.9%)
+    // #4 Titi Panen Kurang / Rusak (idx 3) = 4 (9.5%)
+    // Next 4 common issues (idx 4,6,7,9) = 2 each (8), remaining 8 categories = 1 each (8) -> Total = 42
+    var scenarioCatIndices = [
+      0, 1, 2, 3, 0, 1, 4, 6, 7, 9,   // DIVISI 1 (10 findings)
+      0, 1, 2, 3, 0, 1, 4, 6, 7, 9, 5, // DIVISI 2 (11 findings)
+      0, 1, 2, 3, 0, 1, 8, 10, 11, 12, // DIVISI 3 (10 findings)
+      0, 1, 2, 3, 0, 13, 14,           // DIVISI 5 (7 findings)
+      0, 1, 2, 15                      // DIVISI 6 (4 findings)
+    ];
+
     function nextCat() {
       if (masterCats.length === 0) return { id: "SPT-01", name: "Pasar Pikul Semak", unit: "m", exampleAction: "Semprot pasar pikul", color: "#0284C7" };
-      var c = masterCats[catSeq % masterCats.length];
+      var idx = scenarioCatIndices[catSeq % scenarioCatIndices.length];
+      var c = masterCats[idx % masterCats.length];
       catSeq++;
       return c;
     }
@@ -146,24 +247,36 @@
     // Build records anchored strictly on real master composite keys
     var activeRecords = [];
     specsByDiv.forEach(function (sp) {
-      var divBlocks = blocksByDiv[sp.div] || masterBlocks;
+      var divBlocks = priorityBlocksByDiv[sp.div] || blocksByDiv[sp.div] || masterBlocks;
       if (divBlocks.length === 0) return;
-      var bIdx = 0;
-      function pickBlock() {
-        var b = divBlocks[bIdx % divBlocks.length];
-        bIdx++;
-        return b;
+      var openIdx = 0;
+      var compIdx = 0;
+      function pickBlock(stage) {
+        var openTotal = sp.withoutAp + sp.sched + sp.inProg;
+        if (stage !== "completed") {
+          // Concentrate open findings on the top 2-3 worst-gap blocks so priority blocks show multiple active problems
+          var topCount = Math.max(1, Math.min(openTotal >= 4 ? 3 : 2, divBlocks.length));
+          var b = divBlocks[openIdx % topCount];
+          openIdx++;
+          return b;
+        }
+        var offset = Math.min(Math.max(3, openTotal), divBlocks.length);
+        var bComp = divBlocks[(offset + compIdx) % divBlocks.length];
+        compIdx++;
+        return bComp;
       }
 
       function addFinding(stage) {
-        var blk = pickBlock();
+        var blk = pickBlock(stage);
         var cat = nextCat();
         var pId = "PRB-" + String(pSeq++).padStart(3, "0");
         var apId = null;
 
         if (stage) {
           apId = "AP-" + String(apSeq++).padStart(3, "0");
-          var targetVol = cat.unit === "ha" ? 4.5 : (cat.unit === "m" ? 400 : 12);
+          var targetVol = cat.unit === "Ha"
+            ? [2.5, 3.0, 3.5, 4.0, 4.5][apSeq % 5]
+            : (cat.unit === "Pkk" ? [35, 40, 45, 48, 50][apSeq % 5] : [3, 4, 5, 6][apSeq % 4]);
           var apObj = {
             id: apId,
             problemId: pId,
@@ -176,24 +289,64 @@
               ? ("Mandor Pupuk " + blk.divisi)
               : ((apSeq % 3 === 0) ? ("Asisten " + blk.divisi) : ((apSeq % 3 === 1) ? ("Mandor Upkeep " + blk.divisi) : ("Mandor Pupuk " + blk.divisi))),
             targetVolume: targetVol,
-            unit: cat.unit === "ha" ? "ha" : (cat.unit === "m" ? "m" : "unit"),
+            unit: cat.unit,
             stage: stage,
             targetDate: stage === "completed" ? "2026-09-25" : "2026-10-15",
             priority: stage === "in_progress" ? "P1" : "P2",
-            period: "September 2026"
+            period: "September 2026",
+            askepClosureVerification: (function () {
+              if (stage !== "completed") {
+                return {
+                  status: "Menunggu Penyelesaian",
+                  verifiedBy: "Askep " + blk.divisi,
+                  verifiedDate: null,
+                  standardResult: "Standar hasil: bebas gulma/penuntasan sesuai kategori " + cat.name,
+                  comment: "Verifikasi standar hasil oleh Askep dilakukan setelah realisasi fisik mencapai 100%."
+                };
+              }
+              var needFix = (apSeq === 4 || apSeq === 16 || apSeq === 28);
+              return {
+                status: needFix ? "Perlu Perbaikan Hasil" : "Lulus Standar Hasil",
+                verifiedBy: "Askep " + blk.divisi,
+                verifiedDate: "2026-09-" + String(24 + (apSeq % 5)).padStart(2, "0"),
+                standardResult: needFix
+                  ? ("Hasil pekerjaan " + cat.exampleAction + " belum merata di 2 titik ancak; perlu penyisiran ulang.")
+                  : ("Hasil pekerjaan " + cat.exampleAction + " memenuhi standar mutu kebun dan siap ditutup."),
+                comment: needFix
+                  ? ("Masih ditemukan sisa " + cat.name.toLowerCase() + " di jalur ujung blok " + blk.blok + ". Harap dirapikan sebelum penutupan final.")
+                  : ("Standar hasil tercapai 100%, dokumentasi sesudah pengerjaan jelas dan sesuai kondisi blok " + blk.blok + ".")
+              };
+            })()
           };
           actionPlans.push(apObj);
 
           if (stage === "completed") {
             updates.push({ actionId: apId, date: "2026-09-24", actualCumulative: targetVol, event: "Selesai dilaksanakan" });
           } else if (stage === "in_progress") {
-            var partVol = +(targetVol * 0.45).toFixed(1);
+            var progRatios = [0.86, 0.42, 0.58, 0.91, 0.35, 0.68];
+            var ratio = progRatios[activeRecords.length % progRatios.length];
+            var partVol = +(targetVol * ratio).toFixed(1);
             updates.push({ actionId: apId, date: "2026-09-26", actualCumulative: partVol, event: "Progres lapangan berjalan" });
             activeRecords.push(apObj);
           } else {
             activeRecords.push(apObj);
           }
         }
+
+        var catSens = cat.sensitivity || "Minor";
+        var resolvedSens = (catSens === "Major / Minor")
+          ? ((stage === "in_progress" || pSeq % 2 === 0) ? "Major" : "Minor")
+          : catSens;
+
+        var pVol = cat.unit === "Ha"
+          ? [1.4, 1.8, 2.2, 2.6, 3.0][pSeq % 5]
+          : (cat.unit === "Pkk" ? [32, 35, 38, 42, 46][pSeq % 5] : [2, 3, 4, 5][pSeq % 4]);
+        var pIdDate = "2026-09-" + String(10 + (pSeq % 18)).padStart(2, "0");
+        var tagVerifStatus = (pSeq % 7 === 3) ? "Perlu Perbaikan" : ((pSeq % 9 === 5) ? "Menunggu Verifikasi" : "Terverifikasi");
+        var tagVerifDate = tagVerifStatus === "Menunggu Verifikasi" ? null : ("2026-09-" + String(12 + (pSeq % 16)).padStart(2, "0"));
+        var tagVerifiedVol = (tagVerifStatus === "Perlu Perbaikan")
+          ? (cat.unit === "Ha" ? +(pVol + 0.6).toFixed(1) : (cat.unit === "Pkk" ? Math.min(50, pVol + 8) : pVol + 1))
+          : pVol;
 
         problems.push({
           id: pId,
@@ -204,14 +357,30 @@
           categoryId: cat.id,
           categoryKey: cat.id,
           categoryName: cat.name,
-          volume: cat.unit === "ha" ? 2.4 : (cat.unit === "m" ? 250 : 6),
+          timeframe: cat.timeframe || "Short Term",
+          sensitivity: resolvedSens,
+          volume: pVol,
           unit: cat.unit,
-          severity: stage === "in_progress" ? "Major" : "Minor",
-          identifiedDate: "2026-09-" + String(10 + (pSeq % 18)).padStart(2, "0"),
+          severity: resolvedSens,
+          identifiedDate: pIdDate,
           period: "September 2026",
           actionPlanId: apId,
-          note: "Temuan demo pada blok " + blk.blok + " (" + blk.divisi + ")",
-          reporter: "Asisten " + blk.divisi
+          note: "Temuan lapangan " + cat.name + " pada blok " + blk.blok + " (" + blk.divisi + ")",
+          reporter: "Asisten " + blk.divisi,
+          askepTaggingVerification: {
+            status: tagVerifStatus,
+            verifiedBy: "Askep " + blk.divisi,
+            verifiedDate: tagVerifDate,
+            verifiedCategory: cat.name,
+            reportedVolume: pVol,
+            verifiedVolume: tagVerifiedVol,
+            unit: cat.unit,
+            comment: tagVerifStatus === "Perlu Perbaikan"
+              ? ("Jumlah/volume di lapangan lebih besar dari laporan awal (" + pVol + " -> " + tagVerifiedVol + " " + cat.unit + "). Harap perbarui angka tagging & foto sudut lebar.")
+              : (tagVerifStatus === "Menunggu Verifikasi"
+                ? "Menunggu pengecekan kesesuaian masalah dan jumlah oleh Askep."
+                : ("Jenis masalah (" + cat.name + ") dan jumlah (" + pVol + " " + cat.unit + ") terverifikasi sesuai foto & kondisi blok " + blk.blok + "."))
+          }
         });
       }
 
@@ -265,44 +434,6 @@
         note: (j === 0 || j === 4) ? "Bukti dokumentasi perlu dilengkapi" : "Realisasi terverifikasi sesuai target"
       });
     }
-
-    // Build 24-month Production History (2024-10 .. 2026-09) for ALL eligible real blocks
-    var months24 = [];
-    for (var mOffset = 0; mOffset < 24; mOffset++) {
-      var dt = new Date(2024, 9 + mOffset, 1); // Oct 2024 = month index 9
-      var ym = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0");
-      var monthNames = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-      months24.push({
-        key: ym,
-        label: monthNames[dt.getMonth()] + " " + String(dt.getFullYear()).slice(-2),
-        fullLabel: monthNames[dt.getMonth()] + " " + dt.getFullYear(),
-        idx: mOffset
-      });
-    }
-
-    var production = [];
-    masterBlocks.forEach(function (blk, bIdx) {
-      var annualPotYph = blk.tonHa || 19.5;
-      var monthlyPotTon = (annualPotYph / 12) * blk.effectiveYphAreaHa;
-      months24.forEach(function (m, mIdx) {
-        // Deterministic realistic seasonal + block variation (0.72..0.96 actual, 0.84..0.98 projection)
-        var seed = ((bIdx * 17 + mIdx * 13) % 23) / 100; // 0.00..0.22
-        var actRatio = Math.min(1.02, 0.72 + seed + (blk.divisi === "DIVISI 1" ? 0.05 : 0));
-        var projRatio = Math.min(1.03, Math.max(actRatio + 0.04, 0.82 + seed * 0.7));
-        production.push({
-          blockKey: blk.compositeKey,
-          estate: blk.estate,
-          divisi: blk.divisi,
-          blok: blk.blok,
-          month: m.key,
-          monthLabel: m.fullLabel,
-          areaHa: blk.effectiveYphAreaHa,
-          actualTon: +(monthlyPotTon * actRatio).toFixed(2),
-          projectionTon: +(monthlyPotTon * projRatio).toFixed(2),
-          potentialTon: +monthlyPotTon.toFixed(2)
-        });
-      });
-    });
 
     return {
       masterBlocks: masterBlocks,
@@ -411,6 +542,13 @@
       var progress = (ap.targetVolume > 0) ? Math.min(100, Math.round((actualVol / ap.targetVolume) * 100)) : null;
       var dl = ap.stage === "completed" ? { bucket: "completed", diffDays: null, label: "Selesai" } : classifyDeadline(ap.targetDate, cutoff);
 
+      var progVal = progress != null ? progress : 0;
+      var isDueDekat = (dl.diffDays != null && dl.diffDays <= 7);
+      var isVolRendah = (progVal <= 80);
+      var matrixPriority = isDueDekat
+        ? (isVolRendah ? 1 : 3)
+        : (isVolRendah ? 2 : 4);
+
       var row = {
         id: ap.id,
         problemId: ap.problemId,
@@ -422,12 +560,15 @@
         targetVolume: ap.targetVolume,
         actualVolume: actualVol,
         unit: ap.unit,
-        progress: progress != null ? progress : 0,
+        progress: progVal,
+        matrixPriority: matrixPriority,
+        matrixLabel: "P" + matrixPriority,
         stage: ap.stage,
         targetDate: ap.targetDate,
         deadlineBucket: dl.bucket,
         diffDays: dl.diffDays,
-        deadlineLabel: dl.label
+        deadlineLabel: dl.label,
+        askepClosureVerification: ap.askepClosureVerification || null
       };
       enrichedAPs.push(row);
 
@@ -445,10 +586,12 @@
     });
 
     var attentionActionPlans = activeAPs.slice().sort(function (a, b) {
+      if (a.matrixPriority !== b.matrixPriority) return a.matrixPriority - b.matrixPriority;
       var aMiss = a.diffDays == null ? 1 : 0;
       var bMiss = b.diffDays == null ? 1 : 0;
       if (aMiss !== bMiss) return aMiss - bMiss;
       if (aMiss === 0 && a.diffDays !== b.diffDays) return a.diffDays - b.diffDays;
+      if (a.progress !== b.progress) return a.progress - b.progress;
       return a.id.localeCompare(b.id);
     }).slice(0, 5);
 
@@ -550,49 +693,92 @@
     var aggGapPct = aggProjPct != null ? +(100 - aggProjPct).toFixed(1) : null;
     var aggMonthlyYph = sumArea > 0 ? +(sumAct / sumArea).toFixed(2) : null;
 
-    // Rolling 12-month YPH (sum of trailing 12 complete months / sumArea)
+    // Rolling 12-month window (trailing 12 complete months ending at targetYm)
     var mIdx = st.months24.findIndex(function (m) { return m.key === targetYm; });
-    var rollingYph = null;
-    if (mIdx >= 11 && sumArea > 0) {
-      var winKeys = {};
-      for (var w = mIdx - 11; w <= mIdx; w++) winKeys[st.months24[w].key] = true;
-      var winTon = st.production.filter(function (r) { return winKeys[r.month] && blockKeys[r.blockKey]; })
-        .reduce(function (s, r) { return s + r.actualTon; }, 0);
-      rollingYph = +(winTon / sumArea).toFixed(2);
+    var winKeys = {};
+    var winStart = mIdx >= 11 ? (mIdx - 11) : 0;
+    var winEnd = mIdx >= 0 ? mIdx : (st.months24.length - 1);
+    for (var w = winStart; w <= winEnd; w++) {
+      winKeys[st.months24[w].key] = true;
     }
+
+    var rollingByBlock = {};
+    var rollingWinAct = 0, rollingWinProj = 0, rollingWinPot = 0;
+    st.production.forEach(function (r) {
+      if (!winKeys[r.month] || !blockKeys[r.blockKey]) return;
+      if (!rollingByBlock[r.blockKey]) {
+        rollingByBlock[r.blockKey] = { actTon: 0, projTon: 0, potTon: 0, areaHa: r.areaHa };
+      }
+      rollingByBlock[r.blockKey].actTon += r.actualTon;
+      rollingByBlock[r.blockKey].projTon += r.projectionTon;
+      rollingByBlock[r.blockKey].potTon += r.potentialTon;
+      rollingWinAct += r.actualTon;
+      rollingWinProj += r.projectionTon;
+      rollingWinPot += r.potentialTon;
+    });
+
+    var rollingYph = sumArea > 0 ? +(rollingWinAct / sumArea).toFixed(2) : null;
+    var rollingProjYph = sumArea > 0 ? +(rollingWinProj / sumArea).toFixed(2) : null;
+    var rollingPotYph = sumArea > 0 ? +(rollingWinPot / sumArea).toFixed(2) : null;
 
     // Comparison items (Divisions when all, Blocks when single division)
     var comparisonItems = [];
     if (normDiv === "all") {
       var byDiv = {};
       monthRecords.forEach(function (r) {
-        if (!byDiv[r.divisi]) byDiv[r.divisi] = { key: r.divisi, label: r.divisi, act: 0, proj: 0, pot: 0, area: 0 };
+        if (!byDiv[r.divisi]) byDiv[r.divisi] = { key: r.divisi, label: r.divisi, act: 0, proj: 0, pot: 0, area: 0, rAct: 0, rProj: 0, rPot: 0, openProbs: 0 };
         byDiv[r.divisi].act += r.actualTon;
         byDiv[r.divisi].proj += r.projectionTon;
         byDiv[r.divisi].pot += r.potentialTon;
         byDiv[r.divisi].area += r.areaHa;
+        byDiv[r.divisi].openProbs += (probMap[r.blockKey] || 0);
+        var rbDiv = rollingByBlock[r.blockKey];
+        if (rbDiv) {
+          byDiv[r.divisi].rAct += rbDiv.actTon;
+          byDiv[r.divisi].rProj += rbDiv.projTon;
+          byDiv[r.divisi].rPot += rbDiv.potTon;
+        }
       });
       comparisonItems = Object.keys(byDiv).sort().map(function (k) {
         var d = byDiv[k];
+        var rActYph = d.area > 0 ? +(d.rAct / d.area).toFixed(2) : null;
+        var rProjYph = d.area > 0 ? +(d.rProj / d.area).toFixed(2) : null;
+        var rPotYph = d.area > 0 ? +(d.rPot / d.area).toFixed(2) : null;
+        var rActPct = formatPct(d.rAct, d.rPot);
+        var actPct = formatPct(d.act, d.pot);
         return {
           key: d.key,
           label: d.label,
-          actualPct: formatPct(d.act, d.pot),
+          actualPct: actPct,
           projPct: formatPct(d.proj, d.pot),
+          gapPct: actPct != null ? +(Math.max(0, 100 - actPct)).toFixed(1) : null,
           actualYph: d.area > 0 ? +(d.act / d.area).toFixed(2) : null,
+          projYph: d.area > 0 ? +(d.proj / d.area).toFixed(2) : null,
+          potYph: d.area > 0 ? +(d.pot / d.area).toFixed(2) : null,
+          rollingActualYph: rActYph,
+          rollingProjYph: rProjYph,
+          rollingPotYph: rPotYph,
+          rollingGapYph: (rPotYph != null && rActYph != null) ? +(Math.max(0, rPotYph - rActYph)).toFixed(2) : null,
+          rollingActualPct: rActPct,
+          rollingProjPct: formatPct(d.rProj, d.rPot),
+          rollingGapPct: rActPct != null ? +(Math.max(0, 100 - rActPct)).toFixed(1) : null,
+          activeProblems: d.openProbs,
           areaHa: +d.area.toFixed(1)
         };
       });
     } else {
       comparisonItems = monthRecords.slice(0, 8).map(function (r) {
+        var actPct = formatPct(r.actualTon, r.potentialTon);
         return {
           key: r.blok,
           blockKey: r.blockKey,
           label: r.blok,
           division: r.divisi,
-          actualPct: formatPct(r.actualTon, r.potentialTon),
+          actualPct: actPct,
           projPct: formatPct(r.projectionTon, r.potentialTon),
+          gapPct: actPct != null ? +(Math.max(0, 100 - actPct)).toFixed(1) : null,
           actualYph: r.areaHa > 0 ? +(r.actualTon / r.areaHa).toFixed(2) : null,
+          projYph: r.areaHa > 0 ? +(r.projectionTon / r.areaHa).toFixed(2) : null,
           areaHa: r.areaHa
         };
       });
@@ -601,6 +787,26 @@
     var blockItems = monthRecords.map(function (r) {
       var actPct = formatPct(r.actualTon, r.potentialTon);
       var projPct = formatPct(r.projectionTon, r.potentialTon);
+      var rb = rollingByBlock[r.blockKey] || { actTon: r.actualTon * 12, projTon: r.projectionTon * 12, potTon: r.potentialTon * 12, areaHa: r.areaHa };
+      var rActYph = rb.areaHa > 0 ? +(rb.actTon / rb.areaHa).toFixed(1) : null;
+      var rProjYph = rb.areaHa > 0 ? +(rb.projTon / rb.areaHa).toFixed(1) : null;
+      var rPotYph = rb.areaHa > 0 ? +(rb.potTon / rb.areaHa).toFixed(1) : null;
+      // Gap = Actual vs Potensi (12M)
+      var rGapYph = (rPotYph != null && rActYph != null) ? +(Math.max(0, rPotYph - rActYph)).toFixed(1) : null;
+      var rActPct = formatPct(rb.actTon, rb.potTon);
+      var rProjPct = formatPct(rb.projTon, rb.potTon);
+      var rGapPct = rActPct != null ? +(Math.max(0, 100 - rActPct)).toFixed(1) : null;
+      var prioMeta = (rActPct == null)
+        ? { rank: 9, tier: "P5", label: "—", targetPct: 80 }
+        : ((rActPct >= 77 && rActPct < 80)
+          ? { rank: 1, tier: "P1", label: "P1 · A80", targetPct: 80 }
+          : ((rActPct >= 57 && rActPct < 60)
+            ? { rank: 2, tier: "P2", label: "P2 · A60", targetPct: 60 }
+            : ((rActPct >= 60 && rActPct < 77)
+              ? { rank: 3, tier: "P3", label: "P3 · U80", targetPct: 80 }
+              : (rActPct < 57
+                ? { rank: 4, tier: "P4", label: "P4 · U60", targetPct: 60 }
+                : { rank: 5, tier: "P5", label: "P5 · A80+", targetPct: 100 }))));
       return {
         key: r.blok,
         blockKey: r.blockKey,
@@ -612,14 +818,33 @@
         areaHa: r.areaHa,
         actualPct: actPct,
         projPct: projPct,
-        gapPct: projPct != null ? +(Math.max(0, 100 - projPct)).toFixed(1) : null,
+        gapPct: actPct != null ? +(Math.max(0, 100 - actPct)).toFixed(1) : null,
         actualYph: r.areaHa > 0 ? +(r.actualTon / r.areaHa).toFixed(2) : null,
+        projYph: r.areaHa > 0 ? +(r.projectionTon / r.areaHa).toFixed(2) : null,
+        potYph: r.areaHa > 0 ? +(r.potentialTon / r.areaHa).toFixed(2) : null,
+        rollingActualYph: rActYph,
+        rollingProjYph: rProjYph,
+        rollingPotYph: rPotYph,
+        rollingGapYph: rGapYph,
+        rollingActualPct: rActPct,
+        rollingProjPct: rProjPct,
+        rollingGapPct: rGapPct,
+        priorityRank: prioMeta.rank,
+        priorityTier: prioMeta.tier,
+        priorityLabel: prioMeta.label,
+        priorityTargetPct: prioMeta.targetPct,
         activeProblems: probMap[r.blockKey] || 0
       };
     });
 
     var attentionBlocks = blockItems.slice().sort(function (a, b) {
-      return (b.gapPct != null ? b.gapPct : -1) - (a.gapPct != null ? a.gapPct : -1);
+      var aHas = (a.activeProblems || 0) > 0 ? 1 : 0;
+      var bHas = (b.activeProblems || 0) > 0 ? 1 : 0;
+      if (a.priorityRank !== b.priorityRank) return a.priorityRank - b.priorityRank;
+      if (bHas !== aHas) return bHas - aHas;
+      // Within P1..P4 (<80%): closest to upper target (highest %) comes first
+      if (a.priorityRank <= 4) return (b.rollingActualPct || 0) - (a.rollingActualPct || 0);
+      return (b.rollingGapYph || 0) - (a.rollingGapYph || 0);
     }).slice(0, 5);
 
     // Production Matrix (6 achievement buckets across divisions in scope)
@@ -655,6 +880,12 @@
         gapPct: aggGapPct,
         monthlyYph: aggMonthlyYph,
         rolling12mYph: rollingYph,
+        rolling12mProjYph: rollingProjYph,
+        rolling12mPotYph: rollingPotYph,
+        rolling12mGapYph: (rollingPotYph != null && rollingYph != null) ? +(Math.max(0, rollingPotYph - rollingYph)).toFixed(2) : null,
+        rolling12mActualPct: formatPct(rollingWinAct, rollingWinPot),
+        rolling12mProjPct: formatPct(rollingWinProj, rollingWinPot),
+        rolling12mGapPct: formatPct(rollingWinAct, rollingWinPot) != null ? +(Math.max(0, 100 - formatPct(rollingWinAct, rollingWinPot))).toFixed(1) : null,
         projMonthlyYph: sumArea > 0 ? +(sumProj / sumArea).toFixed(2) : null,
         potMonthlyYph: sumArea > 0 ? +(sumPot / sumArea).toFixed(2) : null
       },
@@ -668,11 +899,16 @@
           var mAct = 0, mProj = 0, mPot = 0, mArea = 0;
           mRecs.forEach(function (r) { mAct += r.actualTon; mProj += r.projectionTon; mPot += r.potentialTon; mArea += r.areaHa; });
           var roll12 = null;
+          var roll12Proj = null;
           if (k >= 11 && mArea > 0) {
             var wKeys = {};
             for (var wk = k - 11; wk <= k; wk++) wKeys[st.months24[wk].key] = true;
-            var wAct = st.production.filter(function (r) { return wKeys[r.month] && blockKeys[r.blockKey]; }).reduce(function (s, r) { return s + r.actualTon; }, 0);
+            var wAct = 0, wProj = 0;
+            st.production.forEach(function (r) {
+              if (wKeys[r.month] && blockKeys[r.blockKey]) { wAct += r.actualTon; wProj += r.projectionTon; }
+            });
             roll12 = +(wAct / mArea).toFixed(2);
+            roll12Proj = +(wProj / mArea).toFixed(2);
           }
           series.push({
             key: mObj.key,
@@ -683,6 +919,7 @@
             projYph: mArea > 0 ? +(mProj / mArea).toFixed(2) : null,
             potYph: mArea > 0 ? +(mPot / mArea).toFixed(2) : null,
             rolling12mYph: roll12,
+            rolling12mProjYph: roll12Proj,
             actualTon: +mAct.toFixed(1),
             areaHa: +mArea.toFixed(1)
           });
@@ -739,6 +976,44 @@
     return ap;
   }
 
+  function verifyProblemByAskep(problemId, status, comment, verifiedVolume) {
+    var st = ensureStore();
+    var prob = st.problems.find(function (p) { return p.id === problemId; });
+    if (!prob) return null;
+    var vol = (verifiedVolume != null && !isNaN(Number(verifiedVolume))) ? Number(verifiedVolume) : prob.volume;
+    prob.askepTaggingVerification = {
+      status: status || "Terverifikasi",
+      verifiedBy: "Askep " + prob.division,
+      verifiedDate: EVAL_CUTOFF,
+      verifiedCategory: prob.categoryName,
+      reportedVolume: prob.volume,
+      verifiedVolume: vol,
+      unit: prob.unit,
+      comment: comment || (status === "Perlu Perbaikan"
+        ? "Harap perbaiki jumlah/foto tagging lapangan."
+        : "Masalah & jumlah tagging terverifikasi sesuai lapangan.")
+    };
+    return prob;
+  }
+
+  function verifyActionPlanByAskep(apId, status, comment) {
+    var st = ensureStore();
+    var ap = st.actionPlans.find(function (a) { return a.id === apId; });
+    if (!ap) return null;
+    ap.askepClosureVerification = {
+      status: status || "Lulus Standar Hasil",
+      verifiedBy: "Askep " + ap.division,
+      verifiedDate: EVAL_CUTOFF,
+      standardResult: status === "Perlu Perbaikan Hasil"
+        ? "Hasil pekerjaan belum memenuhi standar mutu, perlu perbaikan."
+        : "Hasil pekerjaan memenuhi standar mutu kebun.",
+      comment: comment || (status === "Perlu Perbaikan Hasil"
+        ? "Perlu penyisiran ulang sebelum penutupan final."
+        : "Standar hasil terverifikasi 100%.")
+    };
+    return ap;
+  }
+
   function getStoreSnapshot() {
     return ensureStore();
   }
@@ -752,6 +1027,8 @@
     getProductionSelectors: getProductionSelectors,
     completeActionPlan: completeActionPlan,
     createActionPlanForProblem: createActionPlanForProblem,
+    verifyProblemByAskep: verifyProblemByAskep,
+    verifyActionPlanByAskep: verifyActionPlanByAskep,
     getStoreSnapshot: getStoreSnapshot
   };
 

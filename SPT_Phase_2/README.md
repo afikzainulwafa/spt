@@ -1,0 +1,6 @@
+# SPT Phase 2 package
+1. Extract ZIP. Open `SPT_Operational_Prototype.html` in a browser (offline, no server needed).
+2. Explore Problem Tagging, Action Plan, Production. Change division and month; default September 2026. Use search, status filters, detail drawers, quality sampling tab, production unit selector and matrix cells.
+3. Place folder inside Antigravity workspace. Ask it to read ANTIGRAVITY_PROMPT.md and all supporting files, inspect repository first and implement using existing stack.
+
+Prototype is read-only; only the three Phase 2 pages appear in sidebar. Existing application routes must be preserved. No source code access, real geometry, photos, rotation data or official 16-category master supplied. Five category examples and eleven mapping slots are provisional; only five examples populated. Do not deploy demo fixtures as field data. No new agronomic recovery algorithm supplied. Production histories are synthetic snapshots. Problem cohort exists only in September; other months intentionally return no findings. Dataset fixed areas assume productive area equals fixture area. Earlier than September 2025 rolling YPH unavailable. The standalone HTML embeds an exact copy of dataset.json for offline use; regenerate embed when editing data. No internet needed. Use shared normalized store in actual application.

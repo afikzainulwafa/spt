@@ -1,0 +1,162 @@
+[
+  {
+    "id": "S-01",
+    "type": "Problem",
+    "record_id": "PT-001",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-02",
+    "type": "Problem",
+    "record_id": "PT-002",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-03",
+    "type": "Problem",
+    "record_id": "PT-003",
+    "date": "2026-09-30",
+    "result": "Perlu Koreksi",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-04",
+    "type": "Problem",
+    "record_id": "PT-004",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-05",
+    "type": "Problem",
+    "record_id": "PT-005",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-06",
+    "type": "Problem",
+    "record_id": "PT-006",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-07",
+    "type": "Problem",
+    "record_id": "PT-007",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-08",
+    "type": "Problem",
+    "record_id": "PT-008",
+    "date": "2026-09-30",
+    "result": "Perlu Koreksi",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-09",
+    "type": "Problem",
+    "record_id": "PT-009",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-10",
+    "type": "Problem",
+    "record_id": "PT-010",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-11",
+    "type": "Problem",
+    "record_id": "PT-011",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-12",
+    "type": "Problem",
+    "record_id": "PT-012",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-13",
+    "type": "Action Plan",
+    "record_id": "ACT-001",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-14",
+    "type": "Action Plan",
+    "record_id": "ACT-002",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-15",
+    "type": "Action Plan",
+    "record_id": "ACT-003",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-16",
+    "type": "Action Plan",
+    "record_id": "ACT-004",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-17",
+    "type": "Action Plan",
+    "record_id": "ACT-005",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-18",
+    "type": "Action Plan",
+    "record_id": "ACT-006",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-19",
+    "type": "Action Plan",
+    "record_id": "ACT-007",
+    "date": "2026-09-30",
+    "result": "Perlu Koreksi",
+    "reviewer": "Verifikator Demo"
+  },
+  {
+    "id": "S-20",
+    "type": "Action Plan",
+    "record_id": "ACT-008",
+    "date": "2026-09-30",
+    "result": "Sesuai",
+    "reviewer": "Verifikator Demo"
+  }
+]
