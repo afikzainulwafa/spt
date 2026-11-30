@@ -172,7 +172,14 @@
         '</div>'
       : '<div class="drawer-box" style="border-left:3px solid #DC2626;">' +
           '<p style="font-size:12px;color:#475569;margin:0 0 8px 0;">Belum ada Action Plan untuk temuan ini (Relasi 1:1).</p>' +
-          '<button type="button" class="btn-primary" style="font-size:11.5px;padding:5px 10px;" onclick="window.SPT_APP.createActionPlanAndRefresh(\'' + p.id + '\')">+ Buat Action Plan</button>' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
+            '<select id="drawerNewApPic" class="tool-select" style="font-size:11.5px;padding:4px 8px;">' +
+              '<option value="Asisten ' + p.division + '">Asisten ' + p.division + '</option>' +
+              '<option value="Mandor Upkeep ' + p.division + '">Mandor Upkeep ' + p.division + '</option>' +
+              '<option value="Mandor Pupuk ' + p.division + '">Mandor Pupuk ' + p.division + '</option>' +
+            '</select>' +
+            '<button type="button" class="btn-primary" style="font-size:11.5px;padding:5px 10px;" onclick="window.SPT_APP.createActionPlanAndRefresh(\'' + p.id + '\')">+ Buat Action Plan</button>' +
+          '</div>' +
         '</div>';
 
     body.innerHTML =
@@ -206,7 +213,9 @@
 
   function createActionPlanAndRefresh(problemId) {
     try {
-      var ap = window.SPT_SELECTORS.createActionPlanForProblem(problemId, {});
+      var picEl = document.getElementById("drawerNewApPic");
+      var picVal = picEl ? picEl.value : undefined;
+      var ap = window.SPT_SELECTORS.createActionPlanForProblem(problemId, picVal ? { pic: picVal } : {});
       if (window.SPT_APP.renderSummaryDashboardCards) window.SPT_APP.renderSummaryDashboardCards();
       renderProblemInventoryPage();
       openProblemDetailDrawer(problemId);

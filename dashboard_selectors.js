@@ -172,7 +172,9 @@
             division: blk.divisi,
             block: blk.blok,
             blockKey: blk.compositeKey,
-            pic: "Asisten " + blk.divisi,
+            pic: (cat.id === "SPT-08")
+              ? ("Mandor Pupuk " + blk.divisi)
+              : ((apSeq % 3 === 0) ? ("Asisten " + blk.divisi) : ((apSeq % 3 === 1) ? ("Mandor Upkeep " + blk.divisi) : ("Mandor Pupuk " + blk.divisi))),
             targetVolume: targetVol,
             unit: cat.unit === "ha" ? "ha" : (cat.unit === "m" ? "m" : "unit"),
             stage: stage,
@@ -209,7 +211,7 @@
           period: "September 2026",
           actionPlanId: apId,
           note: "Temuan demo pada blok " + blk.blok + " (" + blk.divisi + ")",
-          reporter: "Mandor Lapangan"
+          reporter: "Asisten " + blk.divisi
         });
       }
 
