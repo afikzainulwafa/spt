@@ -452,7 +452,10 @@
 
   var _store = null;
   function ensureStore() {
-    if (!_store) _store = buildDemoStore();
+    if (!_store) {
+      _store = buildDemoStore();
+      applySharedTx(_store);
+    }
     return _store;
   }
 
@@ -948,6 +951,71 @@
     return ap;
   }
 
+  var SHARED_TX_KEY = "SPT_SHARED_TX_V1";
+
+  function loadSharedTx() {
+    try {
+      if (typeof localStorage === "undefined") return null;
+      var raw = localStorage.getItem(SHARED_TX_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function saveSharedTx(tx) {
+    try {
+      if (typeof localStorage === "undefined") return;
+      localStorage.setItem(SHARED_TX_KEY, JSON.stringify(tx));
+    } catch (e) {}
+  }
+
+  function recordSharedTx(mutator) {
+    var tx = loadSharedTx() || { addedProblems: [], addedAps: [], apPatches: {}, addedUpdates: [], probReviews: {}, apReviews: {} };
+    mutator(tx);
+    saveSharedTx(tx);
+  }
+
+  function applySharedTx(st) {
+    var tx = loadSharedTx();
+    if (!tx) return;
+    if (Array.isArray(tx.addedProblems)) {
+      tx.addedProblems.forEach(function (p) {
+        if (!st.problems.some(function (x) { return x.id === p.id; })) {
+          st.problems.push(p);
+        }
+      });
+    }
+    if (Array.isArray(tx.addedAps)) {
+      tx.addedAps.forEach(function (ap) {
+        if (!st.actionPlans.some(function (x) { return x.id === ap.id; })) {
+          st.actionPlans.push(ap);
+        }
+        var pr = st.problems.find(function (p) { return p.id === ap.problemId; });
+        if (pr) pr.actionPlanId = ap.id;
+      });
+    }
+    if (tx.apPatches) {
+      Object.keys(tx.apPatches).forEach(function (apId) {
+        var ap = st.actionPlans.find(function (a) { return a.id === apId; });
+        if (ap) Object.assign(ap, tx.apPatches[apId]);
+      });
+    }
+    if (Array.isArray(tx.addedUpdates)) {
+      tx.addedUpdates.forEach(function (u) { st.updates.push(u); });
+    }
+    if (tx.probReviews) {
+      Object.keys(tx.probReviews).forEach(function (pId) {
+        var pr = st.problems.find(function (p) { return p.id === pId; });
+        if (pr) pr.askepTaggingVerification = tx.probReviews[pId];
+      });
+    }
+    if (tx.apReviews) {
+      Object.keys(tx.apReviews).forEach(function (apId) {
+        var ap = st.actionPlans.find(function (a) { return a.id === apId; });
+        if (ap) ap.askepClosureVerification = tx.apReviews[apId];
+      });
+    }
+  }
+
   function createActionPlanForProblem(problemId, payload) {
     var st = ensureStore();
     var prob = st.problems.find(function (p) { return p.id === problemId; });
@@ -969,23 +1037,147 @@
       targetVolume: (payload && payload.targetVolume) || 10,
       unit: (payload && payload.unit) || prob.unit,
       stage: "scheduled",
+      startDate: (payload && payload.startDate) || EVAL_CUTOFF,
       targetDate: payload && payload.targetDate !== undefined ? payload.targetDate : "2026-10-15",
       priority: (payload && payload.priority) || "P2",
-      period: prob.period
+      notes: (payload && payload.notes) || "",
+      period: prob.period,
+      askepClosureVerification: null
     };
     st.actionPlans.push(ap);
     prob.actionPlanId = newId;
+    recordSharedTx(function (tx) { tx.addedAps.push(ap); });
     return ap;
   }
 
-  function verifyProblemByAskep(problemId, status, comment, verifiedVolume) {
+  function addProblemFromMobile(payload) {
+    var st = ensureStore();
+    var blk = st.masterBlocks.find(function (b) { return b.compositeKey === payload.blockKey || b.blok === payload.block; });
+    if (!blk) throw new Error("Blok tidak ditemukan di master TNKE: " + (payload.blockKey || payload.block));
+    var cat = st.masterCategories.find(function (c) { return c.id === payload.categoryId || c.name === payload.categoryName; });
+    if (!cat) throw new Error("Kategori tidak valid: " + (payload.categoryId || payload.categoryName));
+
+    var sv = payload.severityVolumes || {};
+    var r = Number(sv.ringan) || 0, s = Number(sv.sedang) || 0, b = Number(sv.berat) || 0;
+    if (!Number.isFinite(r) || !Number.isFinite(s) || !Number.isFinite(b) || r < 0 || s < 0 || b < 0 || (r + s + b) <= 0) {
+      throw new Error("Volume Ringan/Sedang/Berat harus bernilai >= 0 dan total > 0.");
+    }
+    if ((cat.unit === "Pkk" || cat.unit === "Unit") && (!Number.isInteger(r) || !Number.isInteger(s) || !Number.isInteger(b))) {
+      throw new Error("Volume untuk satuan " + cat.unit + " harus bilangan bulat.");
+    }
+
+    var totalVol = +((r + s + b).toFixed(2));
+    var pId = payload.id || ("PRB-M-" + String(st.problems.length + 1).padStart(3, "0"));
+    var sens = cat.sensitivity === "Major / Minor" ? (b > 0 ? "Major" : "Minor") : cat.sensitivity;
+    var prob = {
+      id: pId,
+      estate: blk.estate,
+      division: blk.divisi,
+      block: blk.blok,
+      blockKey: blk.compositeKey,
+      categoryId: cat.id,
+      categoryKey: cat.id,
+      categoryName: cat.name,
+      timeframe: cat.timeframe || "Short Term",
+      sensitivity: sens,
+      severityVolumes: { ringan: r, sedang: s, berat: b },
+      volume: totalVol,
+      unit: cat.unit,
+      severity: sens,
+      identifiedDate: payload.identifiedDate || EVAL_CUTOFF,
+      period: "September 2026",
+      actionPlanId: null,
+      note: payload.note || ("Temuan mobile pada blok " + blk.blok),
+      reporter: payload.reporter || ("Asisten " + blk.divisi),
+      sessionId: payload.sessionId || null,
+      activity: payload.activity || "Observasi Lapangan",
+      lat: payload.lat || null,
+      lng: payload.lng || null,
+      gpsAccuracy: payload.gpsAccuracy || null,
+      photo: payload.photo || null,
+      syncStatus: payload.syncStatus || "synced",
+      askepTaggingVerification: null
+    };
+    st.problems.push(prob);
+    recordSharedTx(function (tx) { tx.addedProblems.push(prob); });
+    return prob;
+  }
+
+  function updateActionPlanFromMobile(apId, payload) {
+    var st = ensureStore();
+    var ap = st.actionPlans.find(function (a) { return a.id === apId; });
+    if (!ap) throw new Error("Action Plan tidak ditemukan: " + apId);
+    var existingActual = st.updates.filter(function (u) { return u.actionId === apId; })
+      .reduce(function (m, u) { return Math.max(m, u.actualCumulative || 0); }, 0);
+
+    if (payload.mode === "edit_plan") {
+      if (ap.stage === "completed" && payload.targetVolume != null && Number(payload.targetVolume) !== ap.targetVolume) {
+        throw new Error("Target Action Plan yang sudah selesai terkunci.");
+      }
+      if (existingActual > 0 && payload.unit && payload.unit !== ap.unit) {
+        throw new Error("Satuan kerja tidak dapat diubah setelah ada realisasi.");
+      }
+      if (payload.targetVolume != null && Number(payload.targetVolume) < existingActual) {
+        throw new Error("Target tidak boleh lebih kecil dari realisasi (" + existingActual + ").");
+      }
+      if (payload.action) ap.action = payload.action;
+      if (payload.targetVolume != null) ap.targetVolume = Number(payload.targetVolume);
+      if (payload.unit) ap.unit = payload.unit;
+      if (payload.pic) ap.pic = payload.pic;
+      if (payload.targetDate) ap.targetDate = payload.targetDate;
+      if (payload.notes !== undefined) ap.notes = payload.notes;
+      recordSharedTx(function (tx) {
+        tx.apPatches[apId] = { action: ap.action, targetVolume: ap.targetVolume, unit: ap.unit, pic: ap.pic, targetDate: ap.targetDate, notes: ap.notes };
+      });
+      return ap;
+    }
+
+    if (payload.mode === "realization") {
+      var inc = Number(payload.incrementVolume) || 0;
+      if (!Number.isFinite(inc) || inc < 0 || (existingActual + inc) > ap.targetVolume + 1e-6) {
+        throw new Error("Volume realisasi melebihi target (" + ap.targetVolume + " " + ap.unit + ").");
+      }
+      var newCum = +(existingActual + inc).toFixed(2);
+      var markDone = !!payload.complete;
+      if (markDone && Math.abs(newCum - ap.targetVolume) > 1e-6) {
+        throw new Error("Penyelesaian memerlukan realisasi penuh 100% (" + ap.targetVolume + " " + ap.unit + ").");
+      }
+      var upd = {
+        actionId: apId,
+        date: payload.date || EVAL_CUTOFF,
+        actualCumulative: newCum,
+        incrementVolume: inc,
+        event: markDone ? "Selesai dilaksanakan (Mobile)" : ("Update realisasi +" + inc + " " + ap.unit),
+        actor: payload.actor || ap.pic,
+        evidence: payload.evidence || null
+      };
+      st.updates.push(upd);
+      ap.stage = markDone ? "completed" : "in_progress";
+      recordSharedTx(function (tx) {
+        tx.addedUpdates.push(upd);
+        tx.apPatches[apId] = Object.assign(tx.apPatches[apId] || {}, { stage: ap.stage });
+      });
+      return ap;
+    }
+    return ap;
+  }
+
+  function resetSharedMobileDemo() {
+    try { if (typeof localStorage !== "undefined") localStorage.removeItem(SHARED_TX_KEY); } catch (e) {}
+    _store = null;
+    return ensureStore();
+  }
+
+  function verifyProblemByAskep(problemId, status, comment, verifiedVolume, reviewerRole) {
     var st = ensureStore();
     var prob = st.problems.find(function (p) { return p.id === problemId; });
     if (!prob) return null;
     var vol = (verifiedVolume != null && !isNaN(Number(verifiedVolume))) ? Number(verifiedVolume) : prob.volume;
+    var role = reviewerRole || "Askep";
     prob.askepTaggingVerification = {
       status: status || "Terverifikasi",
-      verifiedBy: "Askep " + prob.division,
+      reviewerRole: role,
+      verifiedBy: role === "EM" || role === "Estate Manager" ? "EM TNKE (Estate Manager)" : ("Askep " + prob.division),
       verifiedDate: EVAL_CUTOFF,
       verifiedCategory: prob.categoryName,
       reportedVolume: prob.volume,
@@ -995,16 +1187,19 @@
         ? "Harap perbaiki jumlah/foto tagging lapangan."
         : "Masalah & jumlah tagging terverifikasi sesuai lapangan.")
     };
+    recordSharedTx(function (tx) { tx.probReviews[problemId] = prob.askepTaggingVerification; });
     return prob;
   }
 
-  function verifyActionPlanByAskep(apId, status, comment) {
+  function verifyActionPlanByAskep(apId, status, comment, reviewerRole) {
     var st = ensureStore();
     var ap = st.actionPlans.find(function (a) { return a.id === apId; });
     if (!ap) return null;
+    var role = reviewerRole || "Askep";
     ap.askepClosureVerification = {
       status: status || "Lulus Standar Hasil",
-      verifiedBy: "Askep " + ap.division,
+      reviewerRole: role,
+      verifiedBy: role === "EM" || role === "Estate Manager" ? "EM TNKE (Estate Manager)" : ("Askep " + ap.division),
       verifiedDate: EVAL_CUTOFF,
       standardResult: status === "Perlu Perbaikan Hasil"
         ? "Hasil pekerjaan belum memenuhi standar mutu, perlu perbaikan."
@@ -1013,6 +1208,7 @@
         ? "Perlu penyisiran ulang sebelum penutupan final."
         : "Standar hasil terverifikasi 100%.")
     };
+    recordSharedTx(function (tx) { tx.apReviews[apId] = ap.askepClosureVerification; });
     return ap;
   }
 
@@ -1029,8 +1225,11 @@
     getProductionSelectors: getProductionSelectors,
     completeActionPlan: completeActionPlan,
     createActionPlanForProblem: createActionPlanForProblem,
+    addProblemFromMobile: addProblemFromMobile,
+    updateActionPlanFromMobile: updateActionPlanFromMobile,
     verifyProblemByAskep: verifyProblemByAskep,
     verifyActionPlanByAskep: verifyActionPlanByAskep,
+    resetSharedMobileDemo: resetSharedMobileDemo,
     getStoreSnapshot: getStoreSnapshot
   };
 
