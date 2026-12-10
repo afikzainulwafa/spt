@@ -1458,7 +1458,7 @@
     var divOrder = ["DIVISI 1", "DIVISI 2", "DIVISI 3", "DIVISI 5", "DIVISI 6"];
     var divMap = {};
     divOrder.forEach(function (d) {
-      divMap[d] = { division: d, total: 0, complete: 0, partial: 0, unobserved: 0, rangeCounts: [0, 0, 0, 0, 0, 0], weeklyCompleteCounts: [0, 0, 0, 0], weeklyCompletePct: [0, 0, 0, 0], weeklyNewComplete: [0, 0, 0, 0] };
+      divMap[d] = { division: d, total: 0, complete: 0, partial: 0, unobserved: 0, rangeCounts: [0, 0, 0, 0, 0], weeklyCompleteCounts: [0, 0, 0, 0], weeklyCompletePct: [0, 0, 0, 0], weeklyNewComplete: [0, 0, 0, 0] };
     });
 
     var totalComplete = 0, totalPartial = 0, totalUnobserved = 0;
@@ -1467,18 +1467,17 @@
 
     eligibleBlocks.forEach(function (b) {
       var dName = b.divisi.toUpperCase();
-      if (!divMap[dName]) divMap[dName] = { division: dName, total: 0, complete: 0, partial: 0, unobserved: 0, rangeCounts: [0, 0, 0, 0, 0, 0], weeklyCompleteCounts: [0, 0, 0, 0], weeklyCompletePct: [0, 0, 0, 0], weeklyNewComplete: [0, 0, 0, 0] };
+      if (!divMap[dName]) divMap[dName] = { division: dName, total: 0, complete: 0, partial: 0, unobserved: 0, rangeCounts: [0, 0, 0, 0, 0], weeklyCompleteCounts: [0, 0, 0, 0], weeklyCompletePct: [0, 0, 0, 0], weeklyNewComplete: [0, 0, 0, 0] };
       divMap[dName].total++;
       var isUnobsMarked = !!(st.unobservedBlockKeys && st.unobservedBlockKeys[b.compositeKey]);
       var m = ma[b.compositeKey];
       var pctNow = isUnobsMarked ? 0 : (m ? Number(m.combinedUniquePct || 0) : 0);
       var obsHaNow = isUnobsMarked ? 0 : (m ? Number(m.combinedUniqueHa || 0) : 0);
-      if (pctNow <= 0) divMap[dName].rangeCounts[0]++;
-      else if (pctNow <= 25) divMap[dName].rangeCounts[1]++;
-      else if (pctNow <= 50) divMap[dName].rangeCounts[2]++;
-      else if (pctNow <= 75) divMap[dName].rangeCounts[3]++;
-      else if (pctNow < 100) divMap[dName].rangeCounts[4]++;
-      else divMap[dName].rangeCounts[5]++;
+      if (pctNow < 20) divMap[dName].rangeCounts[0]++;
+      else if (pctNow < 40) divMap[dName].rangeCounts[1]++;
+      else if (pctNow < 60) divMap[dName].rangeCounts[2]++;
+      else if (pctNow < 80) divMap[dName].rangeCounts[3]++;
+      else divMap[dName].rangeCounts[4]++;
       var isDoneNow = pctNow >= COMPLETE_PCT;
       var isObsNow = pctNow > 0;
       var blkInfo = { blockKey: b.compositeKey, block: b.blok, division: b.divisi, pct: pctNow, observedHa: obsHaNow, totalAreaHa: b.luasHa };

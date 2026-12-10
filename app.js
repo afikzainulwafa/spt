@@ -3384,35 +3384,41 @@
       '</div>';
 
       if (!isDivFiltered) {
+        var rCols = ['#EF4444', '#F97316', '#EAB308', '#84CC16', '#16A34A']; // 0-20, 20-40, 40-60, 60-80, 80-100
+        var rTxtCols = ['#FFFFFF', '#FFFFFF', '#713F12', '#365314', '#FFFFFF'];
+        var rOrder = [4, 3, 2, 1, 0]; // 80-100 first (green) -> 0-20 last (red)
         dc.divisions.forEach(function (d) {
           var pctDone = d.total > 0 ? formatNum((d.complete / d.total) * 100, 1) + '%' : 'N/A';
-          var wS = d.total > 0 ? (d.complete / d.total) * 100 : 0;
-          var wP = d.total > 0 ? (d.partial / d.total) * 100 : 0;
-          var wU = d.total > 0 ? (d.unobserved / d.total) * 100 : 0;
-          rowsHtml += '<button type="button" class="dash-div-row-btn" onclick="window.SPT_APP.selectDivisionFromDashboard(\'' + d.division + '\')" title="Klik untuk melihat detail blok per rentang 25% di ' + d.division + '">' +
+          var rc = d.rangeCounts || [0, 0, 0, 0, 0];
+          var segs = rOrder.map(function (idx) {
+            var cnt = rc[idx] || 0;
+            if (cnt <= 0 || d.total <= 0) return '';
+            var w = (cnt / d.total) * 100;
+            return '<span style="width:' + w.toFixed(1) + '%;background:' + rCols[idx] + ';color:' + rTxtCols[idx] + ';">' + (w >= 9 ? cnt : '') + '</span>';
+          }).join('');
+          rowsHtml += '<button type="button" class="dash-div-row-btn" onclick="window.SPT_APP.selectDivisionFromDashboard(\'' + d.division + '\')" title="Klik untuk melihat detail blok per rentang 20% di ' + d.division + '">' +
             '<div class="dash-div-row-hdr"><span>' + d.division + '</span><strong>' + d.complete + '/' + d.total + ' (' + pctDone + ') &rsaquo;</strong></div>' +
-            '<div class="dash-stack-bar" title="Selesai 100%: ' + d.complete + ', Belum selesai: ' + d.partial + ', Belum mulai: ' + d.unobserved + '">' +
-              (d.complete > 0 ? '<span style="width:' + wS.toFixed(1) + '%;background:#0D9488;">' + (wS >= 9 ? d.complete : '') + '</span>' : '') +
-              (d.partial > 0 ? '<span style="width:' + wP.toFixed(1) + '%;background:#E9A11B;">' + (wP >= 9 ? d.partial : '') + '</span>' : '') +
-              (d.unobserved > 0 ? '<span style="width:' + wU.toFixed(1) + '%;background:#94A3B8;">' + (wU >= 9 ? d.unobserved : '') + '</span>' : '') +
+            '<div class="dash-stack-bar" title="80–100%: ' + rc[4] + ' | 60–<80%: ' + rc[3] + ' | 40–<60%: ' + rc[2] + ' | 20–<40%: ' + rc[1] + ' | 0–<20%: ' + rc[0] + '">' +
+              segs +
             '</div>' +
           '</button>';
         });
-        rowsHtml += '<div class="dash-trend-legend" style="margin-top:6px;">' +
-          '<span><i style="background:#0D9488"></i>Selesai (100%)</span>' +
-          '<span><i style="background:#E9A11B"></i>Belum selesai (&gt;0–99%)</span>' +
-          '<span><i style="background:#94A3B8"></i>Belum mulai (0%)</span>' +
+        rowsHtml += '<div class="dash-trend-legend" style="margin-top:6px;gap:6px 10px;font-size:10.5px;">' +
+          '<span><i style="background:#16A34A"></i>80–100%</span>' +
+          '<span><i style="background:#84CC16"></i>60–&lt;80%</span>' +
+          '<span><i style="background:#EAB308"></i>40–&lt;60%</span>' +
+          '<span><i style="background:#F97316"></i>20–&lt;40%</span>' +
+          '<span><i style="background:#EF4444"></i>0–&lt;20%</span>' +
         '</div>';
       } else {
         var bStat = dc.blocksByStatus || { complete: [], partial: [], unobserved: [] };
         var allDivBlocks = [].concat(bStat.complete, bStat.partial, bStat.unobserved);
         var buckets = [
-          { key: 'cov-100', label: '100%', dot: '#2E7D32', txt: '#1B5E20', test: function (p) { return p >= 100; } },
-          { key: 'cov-99',  label: '>75–<100%', dot: '#9CCC65', txt: '#33691E', test: function (p) { return p > 75 && p < 100; } },
-          { key: 'cov-75',  label: '>50–75%', dot: '#FFEE58', txt: '#713F12', test: function (p) { return p > 50 && p <= 75; } },
-          { key: 'cov-50',  label: '>25–50%', dot: '#FFA726', txt: '#9A3412', test: function (p) { return p > 25 && p <= 50; } },
-          { key: 'cov-25',  label: '>0–25%', dot: '#EF5350', txt: '#991B1B', test: function (p) { return p > 0 && p <= 25; } },
-          { key: 'cov-0',   label: '0% (Belum Mulai)', dot: '#9E9E9E', txt: '#475569', test: function (p) { return p <= 0; } }
+          { key: 'rng-80-100', label: '80–100% (Hijau)', dot: '#16A34A', txt: '#14532D', test: function (p) { return p >= 80; } },
+          { key: 'rng-60-80',  label: '60–<80%', dot: '#84CC16', txt: '#365314', test: function (p) { return p >= 60 && p < 80; } },
+          { key: 'rng-40-60',  label: '40–<60%', dot: '#EAB308', txt: '#713F12', test: function (p) { return p >= 40 && p < 60; } },
+          { key: 'rng-20-40',  label: '20–<40%', dot: '#F97316', txt: '#9A3412', test: function (p) { return p >= 20 && p < 40; } },
+          { key: 'rng-0-20',   label: '0–<20%',  dot: '#EF4444', txt: '#991B1B', test: function (p) { return p < 20; } }
         ];
         buckets.forEach(function (bk) {
           var list = allDivBlocks.filter(function (b) { return bk.test(b.pct); })

@@ -6741,12 +6741,11 @@ body.has-fullscreen-map .app-layout {
   gap: 4px;
 }
 
-.dash-block-chip.cov-100 { border-color: #2E7D32; background: #DCFCE7; color: #14532D; }
-.dash-block-chip.cov-99  { border-color: #9CCC65; background: #F1F8E9; color: #33691E; }
-.dash-block-chip.cov-75  { border-color: #EAB308; background: #FEF9C3; color: #713F12; }
-.dash-block-chip.cov-50  { border-color: #FFA726; background: #FFF3E0; color: #9A3412; }
-.dash-block-chip.cov-25  { border-color: #EF5350; background: #FEE2E2; color: #991B1B; }
-.dash-block-chip.cov-0   { border-color: #CBD5E1; background: #F1F5F9; color: #475569; }
+.dash-block-chip.rng-80-100 { border-color: #16A34A; background: #DCFCE7; color: #14532D; }
+.dash-block-chip.rng-60-80  { border-color: #84CC16; background: #ECFCCB; color: #365314; }
+.dash-block-chip.rng-40-60  { border-color: #EAB308; background: #FEF9C3; color: #713F12; }
+.dash-block-chip.rng-20-40  { border-color: #F97316; background: #FFEDD5; color: #9A3412; }
+.dash-block-chip.rng-0-20   { border-color: #EF4444; background: #FEE2E2; color: #991B1B; }
 .dash-block-chip:hover { filter: brightness(0.96); }
 
 .flip-panel-card .obs-donut-and-legend-wrap {
