@@ -3570,9 +3570,9 @@
       });
       var legHtml = cats.map(function (c) {
         var extra = (c.name === 'Lainnya' && c.children) ? (' title="' + c.children.map(function (x) { return x.name + ': ' + x.count; }).join(' | ') + '"') : '';
-        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;margin:3.5px 0;"' + extra + '>' +
-          '<span style="display:inline-flex;align-items:center;gap:6px;min-width:0;"><i style="width:9px;height:9px;border-radius:2px;background:' + c.color + ';flex:none;"></i><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + c.name + '</span></span>' +
-          '<strong style="white-space:nowrap;flex-shrink:0;">' + c.count + ' (' + (c.pct != null ? formatNum(c.pct, 1) + '%' : '—') + ')</strong>' +
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;margin:3px 0;"' + extra + '>' +
+          '<span style="display:inline-flex;align-items:center;gap:5px;min-width:0;"><i style="width:8px;height:8px;border-radius:2px;background:' + c.color + ';flex:none;"></i><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + c.name + '</span></span>' +
+          '<strong style="white-space:nowrap;flex-shrink:0;">' + c.count + ' <small style="font-weight:500;color:#64748B;">(' + (c.pct != null ? formatNum(c.pct, 1) + '%' : '—') + ')</small></strong>' +
         '</div>';
       }).join('');
       var wMaj = total > 0 ? (sev.major / total) * 100 : 0;
@@ -3580,9 +3580,10 @@
 
       distEl.innerHTML = (total === 0
         ? '<div style="padding:24px 0;text-align:center;color:#64748B;font-size:12px;">Belum ada problem teridentifikasi pada scope ini.</div>'
-        : '<div class="donut-chart-box" style="width:118px;height:118px;margin:0 auto 6px;">' +
+        : '<div style="font-size:21px;font-weight:800;color:#0F172A;">' + total + ' <span style="font-size:11.5px;font-weight:600;color:#64748B;">problem (' + allCats.length + '/16 kategori)</span></div>' +
+          '<div class="donut-chart-box" style="width:112px;height:112px;margin:6px auto;">' +
             '<svg viewBox="0 0 160 160" class="activity-donut-svg" id="probDistCatDonutSvg"></svg>' +
-            '<div class="donut-center-metric"><strong class="donut-center-ha" style="font-size:18px;">' + total + '</strong><span class="donut-center-lbl" style="font-size:9px;">problem</span></div>' +
+            '<div class="donut-center-metric"><strong class="donut-center-ha" style="font-size:17px;">' + total + '</strong><span class="donut-center-lbl" style="font-size:9px;">problem</span></div>' +
           '</div>' +
           '<div style="margin-bottom:6px;">' + legHtml + '</div>' +
           '<div style="border-top:1px solid #E2E8F0;padding-top:6px;">' +
@@ -3631,16 +3632,14 @@
 
       profEl.innerHTML =
         '<div style="font-size:21px;font-weight:800;color:#0F172A;">' + prof.observedWithFindings + ' / ' + obsDenom + ' <span style="font-size:11.5px;font-weight:600;color:#64748B;">blok terobservasi bertemuan</span></div>' +
-        '<div style="display:flex;align-items:center;gap:12px;margin:8px 0;">' +
-          '<div class="donut-chart-box" style="width:110px;height:110px;flex:none;">' +
-            '<svg viewBox="0 0 160 160" class="activity-donut-svg" id="probProfileDonutSvg"></svg>' +
-            '<div class="donut-center-metric"><strong class="donut-center-ha" style="font-size:17px;">' + prof.eligibleBlocks + '</strong><span class="donut-center-lbl" style="font-size:9px;">total blok</span></div>' +
-          '</div>' +
-          '<div style="flex:1;min-width:0;font-size:11px;">' +
-            '<div style="display:flex;justify-content:space-between;margin:3px 0;"><span><i style="display:inline-block;width:8px;height:8px;background:#DC2626;border-radius:2px;margin-right:5px;"></i>Ada temuan</span><strong>' + prof.observedWithFindings + '</strong></div>' +
-            '<div style="display:flex;justify-content:space-between;margin:3px 0;"><span><i style="display:inline-block;width:8px;height:8px;background:#0D9488;border-radius:2px;margin-right:5px;"></i>Terobservasi, blm temuan</span><strong>' + prof.observedWithoutFindings + '</strong></div>' +
-            '<div style="display:flex;justify-content:space-between;margin:3px 0;"><span><i style="display:inline-block;width:8px;height:8px;background:#94A3B8;border-radius:2px;margin-right:5px;"></i>Belum diobservasi</span><strong>' + prof.unobserved + '</strong></div>' +
-          '</div>' +
+        '<div class="donut-chart-box" style="width:112px;height:112px;margin:6px auto;">' +
+          '<svg viewBox="0 0 160 160" class="activity-donut-svg" id="probProfileDonutSvg"></svg>' +
+          '<div class="donut-center-metric"><strong class="donut-center-ha" style="font-size:17px;">' + prof.eligibleBlocks + '</strong><span class="donut-center-lbl" style="font-size:9px;">total blok</span></div>' +
+        '</div>' +
+        '<div style="font-size:11px;margin-bottom:6px;">' +
+          '<div style="display:flex;justify-content:space-between;margin:3px 0;"><span><i style="display:inline-block;width:8px;height:8px;background:#DC2626;border-radius:2px;margin-right:5px;"></i>Ada temuan</span><strong>' + prof.observedWithFindings + ' blok</strong></div>' +
+          '<div style="display:flex;justify-content:space-between;margin:3px 0;"><span><i style="display:inline-block;width:8px;height:8px;background:#0D9488;border-radius:2px;margin-right:5px;"></i>Terobservasi, belum ada temuan</span><strong>' + prof.observedWithoutFindings + ' blok</strong></div>' +
+          '<div style="display:flex;justify-content:space-between;margin:3px 0;"><span><i style="display:inline-block;width:8px;height:8px;background:#94A3B8;border-radius:2px;margin-right:5px;"></i>Belum diobservasi</span><strong>' + prof.unobserved + ' blok</strong></div>' +
         '</div>' +
         '<div style="border-top:1px solid #E2E8F0;padding-top:6px;">' +
           '<div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Jumlah problem per blok (' + prof.affectedBlocks + ' blok terdampak)</div>' +
