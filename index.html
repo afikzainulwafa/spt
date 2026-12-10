@@ -272,9 +272,9 @@
                 </div>
                 <span class="kpi-arrow-nav">›</span>
               </div>
-              <div class="kpi-body-val-row">
-                <strong class="kpi-val-big text-teal" id="kpiObsPct">58,0%</strong>
-                <span class="kpi-val-fraction" id="kpiObsFraction">1.914,8 / 3.303,3 ha</span>
+              <div class="kpi-body-val-row" style="align-items:baseline;gap:2px;">
+                <strong class="kpi-val-big text-teal" id="kpiObsPct">1.914,8</strong>
+                <span class="kpi-val-subfrac" id="kpiObsFraction">/3.303,3 Ha</span>
               </div>
               <!-- Single Overall Actual vs Target Progress Bar -->
               <div class="kpi-progress-wrapper">
@@ -295,7 +295,7 @@
                     <line x1="12" y1="9" x2="12" y2="13"></line>
                     <line x1="12" y1="17" x2="12.01" y2="17"></line>
                   </svg>
-                  <span id="kpiObsStatusText">Tertinggal 2,0% (67,2 ha)</span>
+                  <span id="kpiObsStatusText">Tertinggal 67,2 ha</span>
                 </span>
               </div>
             </div>
@@ -314,18 +314,30 @@
                       <line x1="12" y1="17" x2="12.01" y2="17"></line>
                     </svg>
                   </span>
-                  <span class="kpi-card-title">Problem Terbuka</span>
+                  <span class="kpi-card-title">Problem Teridentifikasi</span>
                 </div>
                 <span class="kpi-arrow-nav">›</span>
               </div>
-              <div class="kpi-body-val-row">
-                <strong class="kpi-val-big text-red" id="kpiProbCount">33,3%</strong>
-                <span class="kpi-val-label" id="kpiProbSubtext">14 / 42 temuan terbuka</span>
+              <div class="kpi-body-val-row" style="align-items:baseline;gap:6px;">
+                <strong class="kpi-val-big text-red" id="kpiProbCount">281</strong>
+                <span class="kpi-val-label">Total problem</span>
               </div>
-              <div class="kpi-progress-wrapper" style="margin-top:4px;">
+              <div class="kpi-progress-wrapper">
                 <div class="kpi-progress-track">
-                  <div class="kpi-progress-fill" id="kpiProbProgressFill" style="width: 33.3%; background: #DC2626;"></div>
+                  <div class="kpi-progress-fill" id="kpiProbProgressFill" style="width: 66.9%; background: #DC2626;"></div>
+                  <div class="kpi-pointer-dot" id="kpiProbPointer" style="left: 66.9%;"></div>
                 </div>
+                <div class="kpi-bar-caption" id="kpiProbCaption">Progress: <strong>66,9%</strong></div>
+              </div>
+              <div class="kpi-status-badge-row">
+                <span class="badge-status-warning" id="kpiProbStatusBadge">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                  </svg>
+                  <span id="kpiProbSubtext">188/281 Selesai</span>
+                </span>
               </div>
             </div>
 
@@ -340,13 +352,20 @@
                       <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
                     </svg>
                   </span>
-                  <span class="kpi-card-title">Action Plan</span>
+                  <span class="kpi-card-title">Tindak Lanjut</span>
                 </div>
                 <span class="kpi-arrow-nav">›</span>
               </div>
-              <div class="kpi-body-val-row">
-                <strong class="kpi-val-big text-blue" id="kpiActPct">73,7%</strong>
-                <span class="kpi-val-label" id="kpiActLabel">28 / 38 action plan selesai</span>
+              <div class="kpi-body-val-row" style="align-items:baseline;gap:6px;">
+                <strong class="kpi-val-big text-blue" id="kpiActPct">188/277</strong>
+                <span class="kpi-val-label" id="kpiActLabel">Tindak lanjut selesai</span>
+              </div>
+              <div class="kpi-progress-wrapper">
+                <div class="kpi-progress-track">
+                  <div class="kpi-progress-fill" id="kpiActProgressFill" style="width: 67.9%; background: #2563EB;"></div>
+                  <div class="kpi-pointer-dot" id="kpiActPointer" style="left: 67.9%;"></div>
+                </div>
+                <div class="kpi-bar-caption" id="kpiActCaption">Progress: <strong>67,9%</strong></div>
               </div>
               <div class="kpi-badge-row">
                 <span class="badge-overdue" id="kpiActOverdueBadge">
@@ -354,14 +373,14 @@
                     <circle cx="12" cy="12" r="10"></circle>
                     <polyline points="12 6 12 12 16 14"></polyline>
                   </svg>
-                  <span><strong id="kpiActOverdueCount">1</strong> overdue</span>
+                  <span><strong id="kpiActOverdueCount">1</strong> lewat tenggat</span>
                 </span>
               </div>
             </div>
 
             <!-- CARD 4: PRODUKSI -->
-            <div class="dash-summary-kpi-card card-kpi-prod" id="cardSummaryProd"
-              onclick="window.SPT_APP.switchDashCard('production');">
+            <div class="dash-summary-kpi-card card-kpi-prod card-kpi-muted" id="cardSummaryProd"
+              onclick="window.SPT_APP.switchDashCard('production');" title="Tahap belum final / preview">
               <div class="kpi-top-row">
                 <div class="kpi-title-box">
                   <span class="kpi-icon-pill prod-pill">
@@ -374,12 +393,19 @@
                 </div>
                 <span class="kpi-arrow-nav">›</span>
               </div>
-              <div class="kpi-body-val-row">
-                <strong class="kpi-val-big text-green" id="kpiProdBccr">82,4%</strong>
-                <span class="kpi-val-label">YPH aktual</span>
+              <div class="kpi-body-val-row" style="align-items:baseline;gap:2px;">
+                <strong class="kpi-val-big text-green" id="kpiProdBccr">16,6</strong>
+                <span class="kpi-val-subfrac" id="kpiProdFraction">/19,5 <small style="font-weight:500;color:#64748B;">ton/Ha</small></span>
               </div>
-              <div class="kpi-subtext-row">
-                <span id="kpiProdSubtext">Proyeksi 92,0% · Potensi 100%</span>
+              <div class="kpi-progress-wrapper">
+                <div class="kpi-progress-track">
+                  <div class="kpi-progress-fill" id="kpiProdProgressFill" style="width: 85.2%; background: #059669;"></div>
+                  <div class="kpi-pointer-dot" id="kpiProdPointer" style="left: 85.2%;"></div>
+                </div>
+                <div class="kpi-bar-caption" id="kpiProdCaption">YPH Proyeksi <strong>85,2%</strong></div>
+              </div>
+              <div class="kpi-status-badge-row">
+                <span class="badge-status-amber" id="kpiProdSubtext">Aktual: 15,4 &bull; Potensi: 19,5</span>
               </div>
             </div>
           </div>
@@ -404,61 +430,116 @@
               </button>
             </div>
 
-            <!-- TWO SIDE-BY-SIDE CONTAINERS (40:60): CAKUPAN PER KEGIATAN & PROGRESS MINGGUAN -->
-            <div class="obs-panels-grid">
-              <!-- LEFT: CAKUPAN PER KEGIATAN DONUT -->
-              <div class="obs-panel-card obs-panel-donut">
+            <!-- THREE EQUAL-HEIGHT CONTAINERS (30:35:35) WITH INDIVIDUAL FLIP -->
+            <div class="dash-3col-obs" id="obsPanelsGrid">
+              <!-- PANEL 1: CAKUPAN PER KEGIATAN -->
+              <section class="obs-panel-card flip-panel-card" id="obsFlipCard0">
                 <div class="obs-panel-hdr">
-                  <h3 class="obs-panel-title">Cakupan per Kegiatan</h3>
-                  <span class="obs-proportion-label">Proporsi: <strong>Luas cakupan</strong></span>
+                  <div>
+                    <h3 class="obs-panel-title" id="obsPanelTitle0">Cakupan per Kegiatan</h3>
+                    <span class="obs-proportion-label" id="obsPanelSub0">Proporsi: <strong>Luas cakupan</strong></span>
+                  </div>
+                  <button type="button" class="btn-flip-panel" id="btnFlipObs0" aria-label="Lihat tren Cakupan per Kegiatan" aria-pressed="false" onclick="window.SPT_APP.flipDashPanel('obs', 0)" title="Lihat tren mingguan">↗</button>
                 </div>
-                <div class="obs-donut-and-legend-wrap">
-                  <div class="donut-chart-box">
-                    <svg viewBox="0 0 160 160" class="activity-donut-svg" id="activityDonutSvg"></svg>
-                    <div class="donut-center-metric">
-                      <strong class="donut-center-ha" id="donutCenterHa">697,6 ha</strong>
-                      <span class="donut-center-lbl" id="donutCenterLbl">Total kegiatan</span>
+                <div class="flip-card-inner">
+                  <div class="flip-face-front" id="obsFront0">
+                    <div class="obs-donut-and-legend-wrap">
+                      <div class="donut-chart-box">
+                        <svg viewBox="0 0 160 160" class="activity-donut-svg" id="activityDonutSvg"></svg>
+                        <div class="donut-center-metric">
+                          <strong class="donut-center-ha" id="donutCenterHa">1.914,8 ha</strong>
+                          <span class="donut-center-lbl" id="donutCenterLbl">Luas terobservasi</span>
+                        </div>
+                        <div class="donut-tooltip" id="donutTooltip" style="display:none;"></div>
+                      </div>
+                      <div class="donut-legend-box">
+                        <table class="donut-legend-table">
+                          <thead>
+                            <tr>
+                              <th style="text-align:left;">Kegiatan</th>
+                              <th style="text-align:right;">Coverage</th>
+                              <th style="text-align:right;">Proporsi</th>
+                            </tr>
+                          </thead>
+                          <tbody id="donutLegendTableBody"></tbody>
+                        </table>
+                      </div>
                     </div>
-                    <div class="donut-tooltip" id="donutTooltip" style="display:none;"></div>
+                    <div class="obs-panel-note" id="obsOverlapNote">
+                      Cakupan observasi (area overlap dihitung sekali): 1.914,8 ha.
+                    </div>
                   </div>
-                  <div class="donut-legend-box">
-                    <table class="donut-legend-table">
-                      <thead>
-                        <tr>
-                          <th style="text-align:left;">Kegiatan</th>
-                          <th style="text-align:right;">Coverage</th>
-                          <th style="text-align:right;">Proporsi</th>
-                        </tr>
-                      </thead>
-                      <tbody id="donutLegendTableBody"></tbody>
-                    </table>
+                  <div class="flip-face-back" id="obsBack0">
+                    <svg viewBox="0 0 360 215" class="dash-trend-svg" id="obsActivityWeeklySvg" role="img" aria-label="Tren cakupan mingguan per kegiatan"></svg>
+                    <div class="dash-trend-legend" id="obsActivityWeeklyLegend"></div>
+                    <div class="obs-panel-note">Kumulatif mingguan (ha) s.d. cutoff 30 Sep. Minggu mendatang belum terisi.</div>
                   </div>
                 </div>
-                <div class="obs-panel-note" id="obsOverlapNote">
-                  Area antar kegiatan dapat beririsan; coverage unik tetap 449,7 ha.
-                </div>
-              </div>
+              </section>
 
-              <!-- RIGHT: PROGRESS OBSERVASI MINGGUAN (TARGET VS REALISASI + REQUIRED TRAJECTORY) -->
-              <div class="obs-panel-card obs-panel-weekly">
+              <!-- PANEL 2: PENYELESAIAN PER DIVISI -->
+              <section class="obs-panel-card flip-panel-card" id="obsFlipCard1">
                 <div class="obs-panel-hdr">
-                  <h3 class="obs-panel-title">Progress Observasi Mingguan</h3>
-                  <span class="obs-proportion-label">Kumulatif s.d. evaluasi 30 Sep</span>
+                  <div>
+                    <h3 class="obs-panel-title" id="obsPanelTitle1">Penyelesaian per Divisi</h3>
+                    <span class="obs-proportion-label" id="obsPanelSub1">Blok selesai (100% coverage)</span>
+                  </div>
+                  <button type="button" class="btn-flip-panel" id="btnFlipObs1" aria-label="Lihat tren Penyelesaian per Divisi" aria-pressed="false" onclick="window.SPT_APP.flipDashPanel('obs', 1)" title="Lihat tren mingguan">↗</button>
                 </div>
-                <div class="obs-weekly-chart-wrap" style="flex:1;display:flex;flex-direction:column;justify-content:center;">
-                  <svg viewBox="0 0 530 195" class="obs-weekly-svg" id="obsWeeklyChartSvg" style="width:100%;height:auto;max-height:195px;" role="img" aria-label="Progress observasi kumulatif mingguan"></svg>
-                  <div class="obs-weekly-legend" style="display:flex;justify-content:center;gap:16px;font-size:11px;color:#64748B;margin-top:4px;">
-                    <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:12px;height:2.5px;background:#94A3B8;display:inline-block;"></i> Target</span>
-                    <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:12px;height:2.5px;background:#0D9488;display:inline-block;"></i> Aktual</span>
-                    <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:12px;height:0;border-top:2px dashed #0D9488;display:inline-block;"></i> Proyeksi laju coverage</span>
+                <div class="flip-card-inner">
+                  <div class="flip-face-front" id="obsFront1">
+                    <div id="obsDivCompletionFront" class="dash-panel-scroll"></div>
+                  </div>
+                  <div class="flip-face-back" id="obsBack1">
+                    <svg viewBox="0 0 360 215" class="dash-trend-svg" id="obsDivWeeklySvg" role="img" aria-label="Tren jumlah blok selesai per minggu"></svg>
+                    <div class="dash-trend-legend" id="obsDivWeeklyLegend"></div>
+                    <div class="obs-panel-note" id="obsDivWeeklyNote">Jumlah blok yang diselesaikan per minggu (100% coverage).</div>
                   </div>
                 </div>
-                <div class="obs-pacing-bar" style="margin-top:8px;padding:7px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:7px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                  <strong id="stripKpiKebutuhanRate" style="font-size:14px;color:#0F766E;">23,8 ha/hari</strong>
-                  <span id="stripKpiKebutuhanSisa" style="font-size:11.5px;font-weight:600;color:#334155;">Sisa 404,3 ha</span>
-                  <span id="stripKpiKebutuhanSub" style="font-size:11px;color:#64748B;">&middot; 17 hari operasional tersisa (tanpa Minggu)</span>
+              </section>
+
+              <!-- PANEL 3: PROGRESS MINGGUAN -->
+              <section class="obs-panel-card flip-panel-card" id="obsFlipCard2">
+                <div class="obs-panel-hdr">
+                  <div>
+                    <h3 class="obs-panel-title" id="obsPanelTitle2">Progress Mingguan</h3>
+                    <span class="obs-proportion-label" id="obsPanelSub2">Realisasi per minggu (ha) vs target statis</span>
+                  </div>
+                  <button type="button" class="btn-flip-panel" id="btnFlipObs2" aria-label="Lihat tren kumulatif mingguan" aria-pressed="false" onclick="window.SPT_APP.flipDashPanel('obs', 2)" title="Lihat tren kumulatif">↗</button>
                 </div>
-              </div>
+                <div class="flip-card-inner">
+                  <div class="flip-face-front" id="obsFront2">
+                    <div id="obsWeeklyHeadline" style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
+                      <div><strong style="font-size:21px;font-weight:800;color:#0F766E;">58,0%</strong> <span style="font-size:11.5px;color:#64748B;">1.914,8 / 3.303,3 ha</span></div>
+                      <span style="font-size:11px;font-weight:700;color:#DC2626;">-67,2 ha</span>
+                    </div>
+                    <div class="obs-weekly-chart-wrap" style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+                      <svg viewBox="0 0 360 235" class="dash-trend-svg" id="obsWeeklyIncSvg" style="height:235px;" role="img" aria-label="Realisasi luas observasi per minggu dalam hektar"></svg>
+                      <div class="obs-weekly-legend" style="display:flex;justify-content:center;gap:12px;font-size:11px;color:#64748B;margin-top:6px;flex-wrap:wrap;">
+                        <span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><i style="width:10px;height:10px;border-radius:2px;background:#0D9488;display:inline-block;"></i> &ge; Target</span>
+                        <span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><i style="width:10px;height:10px;border-radius:2px;background:#E9A11B;display:inline-block;"></i> &lt; Target</span>
+                        <span id="obsWeeklyTargetLegend" style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><i style="width:12px;height:0;border-top:2px dashed #64748B;display:inline-block;"></i> Target: 471,9 ha/mgg</span>
+                      </div>
+                    </div>
+                    <div class="obs-pacing-bar" style="margin-top:8px;padding:7px 10px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:7px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <strong id="stripKpiKebutuhanRate" style="font-size:13px;color:#0F766E;">81,7 ha/hari</strong>
+                      <span id="stripKpiKebutuhanSisa" style="font-size:11px;font-weight:600;color:#334155;">Sisa 1.388,5 ha</span>
+                      <span id="stripKpiKebutuhanSub" style="font-size:10.5px;color:#64748B;">&middot; 17 hari tersisa</span>
+                    </div>
+                  </div>
+                  <div class="flip-face-back" id="obsBack2">
+                    <div class="obs-weekly-chart-wrap" style="flex:1;display:flex;flex-direction:column;justify-content:center;">
+                      <svg viewBox="0 0 380 250" class="obs-weekly-svg" id="obsWeeklyChartSvg" style="width:100%;height:245px;" role="img" aria-label="Progress observasi kumulatif mingguan"></svg>
+                      <div class="obs-weekly-legend" style="display:flex;justify-content:center;gap:14px;font-size:11px;color:#64748B;margin-top:4px;">
+                        <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:12px;height:2.5px;background:#94A3B8;display:inline-block;"></i> Target</span>
+                        <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:12px;height:2.5px;background:#0D9488;display:inline-block;"></i> Aktual</span>
+                        <span style="display:inline-flex;align-items:center;gap:5px;"><i style="width:12px;height:0;border-top:2px dashed #0D9488;display:inline-block;"></i> Proyeksi laju</span>
+                      </div>
+                    </div>
+                    <div id="obsWeeklyIncSummary" class="obs-panel-note"></div>
+                  </div>
+                </div>
+              </section>
             </div>
           </div>
 
@@ -473,11 +554,15 @@
                     <line x1="12" y1="17" x2="12.01" y2="17"></line>
                   </svg>
                 </div>
-                <h2 class="prob-main-title">Problem Terbuka</h2>
+                <h2 class="prob-main-title">Problem Teridentifikasi</h2>
                 <span class="badge-data-simulasi">Data simulasi</span>
                 <span class="prob-header-date-note">Data sampai 30 September 2026</span>
               </div>
-              <div class="prob-header-right">
+              <div class="prob-header-right" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div class="prob-segmented-group" aria-label="Filter status observasi blok">
+                  <button type="button" class="btn-prob-basis active" id="btnProbObsAll" onclick="window.SPT_APP.setProblemObsFilter('all')">Semua Blok</button>
+                  <button type="button" class="btn-prob-basis" id="btnProbObsDone" onclick="window.SPT_APP.setProblemObsFilter('completed_only')">Observasi 100%</button>
+                </div>
                 <button type="button" class="btn-prob-view-all" onclick="window.SPT_APP.goToProblemTaggingWithFilters()">
                   <span>Lihat Semua Problem</span>
                   <span class="btn-prob-arrow">&rarr;</span>
@@ -485,53 +570,72 @@
               </div>
             </div>
 
-            <!-- TWO-COLUMN LAYOUT: LEFT = STATUS PENYELESAIAN (VERTICAL), RIGHT = DISTRIBUSI KATEGORI (UNIFIED TABS) -->
-            <div class="prob-two-col-grid">
-              <!-- LEFT COLUMN: STATUS PENYELESAIAN PROBLEM -->
-              <div class="prob-panel-card prob-status-col">
-                <div class="prob-panel-hdr" style="height:auto;margin-bottom:6px;flex-wrap:wrap;gap:4px;">
-                  <h3 class="prob-panel-title">Status Penyelesaian Problem</h3>
-                  <span class="prob-panel-scale-note" id="probStatusOpenNote">14 terbuka</span>
-                </div>
-                <div class="prob-status-vertical-body">
-                  <div class="donut-chart-box" style="width:118px;height:118px;margin:2px auto 8px;">
-                    <svg viewBox="0 0 160 160" class="activity-donut-svg" id="probStatusDonutSvg"></svg>
-                    <div class="donut-center-metric">
-                      <strong class="donut-center-ha" id="probStatusTotal" style="font-size:18px;">42</strong>
-                      <span class="donut-center-lbl" style="font-size:9.5px;">Total temuan</span>
-                    </div>
+            <!-- THREE EQUAL-HEIGHT CONTAINERS (33:34:33): DISTRIBUSI PROBLEM, PROFIL BLOK, BLOK PRIORITAS -->
+            <div class="dash-3col-prob" id="probPanelsGrid">
+              <!-- PANEL 1: DISTRIBUSI PROBLEM -->
+              <section class="prob-panel-card flip-panel-card" id="probFlipCard0">
+                <div class="prob-panel-hdr" style="height:auto;margin-bottom:6px;">
+                  <div>
+                    <h3 class="prob-panel-title" id="probPanelTitle0">Distribusi Problem</h3>
+                    <span class="prob-panel-scale-note" id="probPanelSub0">16 Kategori Resmi &middot; Major / Minor</span>
                   </div>
-                  <div id="probStatusLegend" class="prob-status-legend-vertical"></div>
+                  <button type="button" class="btn-flip-panel" id="btnFlipProb0" aria-label="Lihat tren identifikasi mingguan" aria-pressed="false" onclick="window.SPT_APP.flipDashPanel('prob', 0)" title="Lihat tren mingguan">↗</button>
                 </div>
-              </div>
+                <div class="flip-card-inner">
+                  <div class="flip-face-front" id="probFront0">
+                    <div id="probDistFrontBody" class="dash-panel-scroll"></div>
+                  </div>
+                  <div class="flip-face-back" id="probBack0">
+                    <svg viewBox="0 0 360 215" class="dash-trend-svg" id="probWeeklySeveritySvg" role="img" aria-label="Tren temuan baru mingguan Major dan Minor"></svg>
+                    <div class="dash-trend-legend" id="probWeeklySeverityLegend"></div>
+                    <div class="obs-panel-note">Temuan baru per minggu (non-kumulatif) berdasarkan tanggal identifikasi.</div>
+                  </div>
+                </div>
+              </section>
 
-              <!-- RIGHT COLUMN: DISTRIBUSI KATEGORI PROBLEM (UNIFIED TABS: TAGGING DEFAULT + 4 UNIT BASES) -->
-              <div class="prob-panel-card prob-dist-col">
-                <div class="prob-panel-hdr" style="height:auto;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-                  <h3 class="prob-panel-title">Distribusi Kategori Problem</h3>
-                  <div class="prob-segmented-group">
-                    <button type="button" class="btn-prob-basis active" id="btnBasisTagging" onclick="window.SPT_APP.setProblemMeasurementBasis('tagging')">Jumlah Tagging</button>
-                    <button type="button" class="btn-prob-basis" id="btnBasisLuas" onclick="window.SPT_APP.setProblemMeasurementBasis('luas')">Luas &middot; Ha</button>
-                    <button type="button" class="btn-prob-basis" id="btnBasisPokok" onclick="window.SPT_APP.setProblemMeasurementBasis('pokok')">Pokok &middot; Pkk</button>
-                    <button type="button" class="btn-prob-basis" id="btnBasisInfrastruktur" onclick="window.SPT_APP.setProblemMeasurementBasis('infrastruktur')">Infrastruktur &middot; Unit</button>
+              <!-- PANEL 2: PROFIL BLOK -->
+              <section class="prob-panel-card flip-panel-card" id="probFlipCard1">
+                <div class="prob-panel-hdr" style="height:auto;margin-bottom:6px;">
+                  <div>
+                    <h3 class="prob-panel-title" id="probPanelTitle1">Profil Blok</h3>
+                    <span class="prob-panel-scale-note" id="probPanelSub1">Blok terdampak vs terobservasi</span>
+                  </div>
+                  <button type="button" class="btn-flip-panel" id="btnFlipProb1" aria-label="Lihat tren sebaran problem per blok" aria-pressed="false" onclick="window.SPT_APP.flipDashPanel('prob', 1)" title="Lihat tren mingguan">↗</button>
+                </div>
+                <div class="flip-card-inner">
+                  <div class="flip-face-front" id="probFront1">
+                    <div id="probProfileFrontBody" class="dash-panel-scroll"></div>
+                  </div>
+                  <div class="flip-face-back" id="probBack1">
+                    <svg viewBox="0 0 360 215" class="dash-trend-svg" id="probProfileWeeklySvg" role="img" aria-label="Tren kumulatif blok dengan temuan per minggu"></svg>
+                    <div id="probProfileWeeklyNote" class="obs-panel-note"></div>
                   </div>
                 </div>
-                <div class="prob-panel-hdr" style="height:auto;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-                  <span class="prob-panel-scale-note" id="probRankingTitle" style="font-weight:600;color:#334155;">16 Kategori Resmi SPT (berdasarkan jumlah tagging)</span>
-                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                    <div id="probSeverityLegend" class="prob-severity-legend" style="display:none;">
-                      <span class="prob-sev-dot-item"><span class="prob-sev-dot" style="background:#FBBF24;"></span>Ringan</span>
-                      <span class="prob-sev-dot-item"><span class="prob-sev-dot" style="background:#F97316;"></span>Sedang</span>
-                      <span class="prob-sev-dot-item"><span class="prob-sev-dot" style="background:#DC2626;"></span>Berat</span>
-                    </div>
-                    <span class="prob-panel-scale-note" id="probScaleNote">Total: 42 tagging</span>
+              </section>
+
+              <!-- PANEL 3: BLOK PRIORITAS -->
+              <section class="prob-panel-card flip-panel-card" id="probFlipCard2">
+                <div class="prob-panel-hdr" style="height:auto;margin-bottom:6px;">
+                  <div>
+                    <h3 class="prob-panel-title" id="probPanelTitle2" style="display:inline-flex;align-items:center;gap:5px;">
+                      <span>Blok Prioritas</span>
+                      <button type="button" id="btnProbPrioInfo" onclick="window.SPT_APP.toggleProbPrioInfo(event)" title="Skor Prioritas = (Major × 3) + (Minor × 1)" aria-label="Informasi rumus skor Blok Prioritas" style="width:17px;height:17px;border-radius:50%;border:1px solid #CBD5E1;background:#F8FAFC;color:#475569;font-size:10.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;">i</button>
+                    </h3>
+                    <span class="prob-panel-scale-note" id="probPanelSub2">Top 5 blok berdasarkan skor keparahan</span>
+                  </div>
+                  <button type="button" class="btn-flip-panel" id="btnFlipProb2" aria-label="Lihat tren blok prioritas mingguan" aria-pressed="false" onclick="window.SPT_APP.flipDashPanel('prob', 2)" title="Lihat tren mingguan">↗</button>
+                </div>
+                <div class="flip-card-inner">
+                  <div class="flip-face-front" id="probFront2">
+                    <div id="probPriorityFrontBody" class="dash-panel-scroll"></div>
+                  </div>
+                  <div class="flip-face-back" id="probBack2">
+                    <svg viewBox="0 0 360 215" class="dash-trend-svg" id="probPriorityWeeklySvg" role="img" aria-label="Tren kumulatif Top 5 blok prioritas"></svg>
+                    <div class="dash-trend-legend" id="probPriorityWeeklyLegend"></div>
+                    <div class="obs-panel-note">Kohort Top 5 blok dikunci sesuai ranking saat evaluasi 30 Sep.</div>
                   </div>
                 </div>
-                <div class="prob-bars-container" id="probBarsContainer"></div>
-                <div class="prob-panel-note" id="probRankingNote">
-                  Klik kategori untuk melihat daftar temuan di Problem Tagging.
-                </div>
-              </div>
+              </section>
             </div>
           </div>
 
@@ -545,43 +649,52 @@
                     <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
                   </svg>
                 </div>
-                <h2 class="act-main-title">Action Plan</h2>
+                <h2 class="act-main-title">Tindak Lanjut</h2>
                 <span class="badge-data-simulasi">Data simulasi</span>
                 <span class="act-header-date-note">Data sampai 30 September 2026</span>
               </div>
               <div class="act-header-right">
                 <button type="button" class="btn-act-view-all" onclick="window.SPT_APP.switchView('action')">
-                  <span>Lihat Semua Action Plan</span>
+                  <span>Lihat Semua Tindak Lanjut</span>
                   <span>&rarr;</span>
                 </button>
               </div>
             </div>
 
-            <!-- TOP ROW: EXECUTION PIPELINE (3 STAGES) & STATUS DEADLINE (ACTIVE AP ONLY) -->
-            <div class="act-panels-grid act-grid-split-60-40" style="margin-bottom:10px;">
-              <!-- EXECUTION PIPELINE -->
+            <!-- TOP ROW: STATUS PROBLEM (COMPACT), TAHAPAN PELAKSANAAN & STATUS TENGGAT -->
+            <div class="act-panels-grid act-grid-split-3col" style="margin-bottom:10px;">
+              <!-- COMPACT STATUS PROBLEM -->
               <div class="act-panel-card">
                 <div class="act-panel-hdr">
-                  <h3 class="act-panel-title">Execution Pipeline</h3>
-                  <span class="prob-panel-scale-note" id="actPipelineTotalNote">38 total action plan</span>
+                  <h3 class="act-panel-title">Status Problem</h3>
+                  <span class="prob-panel-scale-note" id="actProblemTotalNote">281 total</span>
+                </div>
+                <div id="actProblemStatusStrip" style="display:flex;flex-direction:column;gap:6px;padding-top:2px;"></div>
+              </div>
+
+              <!-- TAHAPAN PELAKSANAAN -->
+              <div class="act-panel-card">
+                <div class="act-panel-hdr">
+                  <h3 class="act-panel-title">Tahapan Pelaksanaan</h3>
+                  <span class="prob-panel-scale-note" id="actPipelineTotalNote">277 total tindak lanjut</span>
                 </div>
                 <div class="act-pipeline-wrap" id="actPipelineWrap"></div>
               </div>
 
-              <!-- STATUS DEADLINE (INDEPENDENT OF EXECUTION STAGE) -->
+              <!-- STATUS TENGGAT (INDEPENDENT OF EXECUTION STAGE) -->
               <div class="act-panel-card">
                 <div class="act-panel-hdr">
-                  <h3 class="act-panel-title">Status Deadline</h3>
-                  <span class="prob-panel-scale-note" id="actDeadlineActiveNote">10 action plan aktif</span>
+                  <h3 class="act-panel-title">Status Tenggat</h3>
+                  <span class="prob-panel-scale-note" id="actDeadlineActiveNote">89 tindak lanjut aktif</span>
                 </div>
                 <div id="actDeadlineBarsWrap" style="display:flex;flex-direction:column;gap:8px;padding-top:4px;"></div>
               </div>
             </div>
 
-            <!-- BOTTOM ROW: ACTION PLAN MEMBUTUHKAN PERHATIAN (MAX 5 RECORDS) -->
+            <!-- BOTTOM ROW: TINDAK LANJUT MEMBUTUHKAN PERHATIAN (MAX 5 RECORDS) -->
             <div class="act-panel-card" style="margin-bottom:0;position:relative;">
               <div class="act-panel-hdr">
-                <h3 class="act-panel-title">Action Plan Membutuhkan Perhatian</h3>
+                <h3 class="act-panel-title">Tindak Lanjut Membutuhkan Perhatian</h3>
                 <div style="display:inline-flex;align-items:center;gap:6px;">
                   <span class="prob-panel-scale-note">Maksimal 5 teratas &middot; Matriks Prioritas</span>
                   <button type="button" id="btnActPrioInfo" onclick="window.SPT_APP.toggleActPrioInfo(event)" title="Lihat aturan Matriks Prioritas" aria-label="Informasi Matriks Prioritas" style="width:18px;height:18px;border-radius:50%;border:1px solid #CBD5E1;background:#F8FAFC;color:#475569;font-size:11px;font-weight:700;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;">i</button>
@@ -602,7 +715,7 @@
                   </thead>
                   <tbody>
                     <tr>
-                      <td style="border:1px solid #E2E8F0;padding:4px;font-weight:600;">&le; 7 Hari (Dekat / Overdue)</td>
+                      <td style="border:1px solid #E2E8F0;padding:4px;font-weight:600;">&le; 7 Hari (Mendekati / Lewat Tenggat)</td>
                       <td style="border:1px solid #E2E8F0;padding:4px;background:#FFEDD5;color:#C2410C;font-weight:700;">Prioritas 3</td>
                       <td style="border:1px solid #E2E8F0;padding:4px;background:#FEE2E2;color:#DC2626;font-weight:700;">Prioritas 1</td>
                     </tr>
@@ -618,7 +731,7 @@
                 <table class="act-table">
                   <thead>
                     <tr>
-                      <th>Action Plan</th>
+                      <th>Tindak Lanjut</th>
                       <th>Blok</th>
                       <th>PIC</th>
                       <th style="width:120px;">Progress</th>
@@ -1560,7 +1673,7 @@
               <div style="font-size:22px;font-weight:800;color:#059669;margin-top:2px;" id="apKpiCompleted">28</div>
             </div>
             <div class="table-container-card" style="padding:10px 14px;border-left:3px solid #DC2626;">
-              <div style="font-size:10.5px;font-weight:700;color:#DC2626;text-transform:uppercase;">Kondisi Overdue</div>
+              <div style="font-size:10.5px;font-weight:700;color:#DC2626;text-transform:uppercase;">Lewat Tenggat</div>
               <div style="font-size:22px;font-weight:800;color:#DC2626;margin-top:2px;" id="apKpiOverdue">1</div>
             </div>
           </div>
@@ -1585,8 +1698,8 @@
                 <label for="apFilterDeadline">Kondisi Deadline</label>
                 <select id="apFilterDeadline" class="tool-select" onchange="window.SPT_APP.renderActionPlanMonitoringPage(1)">
                   <option value="all">Semua Deadline</option>
-                  <option value="overdue">Overdue</option>
-                  <option value="due_soon">Jatuh tempo (&le;7 hari)</option>
+                  <option value="overdue">Lewat tenggat</option>
+                  <option value="due_soon">Mendekati tenggat (&le;7 hari)</option>
                   <option value="safe">Aman (&gt;7 hari)</option>
                   <option value="unknown">Tanpa deadline</option>
                 </select>

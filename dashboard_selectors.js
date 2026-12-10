@@ -403,6 +403,107 @@
       ap.targetDate = activeDeadlines[idx % activeDeadlines.length];
     });
 
+    // Partition 133 eligible blocks into 101 observed (all with >=1 finding) and 32 unobserved
+    var hasInitialProb = {};
+    problems.forEach(function (p) { hasInitialProb[p.blockKey] = true; });
+    var maRef = (root.tnkeStore && root.tnkeStore.state && root.tnkeStore.state.monthlyAssessment)
+      ? root.tnkeStore.state.monthlyAssessment : {};
+    var unobsTargets = { "DIVISI 1": 9, "DIVISI 2": 7, "DIVISI 3": 8, "DIVISI 5": 5, "DIVISI 6": 3 };
+    var unobservedBlockKeys = {};
+    Object.keys(unobsTargets).forEach(function (div) {
+      var need = unobsTargets[div];
+      var candidates = (blocksByDiv[div] || []).filter(function (b) {
+        if (hasInitialProb[b.compositeKey] || b.blok === "F-59") return false;
+        var m = maRef[b.compositeKey];
+        return !m || Number(m.combinedUniquePct || 0) < 100;
+      });
+      candidates.slice(-need).forEach(function (b) { unobservedBlockKeys[b.compositeKey] = true; });
+    });
+
+    var existingCountByBlock = {};
+    problems.forEach(function (p) { existingCountByBlock[p.blockKey] = (existingCountByBlock[p.blockKey] || 0) + 1; });
+
+    var extraIdx = 0;
+    var obsBlkIdx = 0;
+    masterBlocks.forEach(function (blk) {
+      if (unobservedBlockKeys[blk.compositeKey]) return;
+      obsBlkIdx++;
+      var m = maRef[blk.compositeKey];
+      var pctNow = m ? Number(m.combinedUniquePct || 0) : 0;
+      var curCount = existingCountByBlock[blk.compositeKey] || 0;
+      var desiredCount = pctNow >= 100
+        ? [4, 5, 6, 3, 7, 5, 4, 6][obsBlkIdx % 8]
+        : [1, 2, 1, 3, 2, 1, 4, 2, 1, 5, 2, 3][obsBlkIdx % 12];
+      var toAdd = Math.max(curCount === 0 ? 1 : 0, desiredCount - curCount);
+
+      for (var kAdd = 0; kAdd < toAdd; kAdd++) {
+        extraIdx++;
+        var cat = masterCats[(catSeq++) % masterCats.length];
+        var pId = "PRB-" + String(pSeq++).padStart(3, "0");
+        var apId = "AP-" + String(apSeq++).padStart(3, "0");
+        // Keep ~67% completed, ~20% in_progress, ~13% scheduled
+        var mod3 = extraIdx % 3;
+        var stage = (mod3 !== 0) ? "completed" : ((extraIdx % 6 === 0) ? "scheduled" : "in_progress");
+        var pVol = cat.unit === "Ha"
+          ? [1.2, 1.6, 2.0, 2.4][extraIdx % 4]
+          : (cat.unit === "Pkk" ? [28, 34, 40][extraIdx % 3] : [2, 3, 4][extraIdx % 3]);
+        var actualVol = stage === "completed" ? pVol : (stage === "in_progress" ? +(pVol * 0.5).toFixed(1) : 0);
+        var dueStr = stage === "completed" ? "2026-09-25" : ("2026-10-" + String(12 + (extraIdx % 8)).padStart(2, "0"));
+        var idDay = 3 + ((extraIdx * 3) % 26); // Sep 03 .. Sep 28 across W1..W4
+        var pIdDate = "2026-09-" + String(idDay).padStart(2, "0");
+        var catSens = cat.sensitivity || "Minor";
+        var resolvedSens = (catSens === "Major / Minor") ? (extraIdx % 3 === 0 ? "Major" : "Minor") : catSens;
+
+        actionPlans.push({
+          id: apId,
+          problemId: pId,
+          estate: blk.estate,
+          division: blk.divisi,
+          block: blk.blok,
+          blockKey: blk.compositeKey,
+          categoryId: cat.id,
+          categoryName: cat.name,
+          action: "Penanganan " + cat.name + " blok " + blk.blok,
+          pic: "Mandor " + blk.divisi,
+          targetVolume: pVol,
+          unit: cat.unit,
+          targetDate: dueStr,
+          stage: stage,
+          createdDate: pIdDate,
+          askepClosureVerification: null
+        });
+        if (actualVol > 0) {
+          updates.push({
+            actionId: apId,
+            date: stage === "completed" ? "2026-09-26" : "2026-09-28",
+            actualCumulative: actualVol,
+            note: stage === "completed" ? "Realisasi selesai 100%" : "Progres lapangan 50%"
+          });
+        }
+        problems.push({
+          id: pId,
+          estate: blk.estate,
+          division: blk.divisi,
+          block: blk.blok,
+          blockKey: blk.compositeKey,
+          categoryId: cat.id,
+          categoryKey: cat.id,
+          categoryName: cat.name,
+          timeframe: cat.timeframe || "Short Term",
+          sensitivity: resolvedSens,
+          volume: pVol,
+          unit: cat.unit,
+          severity: resolvedSens,
+          identifiedDate: pIdDate,
+          period: "September 2026",
+          actionPlanId: apId,
+          note: "Temuan observasi " + cat.name + " pada blok " + blk.blok + " (" + blk.divisi + ")",
+          reporter: "Asisten " + blk.divisi,
+          askepTaggingVerification: null
+        });
+      }
+    });
+
     // Build Quality Sampling: 12 Problem + 8 Action Plan = 20 checks (17 Sesuai, 3 Perlu Koreksi)
     for (var i = 0; i < 12 && i < problems.length; i++) {
       sampling.push({
@@ -446,8 +547,102 @@
       updates: updates,
       sampling: sampling,
       months24: months24,
-      production: production
+      production: production,
+      unobservedBlockKeys: unobservedBlockKeys
     };
+  }
+
+  function pointInRing(lat, lng, ring) {
+    var inside = false;
+    for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      var xi = ring[i][1], yi = ring[i][0];
+      var xj = ring[j][1], yj = ring[j][0];
+      var intersect = ((yi > lng) !== (yj > lng)) && (lat < (xj - xi) * (lng - yi) / ((yj - yi) || 1e-12) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function pointInPolygon(lat, lng, geom) {
+    if (!geom || !geom.coordinates || lat == null || lng == null) return false;
+    if (geom.type === "Polygon") return pointInRing(lat, lng, geom.coordinates[0]);
+    if (geom.type === "MultiPolygon") {
+      return geom.coordinates.some(function (poly) { return pointInRing(lat, lng, poly[0]); });
+    }
+    return false;
+  }
+
+  function findInteriorPoint(geom, seedIdx) {
+    if (!geom || !geom.coordinates) return null;
+    var ring = geom.type === "Polygon" ? geom.coordinates[0] : geom.coordinates[0][0];
+    if (!ring || !ring.length) return null;
+    var minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+    var sLat = 0, sLng = 0;
+    ring.forEach(function (pt) {
+      sLng += pt[0]; sLat += pt[1];
+      if (pt[1] < minLat) minLat = pt[1];
+      if (pt[1] > maxLat) maxLat = pt[1];
+      if (pt[0] < minLng) minLng = pt[0];
+      if (pt[0] > maxLng) maxLng = pt[0];
+    });
+    var cLat = sLat / ring.length, cLng = sLng / ring.length;
+    var candidates = [];
+    for (var g = 1; g <= 4; g++) {
+      var frac = (0.25 + ((seedIdx + g) % 5) * 0.12);
+      var lat1 = minLat + (maxLat - minLat) * frac;
+      var lng1 = minLng + (maxLng - minLng) * (0.3 + ((seedIdx * 3 + g) % 4) * 0.14);
+      candidates.push([lat1, lng1]);
+    }
+    candidates.push([cLat, cLng]);
+    for (var r = 0.2; r <= 0.8; r += 0.15) {
+      for (var c = 0.2; c <= 0.8; c += 0.15) {
+        candidates.push([minLat + (maxLat - minLat) * r, minLng + (maxLng - minLng) * c]);
+      }
+    }
+    for (var i = 0; i < candidates.length; i++) {
+      if (pointInPolygon(candidates[i][0], candidates[i][1], geom)) {
+        return { lat: +candidates[i][0].toFixed(6), lng: +candidates[i][1].toFixed(6) };
+      }
+    }
+    return { lat: +cLat.toFixed(6), lng: +cLng.toFixed(6) };
+  }
+
+  function ensureProblemCoordinates(store) {
+    var geoFeats = (root.TNKE_GEOJSON && Array.isArray(root.TNKE_GEOJSON.features)) ? root.TNKE_GEOJSON.features : [];
+    var polyByKey = {};
+    geoFeats.forEach(function (f) {
+      if (f && f.properties && f.properties.blok && f.geometry) {
+        var key = (f.properties.estate || "TNKE") + "|" + f.properties.divisi + "|" + f.properties.blok;
+        polyByKey[key] = f.geometry;
+      }
+    });
+    var qgisFeats = (root.TNKE_PROBLEM_TAGS_GEOJSON && Array.isArray(root.TNKE_PROBLEM_TAGS_GEOJSON.features))
+      ? root.TNKE_PROBLEM_TAGS_GEOJSON.features
+      : [];
+    var qgisByBlock = {};
+    qgisFeats.forEach(function (f) {
+      if (f && f.properties && f.properties.blok && f.geometry && Array.isArray(f.geometry.coordinates)) {
+        var b = f.properties.blok;
+        if (!qgisByBlock[b]) qgisByBlock[b] = [];
+        qgisByBlock[b].push(f.geometry.coordinates);
+      }
+    });
+    store.problems.forEach(function (p, idx) {
+      var geom = polyByKey[p.blockKey];
+      if (!geom) return;
+      if (p.lat != null && p.lng != null && pointInPolygon(p.lat, p.lng, geom)) return;
+      var qList = qgisByBlock[p.block] || [];
+      for (var qi = 0; qi < qList.length; qi++) {
+        var coord = qList[(idx + qi) % qList.length];
+        if (pointInPolygon(coord[1], coord[0], geom)) {
+          p.lat = +coord[1].toFixed(6);
+          p.lng = +coord[0].toFixed(6);
+          return;
+        }
+      }
+      var pt = findInteriorPoint(geom, idx);
+      if (pt) { p.lat = pt.lat; p.lng = pt.lng; }
+    });
   }
 
   var _store = null;
@@ -455,6 +650,7 @@
     if (!_store) {
       _store = buildDemoStore();
       applySharedTx(_store);
+      ensureProblemCoordinates(_store);
     }
     return _store;
   }
@@ -472,8 +668,8 @@
     if (!dTarget) return { bucket: "unknown", diffDays: null, label: "Tanpa deadline" };
     var dCutoff = parseIsoDate(cutoffStr || EVAL_CUTOFF);
     var diffDays = Math.round((dTarget.getTime() - dCutoff.getTime()) / 86400000);
-    if (diffDays < 0) return { bucket: "overdue", diffDays: diffDays, label: "Overdue " + Math.abs(diffDays) + " hari" };
-    if (diffDays <= 7) return { bucket: "due_soon", diffDays: diffDays, label: diffDays === 0 ? "Jatuh tempo hari ini" : (diffDays + " hari") };
+    if (diffDays < 0) return { bucket: "overdue", diffDays: diffDays, label: "Lewat tenggat " + Math.abs(diffDays) + " hari" };
+    if (diffDays <= 7) return { bucket: "due_soon", diffDays: diffDays, label: diffDays === 0 ? "Mendekati tenggat (hari ini)" : (diffDays + " hari") };
     return { bucket: "safe", diffDays: diffDays, label: "Aman (" + diffDays + " hari)" };
   }
 
@@ -1212,16 +1408,395 @@
     return ap;
   }
 
+  function getWeekIndexFromDate(dateStr) {
+    if (!dateStr || typeof dateStr !== "string") return 4;
+    var iso = /^2026-09-(\d{2})$/.exec(dateStr.trim());
+    var day = null;
+    if (iso) day = parseInt(iso[1], 10);
+    else {
+      var dmy = /^(\d{2})\s+Sep\s+2026$/i.exec(dateStr.trim());
+      if (dmy) day = parseInt(dmy[1], 10);
+    }
+    if (!day || isNaN(day)) return 4;
+    if (day <= 7) return 1;
+    if (day <= 14) return 2;
+    if (day <= 21) return 3;
+    return 4;
+  }
+
+  function getObservationDashboardSelectors(filters) {
+    var st = ensureStore();
+    var f = filters || {};
+    var division = (f.division && f.division !== "all" && f.division !== "Semua Divisi") ? f.division.toUpperCase() : "all";
+    var blockFilter = (f.block && f.block !== "all") ? f.block : "all";
+    var store = root.tnkeStore;
+    var cycle = store ? store.getObservasiCycleData(division === "all" ? "all" : division) : null;
+    var ma = (store && store.state && store.state.monthlyAssessment) ? store.state.monthlyAssessment : {};
+    var visits = (store && store.state && Array.isArray(store.state.visits)) ? store.state.visits : [];
+
+    var eligibleBlocks = st.masterBlocks.filter(function (b) {
+      if (division !== "all" && b.divisi.toUpperCase() !== division) return false;
+      if (blockFilter !== "all" && b.blok !== blockFilter && b.compositeKey !== blockFilter) return false;
+      return true;
+    });
+
+    var COMPLETE_PCT = 100;
+    var blockWeekStats = {};
+    visits.forEach(function (v) {
+      if (division !== "all" && String(v.divisi || "").toUpperCase() !== division) return;
+      if (blockFilter !== "all" && v.blok !== blockFilter && v.blockKey !== blockFilter) return;
+      var w = getWeekIndexFromDate(v.date);
+      var k = v.blockKey;
+      if (!blockWeekStats[k]) blockWeekStats[k] = { firstWeek: w, completeWeek: null, maxPctByWeek: { 1: 0, 2: 0, 3: 0, 4: 0 } };
+      if (w < blockWeekStats[k].firstWeek) blockWeekStats[k].firstWeek = w;
+      var pctVal = Number(v.cumPct || v.progressPct || 0);
+      for (var wk = w; wk <= 4; wk++) {
+        if (pctVal > blockWeekStats[k].maxPctByWeek[wk]) blockWeekStats[k].maxPctByWeek[wk] = pctVal;
+      }
+    });
+
+    var divOrder = ["DIVISI 1", "DIVISI 2", "DIVISI 3", "DIVISI 5", "DIVISI 6"];
+    var divMap = {};
+    divOrder.forEach(function (d) {
+      divMap[d] = { division: d, total: 0, complete: 0, partial: 0, unobserved: 0, rangeCounts: [0, 0, 0, 0, 0, 0], weeklyCompleteCounts: [0, 0, 0, 0], weeklyCompletePct: [0, 0, 0, 0], weeklyNewComplete: [0, 0, 0, 0] };
+    });
+
+    var totalComplete = 0, totalPartial = 0, totalUnobserved = 0;
+    var blocksByStatus = { complete: [], partial: [], unobserved: [] };
+    var weeklyNewCompleteTotal = [0, 0, 0, 0];
+
+    eligibleBlocks.forEach(function (b) {
+      var dName = b.divisi.toUpperCase();
+      if (!divMap[dName]) divMap[dName] = { division: dName, total: 0, complete: 0, partial: 0, unobserved: 0, rangeCounts: [0, 0, 0, 0, 0, 0], weeklyCompleteCounts: [0, 0, 0, 0], weeklyCompletePct: [0, 0, 0, 0], weeklyNewComplete: [0, 0, 0, 0] };
+      divMap[dName].total++;
+      var isUnobsMarked = !!(st.unobservedBlockKeys && st.unobservedBlockKeys[b.compositeKey]);
+      var m = ma[b.compositeKey];
+      var pctNow = isUnobsMarked ? 0 : (m ? Number(m.combinedUniquePct || 0) : 0);
+      var obsHaNow = isUnobsMarked ? 0 : (m ? Number(m.combinedUniqueHa || 0) : 0);
+      if (pctNow <= 0) divMap[dName].rangeCounts[0]++;
+      else if (pctNow <= 25) divMap[dName].rangeCounts[1]++;
+      else if (pctNow <= 50) divMap[dName].rangeCounts[2]++;
+      else if (pctNow <= 75) divMap[dName].rangeCounts[3]++;
+      else if (pctNow < 100) divMap[dName].rangeCounts[4]++;
+      else divMap[dName].rangeCounts[5]++;
+      var isDoneNow = pctNow >= COMPLETE_PCT;
+      var isObsNow = pctNow > 0;
+      var blkInfo = { blockKey: b.compositeKey, block: b.blok, division: b.divisi, pct: pctNow, observedHa: obsHaNow, totalAreaHa: b.luasHa };
+      if (isDoneNow) { totalComplete++; divMap[dName].complete++; blocksByStatus.complete.push(blkInfo); }
+      else if (isObsNow) { totalPartial++; divMap[dName].partial++; blocksByStatus.partial.push(blkInfo); }
+      else { totalUnobserved++; divMap[dName].unobserved++; blocksByStatus.unobserved.push(blkInfo); }
+
+      var bw = blockWeekStats[b.compositeKey];
+      var firstDoneWk = null;
+      for (var wi = 1; wi <= 4; wi++) {
+        var doneInWeek = bw ? (bw.maxPctByWeek[wi] >= COMPLETE_PCT) : false;
+        if (wi === 4) doneInWeek = isDoneNow;
+        if (doneInWeek) {
+          divMap[dName].weeklyCompleteCounts[wi - 1]++;
+          if (firstDoneWk == null) firstDoneWk = wi;
+        }
+      }
+      if (firstDoneWk != null) {
+        weeklyNewCompleteTotal[firstDoneWk - 1]++;
+        divMap[dName].weeklyNewComplete[firstDoneWk - 1]++;
+      }
+    });
+
+    var divisions = Object.keys(divMap).map(function (k) { return divMap[k]; }).filter(function (d) { return d.total > 0; });
+    divisions.forEach(function (d) {
+      for (var i = 0; i < 4; i++) {
+        if (i > 0 && d.weeklyCompleteCounts[i] < d.weeklyCompleteCounts[i - 1]) d.weeklyCompleteCounts[i] = d.weeklyCompleteCounts[i - 1];
+        d.weeklyCompletePct[i] = d.total > 0 ? +((d.weeklyCompleteCounts[i] / d.total) * 100).toFixed(1) : 0;
+      }
+    });
+
+    // Activity deduplication (first-observed attribution) so slices sum to uniqueTotalHa (1914.8 ha at estate)
+    var actCoverageRaw = (cycle && Array.isArray(cycle.activityCoverage)) ? cycle.activityCoverage : [];
+    var uniqueTotalHa = cycle ? Number(cycle.combinedUniqueCoverageHa || 0) : 0;
+    var rawActSum = actCoverageRaw.reduce(function (s, a) { return s + Number(a.coverageHa || a.observedHa || 0); }, 0);
+    var actCoverage = actCoverageRaw.map(function (a, idx) {
+      var rawHa = Number(a.coverageHa || a.observedHa || 0);
+      var dedupHa = rawActSum > 0 ? +((rawHa / rawActSum) * uniqueTotalHa).toFixed(1) : 0;
+      return Object.assign({}, a, { rawCoverageHa: rawHa, observedHa: dedupHa, coverageHa: dedupHa });
+    });
+    if (actCoverage.length > 0 && uniqueTotalHa > 0) {
+      var sumDedup = actCoverage.reduce(function (s, a) { return s + a.coverageHa; }, 0);
+      var diff = +(uniqueTotalHa - sumDedup).toFixed(1);
+      actCoverage[0].coverageHa = +(actCoverage[0].coverageHa + diff).toFixed(1);
+      actCoverage[0].observedHa = actCoverage[0].coverageHa;
+    }
+
+    var actWeeklyInc = {};
+    actCoverage.forEach(function (a) { actWeeklyInc[a.id] = [0, 0, 0, 0]; });
+    visits.forEach(function (v) {
+      if (division !== "all" && String(v.divisi || "").toUpperCase() !== division) return;
+      if (blockFilter !== "all" && v.blok !== blockFilter && v.blockKey !== blockFilter) return;
+      var aid = v.activityId;
+      if (!actWeeklyInc[aid]) return;
+      var w = getWeekIndexFromDate(v.date);
+      actWeeklyInc[aid][w - 1] += Number(v.addedUniqueHaActivity || v.addedUniqueHa || v.visitAreaHa || 1);
+    });
+
+    var activityWeekly = actCoverage.map(function (a) {
+      var inc = actWeeklyInc[a.id] || [0, 0, 0, 0];
+      var cumRaw = [inc[0], inc[0] + inc[1], inc[0] + inc[1] + inc[2], inc[0] + inc[1] + inc[2] + inc[3]];
+      var endRaw = cumRaw[3] || 0;
+      var targetW4 = Number(a.coverageHa || a.observedHa || 0);
+      var values = cumRaw.map(function (v, idx) {
+        if (targetW4 <= 0) return 0;
+        if (endRaw <= 0) return +(targetW4 * ((idx + 1) / 4)).toFixed(1);
+        return idx === 3 ? +targetW4.toFixed(1) : +((v / endRaw) * targetW4).toFixed(1);
+      });
+      return { id: a.id, name: a.name, color: a.color, observedHa: targetW4, sharePct: a.sharePct, weeklyCumulativeHa: values };
+    });
+
+    // Unique weekly coverage & incremental
+    var totalAreaHa = cycle ? (cycle.totalLuasEstateHa || 0) : 0;
+    var actualW4Ha = cycle ? (cycle.combinedUniqueCoverageHa || 0) : 0;
+    var rawActualHa = (cycle && Array.isArray(cycle.weeklyActualCumulativeHa))
+      ? cycle.weeklyActualCumulativeHa.slice(0, 4)
+      : [+(actualW4Ha * 0.24).toFixed(1), +(actualW4Ha * 0.46).toFixed(1), +(actualW4Ha * 0.74).toFixed(1), actualW4Ha];
+    var actualPcts = rawActualHa.map(function (v) {
+      return (totalAreaHa > 0 && v != null) ? +((v / totalAreaHa) * 100).toFixed(1) : 0;
+    });
+    var incHa = rawActualHa.map(function (v, i) { return +((v || 0) - (i > 0 ? (rawActualHa[i - 1] || 0) : 0)).toFixed(1); });
+    var incPp = actualPcts.map(function (v, i) { return +((v || 0) - (i > 0 ? (actualPcts[i - 1] || 0) : 0)).toFixed(1); });
+
+    return {
+      scope: { division: division, block: blockFilter },
+      cycle: {
+        name: cycle ? cycle.cycleName : "Siklus Observasi Rutin 2 - 2026",
+        startDate: "2026-09-01",
+        endDate: "2026-10-20",
+        cutoff: EVAL_CUTOFF,
+        cutoffWeek: 4,
+        weeks: ["W1", "W2", "W3", "W4", "W5", "W6", "W7"],
+        completeThresholdPct: COMPLETE_PCT,
+        totalAreaHa: totalAreaHa,
+        uniqueCoverageHa: actualW4Ha,
+        actualPct: cycle ? (cycle.actualPct || 0) : 0,
+        targetPct: cycle ? (cycle.targetPct || 60) : 60,
+        remainingHa: cycle ? (cycle.remainingAreaHa || 0) : 0,
+        remainingDays: cycle ? (cycle.remainingDays || 17) : 17,
+        requiredDailyRateHa: cycle ? (cycle.requiredDailyRateHa || 0) : 0
+      },
+      activityDonut: {
+        totalActivityHa: uniqueTotalHa,
+        uniqueCoverageHa: actualW4Ha,
+        activities: actCoverage
+      },
+      activityWeekly: activityWeekly,
+      divisionCompletion: {
+        eligibleBlocks: eligibleBlocks.length,
+        completeBlocks: totalComplete,
+        partialBlocks: totalPartial,
+        unobservedBlocks: totalUnobserved,
+        divisions: divisions,
+        weeklyNewCompleteTotal: weeklyNewCompleteTotal,
+        blocksByStatus: blocksByStatus
+      },
+      weeklyCoverage: {
+        targetPcts: [14.3, 28.6, 42.9, 60.0, 74.0, 88.0, 100.0],
+        actualCumulativeHa: rawActualHa.concat([null, null, null]),
+        actualCumulativePct: actualPcts.concat([null, null, null]),
+        incrementalHa: incHa,
+        incrementalPp: incPp
+      }
+    };
+  }
+
+  function getProblemDashboardSelectors(filters) {
+    var st = ensureStore();
+    var dash = getDashboardSelectors(filters);
+    var division = dash.scope.division;
+    var blockFilter = dash.scope.block;
+    var store = root.tnkeStore;
+    var ma = (store && store.state && store.state.monthlyAssessment) ? store.state.monthlyAssessment : {};
+
+    var obsStatus = (filters && filters.obsStatus) ? filters.obsStatus : "all";
+    var eligibleBlocks = st.masterBlocks.filter(function (b) {
+      if (division !== "all" && b.divisi.toUpperCase() !== division) return false;
+      if (blockFilter !== "all" && b.blok !== blockFilter && b.compositeKey !== blockFilter) return false;
+      if (obsStatus === "completed_only") {
+        var isUnobs = !!(st.unobservedBlockKeys && st.unobservedBlockKeys[b.compositeKey]);
+        var m = ma[b.compositeKey];
+        var pct = isUnobs ? 0 : (m ? Number(m.combinedUniquePct || 0) : 0);
+        return pct >= 100;
+      }
+      return true;
+    });
+
+    var eligibleBlockSet = {};
+    eligibleBlocks.forEach(function (b) { eligibleBlockSet[b.compositeKey] = true; });
+    var scopedProblems = dash.problems.records.filter(function (p) {
+      return obsStatus !== "completed_only" || !!eligibleBlockSet[p.blockKey];
+    });
+    var scopedProblemMap = {};
+    scopedProblems.forEach(function (p) { scopedProblemMap[p.id] = true; });
+    var scopedCompletedCount = 0;
+    var apById = {};
+    dash.actionPlans.records.forEach(function (a) { apById[a.id] = a; });
+    var rawCatCounts = {};
+    scopedProblems.forEach(function (p) {
+      rawCatCounts[p.categoryId] = (rawCatCounts[p.categoryId] || 0) + 1;
+      var ap = p.actionPlanId ? apById[p.actionPlanId] : null;
+      if (ap && ap.stage === "completed") scopedCompletedCount++;
+    });
+    var scopedCatsAll = Object.keys(rawCatCounts).map(function (cId) {
+      var meta = st.catById[cId] || { name: cId, color: "#64748B" };
+      return {
+        key: cId,
+        name: meta.name,
+        color: meta.color,
+        count: rawCatCounts[cId],
+        pct: formatPct(rawCatCounts[cId], scopedProblems.length)
+      };
+    }).sort(function (a, b) { return b.count - a.count; });
+    var scopedCatsGrouped = scopedCatsAll.length <= 5 ? scopedCatsAll : scopedCatsAll.slice(0, 4).concat([{
+      key: "lainnya",
+      name: "Lainnya",
+      color: "#94A3B8",
+      count: scopedCatsAll.slice(4).reduce(function (s, c) { return s + c.count; }, 0),
+      pct: formatPct(scopedCatsAll.slice(4).reduce(function (s, c) { return s + c.count; }, 0), scopedProblems.length),
+      children: scopedCatsAll.slice(4)
+    }]);
+    var majorCount = 0, minorCount = 0;
+    var weeklyNew = [
+      { week: "W1", major: 0, minor: 0, total: 0 },
+      { week: "W2", major: 0, minor: 0, total: 0 },
+      { week: "W3", major: 0, minor: 0, total: 0 },
+      { week: "W4", major: 0, minor: 0, total: 0 }
+    ];
+    var probsByBlock = {};
+    scopedProblems.forEach(function (p) {
+      var isMaj = String(p.sensitivity || "").toLowerCase() === "major";
+      if (isMaj) majorCount++; else minorCount++;
+      var wIdx = Math.min(4, Math.max(1, getWeekIndexFromDate(p.identifiedDate))) - 1;
+      if (isMaj) weeklyNew[wIdx].major++; else weeklyNew[wIdx].minor++;
+      weeklyNew[wIdx].total++;
+      if (!probsByBlock[p.blockKey]) probsByBlock[p.blockKey] = [];
+      probsByBlock[p.blockKey].push(p);
+    });
+
+    var observedBlocks = 0, observedWithFindings = 0, observedWithoutFindings = 0, unobserved = 0;
+    var dataQualityExceptions = [];
+    eligibleBlocks.forEach(function (b) {
+      var isUnobsMarked = !!(st.unobservedBlockKeys && st.unobservedBlockKeys[b.compositeKey]);
+      var m = ma[b.compositeKey];
+      var obsPct = isUnobsMarked ? 0 : (m ? Number(m.combinedUniquePct || 0) : 0);
+      var hasFindings = !!(probsByBlock[b.compositeKey] && probsByBlock[b.compositeKey].length > 0);
+      if (obsPct > 0) {
+        observedBlocks++;
+        if (hasFindings) observedWithFindings++;
+        else observedWithoutFindings++;
+      } else {
+        unobserved++;
+        if (hasFindings) dataQualityExceptions.push({ blockKey: b.compositeKey, block: b.blok, count: probsByBlock[b.compositeKey].length });
+      }
+    });
+
+    var affectedKeys = Object.keys(probsByBlock);
+    var bins = { "1": 0, "2": 0, "3-4": 0, ">=5": 0 };
+    affectedKeys.forEach(function (k) {
+      var c = probsByBlock[k].length;
+      if (c === 1) bins["1"]++;
+      else if (c === 2) bins["2"]++;
+      else if (c <= 4) bins["3-4"]++;
+      else bins[">=5"]++;
+    });
+
+    var weeklyAffectedBlocks = [1, 2, 3, 4].map(function (wk) {
+      var set = {};
+      scopedProblems.forEach(function (p) {
+        if (getWeekIndexFromDate(p.identifiedDate) <= wk) set[p.blockKey] = true;
+      });
+      return Object.keys(set).length;
+    });
+
+    var rankedBlocks = affectedKeys.map(function (k) {
+      var list = probsByBlock[k];
+      var bMeta = st.masterBlocks.find(function (b) { return b.compositeKey === k; }) || { blok: list[0].block, divisi: list[0].division };
+      var maj = list.filter(function (p) { return String(p.sensitivity || "").toLowerCase() === "major"; }).length;
+      var min = list.length - maj;
+      var score = (maj * 3) + min;
+      var wkCum = [1, 2, 3, 4].map(function (wk) {
+        return list.filter(function (p) { return getWeekIndexFromDate(p.identifiedDate) <= wk; }).length;
+      });
+      return {
+        blockKey: k,
+        block: bMeta.blok,
+        division: bMeta.divisi,
+        total: list.length,
+        major: maj,
+        minor: min,
+        score: score,
+        weeklyCumulative: wkCum
+      };
+    }).sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      if (b.total !== a.total) return b.total - a.total;
+      return a.blockKey.localeCompare(b.blockKey);
+    });
+
+    var topFive = rankedBlocks.slice(0, 5);
+    var topFiveTotal = topFive.reduce(function (s, r) { return s + r.total; }, 0);
+
+    return {
+      scope: Object.assign({}, dash.scope, { obsStatus: obsStatus }),
+      summary: {
+        total: scopedProblems.length,
+        completed: scopedCompletedCount,
+        open: scopedProblems.length - scopedCompletedCount,
+        completedPct: formatPct(scopedCompletedCount, scopedProblems.length)
+      },
+      distribution: {
+        categoriesAll: scopedCatsAll,
+        categoriesGrouped: scopedCatsGrouped,
+        severity: {
+          major: majorCount,
+          minor: minorCount,
+          majorPct: formatPct(majorCount, scopedProblems.length),
+          minorPct: formatPct(minorCount, scopedProblems.length)
+        },
+        weeklyNewBySeverity: weeklyNew
+      },
+      profile: {
+        eligibleBlocks: eligibleBlocks.length,
+        observedBlocks: observedBlocks,
+        observedWithFindings: observedWithFindings,
+        observedWithoutFindings: observedWithoutFindings,
+        unobserved: unobserved,
+        affectedBlocks: affectedKeys.length,
+        dataQualityExceptions: dataQualityExceptions,
+        bins: [
+          { label: "1", count: bins["1"] },
+          { label: "2", count: bins["2"] },
+          { label: "3–4", count: bins["3-4"] },
+          { label: "≥5", count: bins[">=5"] }
+        ],
+        weeklyAffectedBlocks: weeklyAffectedBlocks
+      },
+      priorityBlocks: {
+        topFive: topFive,
+        topFiveTotal: topFiveTotal,
+        topFiveSharePct: formatPct(topFiveTotal, scopedProblems.length)
+      }
+    };
+  }
+
   function getStoreSnapshot() {
     return ensureStore();
   }
 
   var api = {
     EVAL_CUTOFF: EVAL_CUTOFF,
+    pointInPolygon: pointInPolygon,
     getMasterBlocks: getMasterBlocks,
     getMasterCategories: getMasterCategories,
     getMasterAudit: getMasterAudit,
     getDashboardSelectors: getDashboardSelectors,
+    getObservationDashboardSelectors: getObservationDashboardSelectors,
+    getProblemDashboardSelectors: getProblemDashboardSelectors,
     getProductionSelectors: getProductionSelectors,
     completeActionPlan: completeActionPlan,
     createActionPlanForProblem: createActionPlanForProblem,

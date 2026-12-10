@@ -362,6 +362,12 @@ html, body {
   cursor: pointer;
 }
 
+.m-map-fab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+}
+
 .m-sheet {
   position: relative;
   z-index: 20;

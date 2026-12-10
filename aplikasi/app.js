@@ -3,6 +3,8 @@
 
   var MOBILE_STATE_KEY = "SPT_MOBILE_STATE_V1";
   var SIM_DATE = "2026-09-30";
+  var DAILY_TARGET_KM = 5.0;
+  var DAILY_TARGET_HA = 19.0;
 
   var ACTIVITIES = (window.tnkeStore && Array.isArray(window.tnkeStore.ACTIVITIES))
     ? window.tnkeStore.ACTIVITIES.map(function (a) { return a.name; })
@@ -87,6 +89,31 @@
     return arr;
   }
 
+  function getActivityColor(actName) {
+    if (window.tnkeStore && Array.isArray(window.tnkeStore.ACTIVITIES)) {
+      var found = window.tnkeStore.ACTIVITIES.find(function (a) { return a.name === actName; });
+      if (found && found.color) return found.color;
+    }
+    return "#10B981";
+  }
+
+  function getExistingF59Tracks() {
+    var feats = (window.TNKE_TRACKING_GEOJSON && Array.isArray(window.TNKE_TRACKING_GEOJSON.features))
+      ? window.TNKE_TRACKING_GEOJSON.features
+      : [];
+    return feats.filter(function (f) {
+      return f && f.properties && f.properties.blok === "F-59" &&
+        f.geometry && f.geometry.type === "LineString" && Array.isArray(f.geometry.coordinates);
+    }).map(function (f) {
+      return {
+        id: f.id,
+        activity: f.properties.activity_name,
+        date: f.properties.date,
+        coords: f.geometry.coordinates.map(function (c) { return [c[1], c[0]]; })
+      };
+    });
+  }
+
   function defaultMobileState() {
     var div2Blocks = geoIdx.masterBlocks.filter(function (b) { return b.divisi === "DIVISI 2"; });
     var b1 = (div2Blocks.find(function (b) { return b.blok === "F-59"; }) || div2Blocks[0] || geoIdx.masterBlocks[0]);
@@ -94,6 +121,11 @@
     var k1 = b1 ? b1.compositeKey : "TNKE|DIVISI 2|F-59";
     var k2 = b2 ? b2.compositeKey : "TNKE|DIVISI 2|F-58";
     var c1 = geoIdx.blockPolys[k1] ? geoIdx.blockPolys[k1].centroid : [-2.285, 111.78];
+    var f59Tracks = getExistingF59Tracks();
+    var pickTrack = function (actName, idxFallback) {
+      var m = f59Tracks.find(function (t) { return t.activity === actName; }) || f59Tracks[idxFallback];
+      return m ? m.coords : [];
+    };
 
     return {
       role: "Asisten",
@@ -104,6 +136,7 @@
       periodDays: 7,
       trendMetric: "Coverage",
       showCompletedTags: true,
+      showAllTagging: false,
       showTrackLayer: true,
       simBlockKey: k1,
       simLat: c1[0],
@@ -123,7 +156,7 @@
           paused: false,
           blocks: [k1],
           cells: cellsRange(k1, 0, 84),
-          track: [],
+          track: pickTrack("IPD Panen", 1),
           findingsCount: 1
         },
         {
@@ -137,7 +170,7 @@
           paused: false,
           blocks: [k1, k2],
           cells: cellsRange(k1, 60, 105).concat(cellsRange(k2, 0, 35)),
-          track: [],
+          track: pickTrack("Pengancakan", 2),
           findingsCount: 0
         },
         {
@@ -151,7 +184,7 @@
           paused: false,
           blocks: [k2],
           cells: cellsRange(k2, 15, 78),
-          track: [],
+          track: pickTrack("Inspeksi Upkeep", 7),
           findingsCount: 1
         },
         {
@@ -165,7 +198,7 @@
           paused: false,
           blocks: [k1],
           cells: cellsRange(k1, 20, 74),
-          track: [],
+          track: pickTrack("Blok Checklist", 0),
           findingsCount: 0
         }
       ],
@@ -175,14 +208,28 @@
   }
 
   function loadState() {
+    var def = defaultMobileState();
     try {
       var raw = localStorage.getItem(MOBILE_STATE_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
-        if (parsed && parsed.role) return parsed;
+        if (parsed && parsed.role) {
+          if (parsed.showAllTagging === undefined) parsed.showAllTagging = false;
+          if (parsed.showTrackLayer === undefined) parsed.showTrackLayer = true;
+          if (Array.isArray(parsed.sessions)) {
+            var defById = {};
+            def.sessions.forEach(function (s) { defById[s.id] = s; });
+            parsed.sessions.forEach(function (s) {
+              if (defById[s.id] && defById[s.id].track && defById[s.id].track.length > 1) {
+                s.track = defById[s.id].track;
+              }
+            });
+          }
+          return parsed;
+        }
       }
     } catch (e) {}
-    return defaultMobileState();
+    return def;
   }
 
   var M = loadState();
@@ -381,8 +428,10 @@
         '</div>'
       : "";
 
+    var dailyPct = DAILY_TARGET_HA > 0 ? Math.min(100, (todayCov / DAILY_TARGET_HA) * 100) : 0;
+
     return '' +
-      '<div class="m-notice">Simulasi Lapangan · Cutoff ' + SIM_DATE + ' · Target harian personal belum dikonfigurasi (N/A)</div>' +
+      '<div class="m-notice">Simulasi Lapangan · Cutoff ' + SIM_DATE + ' · Target harian ' + fmt(DAILY_TARGET_KM, 1) + ' km (' + fmt(DAILY_TARGET_HA, 1) + ' ha)</div>' +
       activeBanner +
       '<div class="m-row m-between" style="margin-bottom:10px;">' +
         '<div><small style="color:#64748B;">Aktivitas Saya</small><h2 style="margin:0;font-size:18px;">Hari Ini</h2></div>' +
@@ -390,23 +439,50 @@
       '</div>' +
       '<div class="m-card">' +
         '<div class="m-hero">' +
-          '<div class="m-ring" style="--p:' + Math.min(100, (todayCov / 20) * 100) + '%;">' +
-            '<div class="m-ring-inner"><b>' + fmt(todayCov) + '</b><small>ha unik</small></div>' +
+          '<div class="m-ring" style="--p:' + dailyPct.toFixed(1) + '%;">' +
+            '<div class="m-ring-inner"><b>' + fmt(todayCov) + '</b><small>/ ' + fmt(DAILY_TARGET_HA, 0) + ' ha</small></div>' +
           '</div>' +
           '<div>' +
-            '<small style="color:#64748B;">Cakupan Unik Pribadi Hari Ini</small>' +
-            '<h3 style="margin:2px 0 4px;font-size:16px;">' + fmt(todayCov) + ' ha</h3>' +
-            '<div style="font-size:11.5px;color:#64748B;">Target harian: <strong>N/A</strong> (belum dikonfigurasi SOP)</div>' +
+            '<small style="color:#64748B;">Pencapaian Hari Ini</small>' +
+            '<h3 style="margin:2px 0 4px;font-size:16px;">' + fmt(todayCov) + ' / ' + fmt(DAILY_TARGET_HA, 1) + ' ha</h3>' +
+            '<div style="font-size:11.5px;color:#64748B;">Target: <strong>' + fmt(DAILY_TARGET_KM, 1) + ' km (' + fmt(DAILY_TARGET_HA, 1) + ' ha)</strong> · ' + fmt(dailyPct, 0) + '%</div>' +
             '<div style="font-size:11px;color:#009B86;margin-top:2px;">Overlap antar aktivitas dihitung sekali</div>' +
           '</div>' +
         '</div>' +
       '</div>' +
       '<div class="m-card m-grid-2">' +
-        '<div class="m-metric"><small>Jarak Tempuh</small><strong>' + fmt(todayKm) + ' km</strong></div>' +
+        '<div class="m-metric"><small>Jarak Tempuh</small><strong>' + fmt(todayKm) + ' / ' + fmt(DAILY_TARGET_KM, 1) + ' km</strong></div>' +
         '<div class="m-metric"><small>Durasi Aktif</small><strong>' + todayMin + ' mnt</strong></div>' +
         '<div class="m-metric"><small>Blok Dikunjungi</small><strong>' + Object.keys(todayBlocks).length + ' blok</strong></div>' +
         '<div class="m-metric"><small>Temuan Baru</small><strong>' + todayNewTags + ' tag</strong></div>' +
       '</div>' +
+      (function () {
+        var totalP = sel ? sel.problems.total : 0;
+        var noApP = sel ? sel.problems.withoutAp : 0;
+        var inProgP = sel ? sel.problems.incompleteAp : 0;
+        var doneP = sel ? sel.problems.completedAp : 0;
+        var topCats = (sel && sel.categories && sel.categories.all) ? sel.categories.all.filter(function (c) { return c.count > 0; }).slice(0, 4) : [];
+        var maxCat = topCats.length ? topCats[0].count : 1;
+        var topCatsHtml = topCats.length ? topCats.map(function (c) {
+          var w = Math.round((c.count / maxCat) * 100);
+          return '<div style="margin-top:6px;">' +
+            '<div class="m-row m-between" style="font-size:11.5px;"><span>' + esc(c.name) + '</span><strong>' + c.count + ' tag (' + c.pct + '%)</strong></div>' +
+            '<div class="m-track" style="height:6px;margin:3px 0;"><i style="width:' + w + '%;background:#B90019;"></i></div>' +
+          '</div>';
+        }).join("") : '<div style="font-size:12px;color:#64748B;">Belum ada tagging pada divisi ini.</div>';
+        return '<div class="m-card">' +
+          '<div class="m-row m-between" style="margin-bottom:6px;">' +
+            '<h3 style="margin:0;font-size:14px;">Ringkasan Problem Tagging</h3>' +
+            '<strong style="color:#B90019;font-size:13px;">' + totalP + ' masalah</strong>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;">' +
+            '<div class="m-metric" style="padding:7px;text-align:center;"><small>Belum AP</small><strong style="color:#DC2626;font-size:15px;">' + noApP + '</strong></div>' +
+            '<div class="m-metric" style="padding:7px;text-align:center;"><small>Proses AP</small><strong style="color:#2563EB;font-size:15px;">' + inProgP + '</strong></div>' +
+            '<div class="m-metric" style="padding:7px;text-align:center;"><small>Selesai</small><strong style="color:#059669;font-size:15px;">' + doneP + '</strong></div>' +
+          '</div>' +
+          topCatsHtml +
+        '</div>';
+      })() +
       '<div class="m-card">' +
         '<h3 style="margin:0 0 6px;font-size:14px;">Progress Siklus Observasi (' + (M.role === "Estate Manager" ? "Estate TNKE" : M.assignedDivision) + ')</h3>' +
         '<div class="m-row m-between" style="font-size:12.5px;"><strong>' + fmt(cyclePersonalHa) + ' / ' + fmt(assignedArea, 1) + ' ha</strong><span>' + fmt(cyclePersonalPct, 1) + '%</span></div>' +
@@ -423,20 +499,79 @@
       '</button>';
   }
 
+  function getMapSelectors() {
+    if (!window.SPT_SELECTORS) return null;
+    if (M.showAllTagging) {
+      return window.SPT_SELECTORS.getDashboardSelectors({
+        estate: "TNKE",
+        division: "all",
+        period: "September 2026"
+      });
+    }
+    return getScopedSelectors();
+  }
+
+  function getQgisTagFeatures() {
+    return (window.TNKE_PROBLEM_TAGS_GEOJSON && Array.isArray(window.TNKE_PROBLEM_TAGS_GEOJSON.features))
+      ? window.TNKE_PROBLEM_TAGS_GEOJSON.features
+      : [];
+  }
+
+  function resolveProblemLatLng(p, poly) {
+    if (p.lat && p.lng) return [p.lat, p.lng];
+    var qgis = getQgisTagFeatures();
+    var num = parseInt(String(p.id || "").replace(/\D/g, ""), 10) || 0;
+    var byBlk = qgis.filter(function (f) { return f.properties && f.properties.blok === p.block && f.geometry && f.geometry.coordinates; });
+    if (byBlk.length) {
+      var match = byBlk.find(function (f) {
+        var pn = (f.properties.problem_normalized || f.properties.problem || "").toLowerCase();
+        return p.categoryName && pn && p.categoryName.toLowerCase().indexOf(pn.split(" ")[0]) >= 0;
+      }) || byBlk[num % byBlk.length];
+      return [match.geometry.coordinates[1], match.geometry.coordinates[0]];
+    }
+    if (poly) {
+      return [
+        poly.centroid[0] + ((num % 5) - 2) * 0.00035,
+        poly.centroid[1] + ((num % 7) - 3) * 0.00035
+      ];
+    }
+    return [M.simLat, M.simLng];
+  }
+
   function renderMapPage() {
     var active = M.activeSession;
     var detectedBlk = getDetectedBlock();
     var elig = checkTaggingEligibility();
-    var sel = getScopedSelectors();
+    var sel = getMapSelectors();
     var scopedProblems = sel ? sel.problems.records : [];
     var apById = {};
     if (sel) sel.actionPlans.records.forEach(function (a) { apById[a.id] = a; });
 
     var visibleProblems = scopedProblems.filter(function (p) {
+      if (M.showAllTagging) return true;
       var ap = p.actionPlanId ? apById[p.actionPlanId] : null;
       var st = ap ? ap.stage : "no_ap";
       return M.showCompletedTags || st !== "completed";
     });
+
+    var cntNoAp = 0, cntSched = 0, cntProg = 0, cntDone = 0;
+    var catMap = {};
+    visibleProblems.forEach(function (p) {
+      var ap = p.actionPlanId ? apById[p.actionPlanId] : null;
+      var st = !ap ? "no_ap" : ap.stage;
+      if (st === "no_ap") cntNoAp++;
+      else if (st === "scheduled") cntSched++;
+      else if (st === "in_progress") cntProg++;
+      else cntDone++;
+      catMap[p.categoryName] = (catMap[p.categoryName] || 0) + 1;
+    });
+    var topCatEntries = Object.keys(catMap).map(function (k) { return { name: k, count: catMap[k] }; })
+      .sort(function (a, b) { return b.count - a.count; }).slice(0, 4);
+    var maxCatCnt = topCatEntries.length ? topCatEntries[0].count : 1;
+
+    var qgisCount = M.showAllTagging ? getQgisTagFeatures().length : getQgisTagFeatures().filter(function (f) {
+      return f.properties && f.properties.blok === (detectedBlk ? detectedBlk.blok : "F-59");
+    }).length;
 
     var authBlocks = geoIdx.masterBlocks.filter(function (b) { return isBlockAuthorized(b); });
 
@@ -455,7 +590,9 @@
         '<div id="mobileLeafletMap"></div>' +
         '<div class="m-map-controls">' +
           '<button type="button" class="m-map-fab" onclick="window.SPT_MOBILE.centerOnGps()">⌖ GPS</button>' +
-          '<button type="button" class="m-map-fab" onclick="window.SPT_MOBILE.toggleCompletedTags()">' + (M.showCompletedTags ? "Sembunyikan Selesai" : "Tampilkan Selesai") + '</button>' +
+          '<button type="button" class="m-map-fab ' + (M.showAllTagging ? "active" : "") + '" onclick="window.SPT_MOBILE.toggleAllTagging()">' + (M.showAllTagging ? "✓ Semua Tagging" : "Semua Tagging") + '</button>' +
+          '<button type="button" class="m-map-fab ' + (M.showTrackLayer !== false ? "active" : "") + '" onclick="window.SPT_MOBILE.toggleTrackLayer()">' + (M.showTrackLayer !== false ? "✓ Jejak Tracking" : "Jejak Tracking") + '</button>' +
+          (M.showAllTagging ? '' : '<button type="button" class="m-map-fab" onclick="window.SPT_MOBILE.toggleCompletedTags()">' + (M.showCompletedTags ? "Sembunyikan Selesai" : "Tampilkan Selesai") + '</button>') +
         '</div>' +
       '</div>' +
       '<div class="m-sheet">' +
@@ -483,6 +620,23 @@
         (elig.ok ? "" : '<div style="font-size:11.5px;color:#B91C1C;margin-top:6px;font-weight:600;">' + esc(elig.reason) + '</div>') +
         '<button type="button" class="m-btn" style="width:100%;margin-top:8px;" ' + (active && !active.paused && detectedBlk && isBlockAuthorized(detectedBlk) && M.simGpsAcc <= 10 && active.activity !== "Review / Monitoring" ? "" : "disabled") + ' onclick="window.SPT_MOBILE.simulateWalk()">Simulasi Berjalan +0,4 km</button>' +
         '<div class="m-card" style="margin-top:12px;">' +
+          '<div class="m-row m-between" style="margin-bottom:6px;"><h3 style="margin:0;font-size:14px;">Visualisasi Masalah Ditag (' + (M.showAllTagging ? "Semua TNKE" : (M.role === "Estate Manager" ? "Semua TNKE" : M.assignedDivision)) + ')</h3><strong style="font-size:12px;color:#B90019;">' + visibleProblems.length + ' masalah</strong></div>' +
+          '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:8px;">' +
+            '<div class="m-metric" style="padding:6px;text-align:center;"><small>Belum AP</small><strong style="color:#DC2626;font-size:14px;">' + cntNoAp + '</strong></div>' +
+            '<div class="m-metric" style="padding:6px;text-align:center;"><small>Jadwal</small><strong style="color:#D97706;font-size:14px;">' + cntSched + '</strong></div>' +
+            '<div class="m-metric" style="padding:6px;text-align:center;"><small>Proses</small><strong style="color:#2563EB;font-size:14px;">' + cntProg + '</strong></div>' +
+            '<div class="m-metric" style="padding:6px;text-align:center;"><small>Selesai</small><strong style="color:#059669;font-size:14px;">' + cntDone + '</strong></div>' +
+          '</div>' +
+          topCatEntries.map(function (c) {
+            var w = Math.round((c.count / maxCatCnt) * 100);
+            return '<div style="margin-top:5px;">' +
+              '<div class="m-row m-between" style="font-size:11px;"><span>' + esc(c.name) + '</span><strong>' + c.count + '</strong></div>' +
+              '<div class="m-track" style="height:5px;margin:2px 0;"><i style="width:' + w + '%;background:#B90019;"></i></div>' +
+            '</div>';
+          }).join("") +
+          '<div style="font-size:10.5px;color:#64748B;margin-top:6px;">Titik lapangan QGIS tampil: ' + qgisCount + ' titik</div>' +
+        '</div>' +
+        '<div class="m-card" style="margin-top:10px;">' +
           '<div class="m-row m-between" style="margin-bottom:6px;"><h3 style="margin:0;font-size:14px;">Daftar Tagging (' + visibleProblems.length + ')</h3><span style="font-size:11px;color:#64748B;">Tap untuk detail</span></div>' +
           visibleProblems.slice(0, 12).map(function (p) {
             var ap = p.actionPlanId ? apById[p.actionPlanId] : null;
@@ -500,8 +654,18 @@
     var el = document.getElementById("mobileLeafletMap");
     if (!el || typeof L === "undefined") return;
 
-    if (!leafletMap) {
-      leafletMap = L.map(el, { zoomControl: false, attributionControl: false }).setView([M.simLat, M.simLng], 15);
+    if (!leafletMap || leafletMap.getContainer() !== el) {
+      var prevCenter = [M.simLat, M.simLng];
+      var prevZoom = M.showAllTagging ? 13 : 15;
+      if (leafletMap) {
+        try {
+          var c = leafletMap.getCenter();
+          prevCenter = [c.lat, c.lng];
+          prevZoom = leafletMap.getZoom();
+          leafletMap.remove();
+        } catch (e) {}
+      }
+      leafletMap = L.map(el, { zoomControl: false, attributionControl: false }).setView(prevCenter, prevZoom);
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
         maxZoom: 19,
         attribution: "Tiles &copy; Esri"
@@ -509,6 +673,8 @@
       geoLayerGroup = L.layerGroup().addTo(leafletMap);
       trackLayerGroup = L.layerGroup().addTo(leafletMap);
       markerLayerGroup = L.layerGroup().addTo(leafletMap);
+      gpsAccCircle = null;
+      gpsMarker = null;
     } else {
       setTimeout(function () { leafletMap.invalidateSize(); }, 50);
     }
@@ -516,14 +682,15 @@
     geoLayerGroup.clearLayers();
     Object.keys(geoIdx.blockPolys).forEach(function (k) {
       var item = geoIdx.blockPolys[k];
-      if (!isBlockAuthorized(item.block)) return;
+      var auth = isBlockAuthorized(item.block);
+      if (!auth && !M.showAllTagging) return;
       var isCur = k === M.simBlockKey;
       var layer = L.geoJSON(item.feature, {
         style: {
-          color: isCur ? "#38BDF8" : "#FACC15",
-          weight: isCur ? 3 : 1.4,
-          fillColor: isCur ? "#38BDF8" : "#FDE047",
-          fillOpacity: isCur ? 0.24 : 0.08
+          color: isCur ? "#38BDF8" : (auth ? "#FACC15" : "#94A3B8"),
+          weight: isCur ? 3 : (auth ? 1.4 : 1),
+          fillColor: isCur ? "#38BDF8" : (auth ? "#FDE047" : "#CBD5E1"),
+          fillOpacity: isCur ? 0.24 : (auth ? 0.08 : 0.04)
         }
       });
       layer.bindTooltip(item.block.blok + " (" + item.block.divisi + ")", { direction: "center", className: "m-blk-tt" });
@@ -531,24 +698,61 @@
     });
 
     trackLayerGroup.clearLayers();
-    if (M.activeSession && M.activeSession.track && M.activeSession.track.length > 1) {
-      L.polyline(M.activeSession.track, { color: "#009B86", weight: 4, dashArray: "6 4" }).addTo(trackLayerGroup);
+    if (M.showTrackLayer !== false) {
+      allSessions().forEach(function (s) {
+        if (M.activeSession && s.id === M.activeSession.id) return;
+        if (s.track && s.track.length > 1) {
+          var col = getActivityColor(s.activity);
+          var line = L.polyline(s.track, { color: col, weight: 3.5, opacity: 0.92 });
+          line.bindTooltip(s.activity + " · " + s.day + " (" + fmt(s.km) + " km)", { sticky: true });
+          line.addTo(trackLayerGroup);
+        }
+      });
+      if (M.activeSession && M.activeSession.track && M.activeSession.track.length > 1) {
+        var activeLine = L.polyline(M.activeSession.track, { color: "#38BDF8", weight: 4.5, dashArray: "6 4" });
+        activeLine.bindTooltip("Tracking Aktif: " + M.activeSession.activity + " (" + fmt(M.activeSession.km) + " km)", { sticky: true });
+        activeLine.addTo(trackLayerGroup);
+      }
     }
 
     markerLayerGroup.clearLayers();
-    var sel = getScopedSelectors();
+    var qgisFeats = getQgisTagFeatures();
+    var detectedBlk = getDetectedBlock();
+    var qgisShown = M.showAllTagging
+      ? qgisFeats
+      : qgisFeats.filter(function (f) { return f.properties && f.properties.blok === (detectedBlk ? detectedBlk.blok : "F-59"); });
+    qgisShown.forEach(function (f) {
+      if (!f.geometry || !f.geometry.coordinates) return;
+      var props = f.properties || {};
+      var qmk = L.circleMarker([f.geometry.coordinates[1], f.geometry.coordinates[0]], {
+        radius: 4,
+        color: "#FFFFFF",
+        weight: 1,
+        fillColor: "#F97316",
+        fillOpacity: 0.85
+      });
+      qmk.bindTooltip(
+        "<strong>" + esc(props.problem_normalized || props.problem || "Tagging") + "</strong><br/>" +
+        "Blok " + esc(props.blok || "-") + " · " + esc(props.date || "") + "<br/>" +
+        "R:" + (props.ringan || 0) + " S:" + (props.sedang || 0) + " B:" + (props.berat || 0),
+        { sticky: true }
+      );
+      qmk.addTo(markerLayerGroup);
+    });
+
+    var sel = getMapSelectors();
     if (sel) {
       var apById = {};
       sel.actionPlans.records.forEach(function (a) { apById[a.id] = a; });
       sel.problems.records.forEach(function (p) {
         var ap = p.actionPlanId ? apById[p.actionPlanId] : null;
         var st = !ap ? "no_ap" : ap.stage;
-        if (!M.showCompletedTags && st === "completed") return;
+        if (!M.showAllTagging && !M.showCompletedTags && st === "completed") return;
         var poly = geoIdx.blockPolys[p.blockKey];
-        var lat = p.lat || (poly ? poly.centroid[0] + ((parseInt(p.id.replace(/\D/g, ""), 10) % 5) - 2) * 0.0004 : M.simLat);
-        var lng = p.lng || (poly ? poly.centroid[1] + ((parseInt(p.id.replace(/\D/g, ""), 10) % 7) - 3) * 0.0004 : M.simLng);
+        var ll = resolveProblemLatLng(p, poly);
         var mColor = st === "no_ap" ? "#DC2626" : (st === "scheduled" ? "#D97706" : (st === "in_progress" ? "#2563EB" : "#059669"));
-        var mk = L.circleMarker([lat, lng], { radius: 7, color: "#FFFFFF", weight: 2, fillColor: mColor, fillOpacity: 0.95 });
+        var mk = L.circleMarker(ll, { radius: 7.5, color: "#FFFFFF", weight: 2, fillColor: mColor, fillOpacity: 0.96 });
+        mk.bindTooltip("<strong>" + esc(p.id) + " · " + esc(p.categoryName) + "</strong><br/>Blok " + esc(p.block) + " · " + fmt(p.volume, 1) + " " + esc(p.unit), { sticky: true });
         mk.on("click", function () { openProblemModal(p.id); });
         mk.addTo(markerLayerGroup);
       });
@@ -1169,6 +1373,8 @@
     setSimGps: setSimGps,
     centerOnGps: function () { if (leafletMap) leafletMap.setView([M.simLat, M.simLng], 16); },
     toggleCompletedTags: function () { M.showCompletedTags = !M.showCompletedTags; saveState(); render(); },
+    toggleAllTagging: function () { M.showAllTagging = !M.showAllTagging; saveState(); render(); },
+    toggleTrackLayer: function () { M.showTrackLayer = !(M.showTrackLayer !== false); saveState(); render(); },
     openAddTaggingModal: openAddTaggingModal,
     updateTagSeverityFields: updateTagSeverityFields,
     recalcTagTotal: recalcTagTotal,

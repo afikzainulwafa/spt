@@ -758,8 +758,8 @@
       100.0
     ];
 
-    function xPos(i) { return 48 + i * 75; }
-    function yPos(v) { return 168 - v * 1.42; }
+    function xPos(i) { return 42 + i * 52; }
+    function yPos(v) { return 218 - v * 1.92; }
     function toPts(arr, startIdx) {
       return arr.map(function (v, idx) {
         return xPos(idx + (startIdx || 0)).toFixed(1) + ',' + yPos(v).toFixed(1);
@@ -769,8 +769,8 @@
     var html = '';
     [0, 25, 50, 75, 100].forEach(function (v) {
       var y = yPos(v).toFixed(1);
-      html += '<line x1="40" x2="510" y1="' + y + '" y2="' + y + '" stroke="#E2E8F0" stroke-width="1"/>';
-      html += '<text x="33" y="' + (Number(y) + 3.5) + '" text-anchor="end" fill="#94A3B8" font-size="10">' + v + '%</text>';
+      html += '<line x1="36" x2="366" y1="' + y + '" y2="' + y + '" stroke="#E2E8F0" stroke-width="1"/>';
+      html += '<text x="31" y="' + (Number(y) + 3.5) + '" text-anchor="end" fill="#94A3B8" font-size="9.5">' + v + '%</text>';
     });
 
     // Target line
@@ -781,7 +781,7 @@
     html += '<polyline points="' + toPts(reqPcts, 3) + '" fill="none" stroke="#0D9488" stroke-width="2" stroke-dasharray="5,4"/>';
 
     // Cutoff vertical marker at W4
-    html += '<line x1="' + xPos(3) + '" x2="' + xPos(3) + '" y1="22" y2="168" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3"/>';
+    html += '<line x1="' + xPos(3) + '" x2="' + xPos(3) + '" y1="22" y2="218" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3"/>';
 
     // Data points with native tooltip
     actualPcts.forEach(function (v, i) {
@@ -794,7 +794,7 @@
     html += '<text x="' + (xPos(3) + 7) + '" y="' + (yPos(w4Pct) + 15).toFixed(1) + '" fill="#0D9488" font-size="11" font-weight="700">' + formatNum(w4Pct, 1) + '%</text>';
 
     targetPcts.forEach(function (v, i) {
-      html += '<text x="' + xPos(i) + '" y="186" text-anchor="middle" fill="#64748B" font-size="10.5" font-weight="' + (i === 3 ? '700' : '500') + '">W' + (i + 1) + '</text>';
+      html += '<text x="' + xPos(i) + '" y="238" text-anchor="middle" fill="#64748B" font-size="10.5" font-weight="' + (i === 3 ? '700' : '500') + '">W' + (i + 1) + '</text>';
     });
 
     svg.innerHTML = html;
@@ -807,11 +807,11 @@
 
     // CARD 1: PROGRESS OBSERVASI
     var elObsPct = document.getElementById('kpiObsPct');
-    if (elObsPct) elObsPct.textContent = cycle.totalLuasEstateHa > 0 ? (formatNum(cycle.actualPct, 1) + '%') : '—';
+    if (elObsPct) elObsPct.textContent = cycle.totalLuasEstateHa > 0 ? formatNum(cycle.combinedUniqueCoverageHa, 1) : '—';
 
     var elObsFraction = document.getElementById('kpiObsFraction');
     if (elObsFraction) {
-      elObsFraction.textContent = formatNum(cycle.combinedUniqueCoverageHa, 1) + ' / ' + formatNum(cycle.totalLuasEstateHa, 1) + ' ha';
+      elObsFraction.textContent = '/' + formatNum(cycle.totalLuasEstateHa, 1) + ' Ha';
     }
 
     var elObsProgressFill = document.getElementById('kpiObsProgressFill');
@@ -842,46 +842,69 @@
     }
     var elOverlapNote = document.getElementById('obsOverlapNote');
     if (elOverlapNote) {
-      elOverlapNote.textContent = 'Area antar kegiatan dapat beririsan; coverage unik tetap ' + formatNum(cycle.combinedUniqueCoverageHa, 1) + ' ha.';
+      elOverlapNote.textContent = 'Cakupan observasi (area overlap dihitung sekali): ' + formatNum(cycle.combinedUniqueCoverageHa, 1) + ' ha.';
     }
 
-    // CARD 2: PROBLEM TERBUKA (SHARED SELECTORS)
+    // CARD 2: PROBLEM TERIDENTIFIKASI (SHARED SELECTORS)
     var elProbCount = document.getElementById('kpiProbCount');
     var elProbSubtext = document.getElementById('kpiProbSubtext');
     var elProbFill = document.getElementById('kpiProbProgressFill');
+    var elProbPointer = document.getElementById('kpiProbPointer');
+    var elProbCaption = document.getElementById('kpiProbCaption');
     if (sel) {
-      if (elProbCount) elProbCount.textContent = sel.problems.openPct != null ? (formatNum(sel.problems.openPct, 1) + '%') : '—';
-      if (elProbSubtext) elProbSubtext.textContent = sel.problems.open + ' / ' + sel.problems.total + ' temuan terbuka';
-      if (elProbFill) elProbFill.style.width = (sel.problems.openPct || 0).toFixed(1) + '%';
+      var compPct = sel.problems.total > 0 ? +((sel.problems.completedAp / sel.problems.total) * 100).toFixed(1) : null;
+      if (elProbCount) elProbCount.textContent = String(sel.problems.total);
+      if (elProbSubtext) elProbSubtext.textContent = sel.problems.completedAp + '/' + sel.problems.total + ' Selesai';
+      if (elProbFill) elProbFill.style.width = (compPct || 0).toFixed(1) + '%';
+      if (elProbPointer) elProbPointer.style.left = (compPct || 0).toFixed(1) + '%';
+      if (elProbCaption) elProbCaption.innerHTML = 'Progress: <strong>' + (compPct != null ? (formatNum(compPct, 1) + '%') : 'N/A') + '</strong>';
     }
 
     // CARD 3: ACTION PLAN (SHARED SELECTORS)
     var elActPct = document.getElementById('kpiActPct');
     var elActLabel = document.getElementById('kpiActLabel');
+    var elActFill = document.getElementById('kpiActProgressFill');
+    var elActPointer = document.getElementById('kpiActPointer');
+    var elActCaption = document.getElementById('kpiActCaption');
     var elActOverdueCount = document.getElementById('kpiActOverdueCount');
     if (sel) {
-      if (elActPct) elActPct.textContent = sel.actionPlans.completionPct != null ? (formatNum(sel.actionPlans.completionPct, 1) + '%') : '—';
-      if (elActLabel) elActLabel.textContent = sel.actionPlans.completed + ' / ' + sel.actionPlans.total + ' action plan selesai';
+      var actPctNum = sel.actionPlans.completionPct != null ? sel.actionPlans.completionPct : 0;
+      if (elActPct) elActPct.textContent = sel.actionPlans.completed + '/' + sel.actionPlans.total;
+      if (elActLabel) elActLabel.textContent = 'Tindak lanjut selesai';
+      if (elActFill) elActFill.style.width = actPctNum.toFixed(1) + '%';
+      if (elActPointer) elActPointer.style.left = actPctNum.toFixed(1) + '%';
+      if (elActCaption) elActCaption.innerHTML = 'Progress: <strong>' + (sel.actionPlans.completionPct != null ? (formatNum(sel.actionPlans.completionPct, 1) + '%') : '—') + '</strong>';
       if (elActOverdueCount) elActOverdueCount.textContent = String(sel.deadlines.overdue);
     }
 
     // CARD 4: PRODUKSI (DYNAMIC BASED ON DIVISION & MONTH)
-    var activeDiv = (cycle.isFiltered && cycle.filteredDivision) ? cycle.filteredDivision : null;
+    var prodSel = (window.SPT_SELECTORS && window.SPT_SELECTORS.getProductionSelectors)
+      ? window.SPT_SELECTORS.getProductionSelectors(state.division || 'all', state.period || 'September 2026')
+      : null;
     var elProdBccr = document.getElementById('kpiProdBccr');
+    var elProdFrac = document.getElementById('kpiProdFraction');
+    var elProdFill = document.getElementById('kpiProdProgressFill');
+    var elProdPtr = document.getElementById('kpiProdPointer');
+    var elProdCap = document.getElementById('kpiProdCaption');
     var elProdSubtext = document.getElementById('kpiProdSubtext');
-    var prodSummaryStats = getProductionStats(activeDiv, state.period);
-    if (elProdBccr) elProdBccr.textContent = prodSummaryStats.bccrText;
-    if (elProdSubtext) {
-      if (prodSummaryStats.isFinal) {
-        elProdSubtext.textContent = 'Proyeksi ' + prodSummaryStats.proyeksiText + ' · Potensi 100%';
-      } else {
-        elProdSubtext.textContent = 'Belum Final · Proyeksi ' + prodSummaryStats.proyeksiText;
-      }
+    if (prodSel && prodSel.summary) {
+      var ps = prodSel.summary;
+      var actYph = ps.rolling12mYph != null ? ps.rolling12mYph : null;
+      var potYph = ps.rolling12mPotYph != null ? ps.rolling12mPotYph : null;
+      var projYph = ps.rolling12mProjYph != null ? ps.rolling12mProjYph : null;
+      var projPctYph = ps.rolling12mProjPct != null ? ps.rolling12mProjPct : 0;
+      if (elProdBccr) elProdBccr.textContent = projYph != null ? formatNum(projYph, 1) : '—';
+      if (elProdFrac) elProdFrac.innerHTML = '/' + (potYph != null ? formatNum(potYph, 1) : '—') + ' <small style="font-weight:500;color:#64748B;">ton/Ha</small>';
+      if (elProdFill) elProdFill.style.width = Math.min(100, projPctYph).toFixed(1) + '%';
+      if (elProdPtr) elProdPtr.style.left = Math.min(100, projPctYph).toFixed(1) + '%';
+      if (elProdCap) elProdCap.innerHTML = 'YPH Proyeksi <strong>' + formatNum(projPctYph, 1) + '%</strong>';
+      if (elProdSubtext) elProdSubtext.textContent = 'Aktual: ' + (actYph != null ? formatNum(actYph, 1) : '—') + ' · Potensi: ' + (potYph != null ? formatNum(potYph, 1) : '—');
     }
 
     // RENDER CONTEXTUAL CONTENT
     renderActivityDonut();
     renderObsWeeklyChart(cycle);
+    renderObservationFlipPanels();
     if (state.activeDashCard === 'problem') renderProblemDashboardDetail();
     if (state.activeDashCard === 'action') renderActionPlanDashboardDetail();
     if (state.activeDashCard === 'production') renderProductionDashboardDetail();
@@ -893,15 +916,18 @@
     if (!svg || !window.tnkeStore) return;
 
     var cycle = window.tnkeStore.getObservasiCycleData(state.division);
-    var acts = cycle.activityCoverage || [];
-    var totalHa = cycle.totalActivityCoverageHa || 2738.0;
+    var obsSel = (window.SPT_SELECTORS && window.SPT_SELECTORS.getObservationDashboardSelectors)
+      ? window.SPT_SELECTORS.getObservationDashboardSelectors({ division: state.division || 'all', block: state.block || 'all' })
+      : null;
+    var acts = (obsSel && obsSel.activityDonut) ? obsSel.activityDonut.activities : (cycle.activityCoverage || []);
+    var totalHa = (obsSel && obsSel.activityDonut) ? obsSel.activityDonut.uniqueCoverageHa : (cycle.combinedUniqueCoverageHa || 1914.8);
 
     // Center metrics
     var elCenterHa = document.getElementById('donutCenterHa');
     if (elCenterHa) elCenterHa.textContent = formatNum(totalHa, 1) + ' ha';
     var elCenterLbl = document.getElementById('donutCenterLbl');
     if (elCenterLbl) {
-      elCenterLbl.textContent = cycle.isFiltered ? ('Total kegiatan ' + cycle.filteredDivision) : 'Total cakupan kegiatan';
+      elCenterLbl.textContent = cycle.isFiltered ? ('Terobservasi ' + cycle.filteredDivision) : 'Luas terobservasi';
     }
 
     // Build SVG Arcs for 160x160 viewBox (Compact 145-155px)
@@ -1480,7 +1506,7 @@
       'DIVISI 6': { aman: 70, due7d: 20, overdue: 10 }
     },
     priorityPlans: [
-      { priority: 'P1', problem: 'Jembatan / Box Culvert', action: 'Pemasangan Jembatan', division: 'Divisi 2 · F-60', pic: 'Mandor A', target: '25 Okt', statusText: 'Overdue 2 hari', statusType: 'overdue' },
+      { priority: 'P1', problem: 'Jembatan / Box Culvert', action: 'Pemasangan Jembatan', division: 'Divisi 2 · F-60', pic: 'Mandor A', target: '25 Okt', statusText: 'Lewat tenggat 2 hari', statusType: 'overdue' },
       { priority: 'P1', problem: 'Areal Banjir / Tergenang', action: 'Pembuatan / Cuci Parit', division: 'Divisi 3 · H-49', pic: 'Mandor B', target: '30 Okt', statusText: 'Dikerjakan', statusType: 'inprog' },
       { priority: 'P2', problem: 'HPT', action: 'Pengendalian HPT', division: 'Divisi 1 · C-14', pic: 'Mandor C', target: '01 Nov', statusText: 'Due 5 hari', statusType: 'due7d' }
     ],
@@ -1499,7 +1525,7 @@
       'DIVISI 6': { name: 'Divisi 6', apDone: 0, apTotal: 1, apPct: 0.0 }
     },
     laggingPlans: [
-      { priority: 'P1', action: 'Pemasangan Jembatan', division: 'Divisi 2 · F-60', progress: 0, statusText: 'Overdue 2 hari', statusType: 'overdue' },
+      { priority: 'P1', action: 'Pemasangan Jembatan', division: 'Divisi 2 · F-60', progress: 0, statusText: 'Lewat tenggat 2 hari', statusType: 'overdue' },
       { priority: 'P1', action: 'Pembuatan / Cuci Parit', division: 'Divisi 3 · H-49', progress: 45, statusText: 'Due 3 hari', statusType: 'due7d' },
       { priority: 'P2', action: 'Pengendalian HPT', division: 'Divisi 1 · C-14', progress: 30, statusText: 'Due 5 hari', statusType: 'due7d' }
     ],
@@ -1725,9 +1751,29 @@
     if (!sel) return;
     var ap = sel.actionPlans;
     var dl = sel.deadlines;
+    var pr = sel.problems;
+
+    var probTotalNote = document.getElementById('actProblemTotalNote');
+    if (probTotalNote && pr) probTotalNote.textContent = (pr.total || 0) + ' total';
+
+    var probStrip = document.getElementById('actProblemStatusStrip');
+    if (probStrip && pr) {
+      var pTot = pr.total || 0;
+      var pctOf = function (n) { return pTot > 0 ? formatNum((n / pTot) * 100, 1) + '%' : '0%'; };
+      var mkRow = function (lbl, cnt, col) {
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:6px 8px;font-size:11px;">' +
+          '<span style="display:inline-flex;align-items:center;gap:5px;color:#334155;font-weight:600;min-width:0;"><i style="width:7px;height:7px;border-radius:50%;background:' + col + ';flex:none;"></i><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + lbl + '</span></span>' +
+          '<span style="white-space:nowrap;flex-shrink:0;"><strong style="color:' + col + ';">' + cnt + '</strong> <small style="color:#64748B;">(' + pctOf(cnt) + ')</small></span>' +
+        '</div>';
+      };
+      probStrip.innerHTML =
+        mkRow('Belum ada Tindak Lanjut', pr.withoutAp, '#DC2626') +
+        mkRow('Ada TL · Belum selesai', pr.incompleteAp, '#D97706') +
+        mkRow('Ada TL · Selesai', pr.completedAp, '#059669');
+    }
 
     var elTotalNote = document.getElementById('actPipelineTotalNote');
-    if (elTotalNote) elTotalNote.textContent = ap.total + ' total action plan';
+    if (elTotalNote) elTotalNote.textContent = ap.total + ' total tindak lanjut';
 
     var pipeWrap = document.getElementById('actPipelineWrap');
     if (pipeWrap) {
@@ -1759,7 +1805,7 @@
     }
 
     var elActiveNote = document.getElementById('actDeadlineActiveNote');
-    if (elActiveNote) elActiveNote.textContent = ap.active + ' action plan aktif';
+    if (elActiveNote) elActiveNote.textContent = ap.active + ' tindak lanjut aktif';
 
     var dlWrap = document.getElementById('actDeadlineBarsWrap');
     if (dlWrap) {
@@ -1768,8 +1814,8 @@
       } else {
         var dlRows = [
           { label: 'Aman (>7 hari)', count: dl.safe, color: '#059669' },
-          { label: 'Jatuh tempo (≤7 hari)', count: dl.dueSoon, color: '#E9A11B' },
-          { label: 'Overdue', count: dl.overdue, color: '#DC2626' }
+          { label: 'Mendekati tenggat (≤7 hari)', count: dl.dueSoon, color: '#E9A11B' },
+          { label: 'Lewat tenggat', count: dl.overdue, color: '#DC2626' }
         ];
         if (dl.unknown > 0) {
           dlRows.push({ label: 'Tanpa deadline', count: dl.unknown, color: '#94A3B8' });
@@ -3202,42 +3248,469 @@
     svgEl.innerHTML = html;
   }
 
-  function renderProblemDashboardDetail() {
-    var sel = getActiveDashboardSelectors();
-    if (sel) {
-      var pr = sel.problems;
-      var elTotal = document.getElementById('probStatusTotal');
-      if (elTotal) elTotal.textContent = String(pr.total);
-      var elOpenNote = document.getElementById('probStatusOpenNote');
-      if (elOpenNote) elOpenNote.textContent = pr.open + ' terbuka';
-
-      var statusSlices = [
-        { label: 'Belum ada Action Plan', value: pr.withoutAp, color: '#DC2626' },
-        { label: 'Ada AP · Belum selesai', value: pr.incompleteAp, color: '#E9A11B' },
-        { label: 'Ada AP · Selesai', value: pr.completedAp, color: '#059669' }
-      ];
-      renderSimpleDonutSvg(document.getElementById('probStatusDonutSvg'), statusSlices);
-
-      var statusLeg = document.getElementById('probStatusLegend');
-      if (statusLeg) {
-        statusLeg.innerHTML = statusSlices.map(function (s) {
-          var pctStr = pr.total > 0 ? (formatNum((s.value / pr.total) * 100, 1) + '%') : '—';
-          return '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:7px;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-            '<div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#334155;font-weight:600;min-width:0;">' +
-              '<span style="width:8px;height:8px;border-radius:50%;background:' + s.color + ';flex-shrink:0;"></span>' +
-              '<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + s.label + '</span>' +
-            '</div>' +
-            '<div style="display:flex;align-items:baseline;gap:5px;flex-shrink:0;">' +
-              '<strong style="font-size:15px;color:' + s.color + ';">' + s.value + '</strong>' +
-              '<span style="font-size:10.5px;color:#64748B;">(' + pctStr + ')</span>' +
-            '</div>' +
-          '</div>';
-        }).join('');
+  function renderWeeklyLineChartSvg(svgEl, seriesList, maxVal, unitSuffix, weekLabels) {
+    if (!svgEl) return;
+    var labels = weekLabels || ['W1', 'W2', 'W3', 'W4'];
+    var max = Math.max(1, maxVal || 1);
+    var X = function (i) { return 42 + i * (296 / Math.max(1, labels.length - 1)); };
+    var Y = function (v) { return 182 - (v / max) * 155; };
+    var html = '';
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (q) {
+      var val = q * max;
+      var y = Y(val).toFixed(1);
+      html += '<line x1="38" x2="346" y1="' + y + '" y2="' + y + '" stroke="#E2E8F0" stroke-width="1"/>';
+      html += '<text x="33" y="' + (Number(y) + 3) + '" text-anchor="end" fill="#64748B" font-size="9.5">' + formatNum(val, val >= 10 ? 0 : 1) + '</text>';
+    });
+    seriesList.forEach(function (s) {
+      var pts = s.values.map(function (v, i) { return v == null ? null : (X(i).toFixed(1) + ',' + Y(v).toFixed(1)); }).filter(Boolean);
+      if (pts.length > 1) {
+        html += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + s.color + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
       }
+      s.values.forEach(function (v, i) {
+        if (v == null) return;
+        var tip = (s.tooltips && s.tooltips[i]) ? s.tooltips[i] : (s.name + ' · ' + labels[i] + ': ' + formatNum(v, 1) + (unitSuffix || ''));
+        html += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="3.5" fill="' + s.color + '" stroke="#FFFFFF" stroke-width="1.2"><title>' + tip + '</title></circle>';
+      });
+    });
+    labels.forEach(function (l, i) {
+      html += '<text x="' + X(i).toFixed(1) + '" y="202" text-anchor="middle" fill="#64748B" font-size="10.5">' + l + '</text>';
+    });
+    svgEl.innerHTML = html;
+  }
+
+  function renderWeeklyStackedBarSvg(svgEl, weekLabels, stacksList, maxVal, unitSuffix) {
+    if (!svgEl) return;
+    var labels = weekLabels || ['W1', 'W2', 'W3', 'W4'];
+    var max = Math.max(1, maxVal || 1);
+    var X = function (i) { return 48 + i * (280 / Math.max(1, labels.length - 1)); };
+    var Y = function (v) { return 182 - (v / max) * 155; };
+    var html = '';
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (q) {
+      var val = q * max;
+      var y = Y(val).toFixed(1);
+      html += '<line x1="38" x2="346" y1="' + y + '" y2="' + y + '" stroke="#E2E8F0" stroke-width="1"/>';
+      html += '<text x="33" y="' + (Number(y) + 3) + '" text-anchor="end" fill="#64748B" font-size="9.5">' + formatNum(val, val >= 10 ? 0 : 1) + '</text>';
+    });
+    labels.forEach(function (l, i) {
+      var base = 0;
+      stacksList.forEach(function (st) {
+        var v = st.values[i] || 0;
+        if (v <= 0) return;
+        var h = (v / max) * 155;
+        var y = Y(base + v);
+        base += v;
+        var tip = (st.tooltips && st.tooltips[i]) ? st.tooltips[i] : (l + ' · ' + st.name + ': ' + formatNum(v, 1) + (unitSuffix || ''));
+        html += '<rect x="' + (X(i) - 16).toFixed(1) + '" y="' + y.toFixed(1) + '" width="32" height="' + h.toFixed(1) + '" rx="2" fill="' + st.color + '"><title>' + tip + '</title></rect>';
+      });
+      html += '<text x="' + X(i).toFixed(1) + '" y="202" text-anchor="middle" fill="#64748B" font-size="10.5">' + l + '</text>';
+    });
+    svgEl.innerHTML = html;
+  }
+
+  function selectDivisionFromDashboard(divName) {
+    var selEl = document.getElementById('filterDivision');
+    if (selEl) {
+      selEl.value = divName;
+      selEl.dispatchEvent(new Event('change'));
+    } else {
+      state.division = divName;
+      renderSummaryDashboardCards();
+    }
+  }
+
+  function flipDashPanel(tab, idx) {
+    if (!state.obsFlips) state.obsFlips = [false, false, false];
+    if (!state.probFlips) state.probFlips = [false, false, false];
+    var arr = tab === 'prob' ? state.probFlips : state.obsFlips;
+    arr[idx] = !arr[idx];
+    var isBack = !!arr[idx];
+    var prefix = tab === 'prob' ? 'prob' : 'obs';
+    var card = document.getElementById(prefix + 'FlipCard' + idx);
+    var btn = document.getElementById('btnFlip' + (tab === 'prob' ? 'Prob' : 'Obs') + idx);
+    var titleEl = document.getElementById(prefix + 'PanelTitle' + idx);
+    var subEl = document.getElementById(prefix + 'PanelSub' + idx);
+
+    if (card) card.classList.toggle('is-flipped', isBack);
+    if (btn) {
+      btn.setAttribute('aria-pressed', isBack ? 'true' : 'false');
+      btn.textContent = isBack ? '↶' : '↗';
+      btn.setAttribute('aria-label', isBack ? 'Kembali ke ringkasan' : 'Lihat tren mingguan');
     }
 
-    // Right Column: Unified Distribusi Kategori Problem (Jumlah Tagging default + 4 unit bases with stacked R/S/B)
-    renderProblemRankingBars();
+    var titles = tab === 'prob'
+      ? [
+          ['Distribusi Problem', '16 Kategori Resmi · Major / Minor', 'Tren Identifikasi Mingguan', 'Temuan baru per minggu (non-kumulatif)'],
+          ['Profil Blok', 'Blok terdampak vs terobservasi', 'Tren Sebaran Problem', 'Blok terdampak kumulatif per minggu'],
+          ['Blok Prioritas', 'Top 5 blok berdasarkan jumlah temuan', 'Tren Blok Prioritas', 'Akumulasi temuan Top 5 blok per minggu']
+        ]
+      : [
+          ['Cakupan per Kegiatan', 'Proporsi: Luas cakupan', 'Tren Cakupan per Kegiatan', 'Kumulatif mingguan per kegiatan (ha)'],
+          ['Penyelesaian per Divisi', 'Blok selesai (100% coverage)', 'Tren Penyelesaian Blok', 'Jumlah blok diselesaikan per minggu'],
+          ['Progress Mingguan', 'Realisasi per minggu (ha) vs target statis', 'Tren Kumulatif Mingguan', 'Kumulatif s.d. evaluasi 30 Sep & proyeksi W5–W7']
+        ];
+    if (titleEl && titles[idx]) titleEl.textContent = titles[idx][isBack ? 2 : 0];
+    if (subEl && titles[idx]) subEl.textContent = titles[idx][isBack ? 3 : 1];
+  }
+
+  function renderObservationFlipPanels() {
+    if (!window.SPT_SELECTORS || !window.SPT_SELECTORS.getObservationDashboardSelectors) return;
+    var obs = window.SPT_SELECTORS.getObservationDashboardSelectors({
+      division: state.division || 'all',
+      block: state.block || 'all'
+    });
+    if (!obs) return;
+
+    // 1. Back of Panel 0: Activity Weekly Cumulative (ha)
+    var actSeries = obs.activityWeekly.map(function (a) {
+      return { name: a.name, color: a.color, values: a.weeklyCumulativeHa };
+    });
+    var maxActHa = Math.max(10, Math.max.apply(null, obs.activityWeekly.map(function (a) { return a.observedHa || 0; })));
+    renderWeeklyLineChartSvg(document.getElementById('obsActivityWeeklySvg'), actSeries, Math.ceil(maxActHa / 100) * 100 || maxActHa, ' ha');
+    var actLeg = document.getElementById('obsActivityWeeklyLegend');
+    if (actLeg) {
+      actLeg.innerHTML = obs.activityWeekly.map(function (a) {
+        return '<span><i style="background:' + a.color + '"></i>' + a.name + '</span>';
+      }).join('');
+    }
+
+    // 2. Front of Panel 1: Penyelesaian per Divisi (auto-drilldown to blocks when a division is selected)
+    var dc = obs.divisionCompletion;
+    var divFront = document.getElementById('obsDivCompletionFront');
+    var isDivFiltered = (state.division && state.division !== 'all' && state.division !== 'Semua Divisi');
+    if (divFront) {
+      var rowsHtml = '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">' +
+        '<div style="font-size:21px;font-weight:800;color:#0F766E;">' + dc.completeBlocks + ' / ' + dc.eligibleBlocks + ' <span style="font-size:11.5px;font-weight:600;color:#64748B;">blok selesai (100%)</span></div>' +
+        (isDivFiltered ? '<button type="button" class="dash-block-chip" onclick="window.SPT_APP.selectDivisionFromDashboard(\'all\')">&larr; Semua Divisi</button>' : '') +
+      '</div>';
+
+      if (!isDivFiltered) {
+        dc.divisions.forEach(function (d) {
+          var pctDone = d.total > 0 ? formatNum((d.complete / d.total) * 100, 1) + '%' : 'N/A';
+          var wS = d.total > 0 ? (d.complete / d.total) * 100 : 0;
+          var wP = d.total > 0 ? (d.partial / d.total) * 100 : 0;
+          var wU = d.total > 0 ? (d.unobserved / d.total) * 100 : 0;
+          rowsHtml += '<button type="button" class="dash-div-row-btn" onclick="window.SPT_APP.selectDivisionFromDashboard(\'' + d.division + '\')" title="Klik untuk melihat detail blok per rentang 25% di ' + d.division + '">' +
+            '<div class="dash-div-row-hdr"><span>' + d.division + '</span><strong>' + d.complete + '/' + d.total + ' (' + pctDone + ') &rsaquo;</strong></div>' +
+            '<div class="dash-stack-bar" title="Selesai 100%: ' + d.complete + ', Belum selesai: ' + d.partial + ', Belum mulai: ' + d.unobserved + '">' +
+              (d.complete > 0 ? '<span style="width:' + wS.toFixed(1) + '%;background:#0D9488;">' + (wS >= 9 ? d.complete : '') + '</span>' : '') +
+              (d.partial > 0 ? '<span style="width:' + wP.toFixed(1) + '%;background:#E9A11B;">' + (wP >= 9 ? d.partial : '') + '</span>' : '') +
+              (d.unobserved > 0 ? '<span style="width:' + wU.toFixed(1) + '%;background:#94A3B8;">' + (wU >= 9 ? d.unobserved : '') + '</span>' : '') +
+            '</div>' +
+          '</button>';
+        });
+        rowsHtml += '<div class="dash-trend-legend" style="margin-top:6px;">' +
+          '<span><i style="background:#0D9488"></i>Selesai (100%)</span>' +
+          '<span><i style="background:#E9A11B"></i>Belum selesai (&gt;0–99%)</span>' +
+          '<span><i style="background:#94A3B8"></i>Belum mulai (0%)</span>' +
+        '</div>';
+      } else {
+        var bStat = dc.blocksByStatus || { complete: [], partial: [], unobserved: [] };
+        var allDivBlocks = [].concat(bStat.complete, bStat.partial, bStat.unobserved);
+        var buckets = [
+          { key: 'cov-100', label: '100%', dot: '#2E7D32', txt: '#1B5E20', test: function (p) { return p >= 100; } },
+          { key: 'cov-99',  label: '>75–<100%', dot: '#9CCC65', txt: '#33691E', test: function (p) { return p > 75 && p < 100; } },
+          { key: 'cov-75',  label: '>50–75%', dot: '#FFEE58', txt: '#713F12', test: function (p) { return p > 50 && p <= 75; } },
+          { key: 'cov-50',  label: '>25–50%', dot: '#FFA726', txt: '#9A3412', test: function (p) { return p > 25 && p <= 50; } },
+          { key: 'cov-25',  label: '>0–25%', dot: '#EF5350', txt: '#991B1B', test: function (p) { return p > 0 && p <= 25; } },
+          { key: 'cov-0',   label: '0% (Belum Mulai)', dot: '#9E9E9E', txt: '#475569', test: function (p) { return p <= 0; } }
+        ];
+        buckets.forEach(function (bk) {
+          var list = allDivBlocks.filter(function (b) { return bk.test(b.pct); })
+            .sort(function (a, b) { return b.pct - a.pct || a.block.localeCompare(b.block); });
+          if (!list.length) return;
+          rowsHtml += '<div class="dash-range-section">' +
+            '<div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:' + bk.txt + ';margin-bottom:4px;">' +
+              '<i style="width:9px;height:9px;border-radius:2px;background:' + bk.dot + ';border:1px solid rgba(0,0,0,0.12);display:inline-block;"></i>' +
+              '<span>' + bk.label + ' (' + list.length + ' blok)</span>' +
+            '</div>' +
+            '<div class="dash-block-chips">' +
+              list.map(function (b) {
+                return '<button type="button" class="dash-block-chip ' + bk.key + '" onclick="window.SPT_APP.goToProblemTaggingWithFilters({ search: \'' + b.block + '\' })" title="' + b.block + ' · ' + formatNum(b.pct, 1) + '% (' + formatNum(b.observedHa, 1) + '/' + formatNum(b.totalAreaHa, 1) + ' ha)">' +
+                  b.block + ' <small style="opacity:.85;">' + formatNum(b.pct, 0) + '%</small>' +
+                '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>';
+        });
+      }
+      divFront.innerHTML = rowsHtml;
+    }
+
+    // 2B. Back of Panel 1: Jumlah Blok Diselesaikan per Minggu (Count, bukan %)
+    var divColors = ['#0D9488', '#2563EB', '#D97706', '#7C3AED', '#DC2626'];
+    var divStacks = dc.divisions.map(function (d, i) {
+      return {
+        name: d.division,
+        color: divColors[i % divColors.length],
+        values: d.weeklyNewComplete,
+        tooltips: d.weeklyNewComplete.map(function (cnt, wi) {
+          return d.division + ' · W' + (wi + 1) + ': +' + cnt + ' blok selesai (kumulatif ' + d.weeklyCompleteCounts[wi] + '/' + d.total + ' blok)';
+        })
+      };
+    });
+    var wkTotals = [0, 1, 2, 3].map(function (wi) {
+      return dc.divisions.reduce(function (s, d) { return s + (d.weeklyNewComplete[wi] || 0); }, 0);
+    });
+    var maxNewBlk = Math.max(4, Math.max.apply(null, wkTotals));
+    renderWeeklyStackedBarSvg(document.getElementById('obsDivWeeklySvg'), ['W1', 'W2', 'W3', 'W4'], divStacks, Math.ceil(maxNewBlk / 2) * 2, ' blok');
+    var divLeg = document.getElementById('obsDivWeeklyLegend');
+    if (divLeg) {
+      divLeg.innerHTML = divStacks.map(function (s) {
+        return '<span><i style="background:' + s.color + '"></i>' + s.name + '</span>';
+      }).join('');
+    }
+    var divWkNote = document.getElementById('obsDivWeeklyNote');
+    if (divWkNote) {
+      divWkNote.textContent = 'Blok selesai per minggu: W1 +' + wkTotals[0] + ', W2 +' + wkTotals[1] + ', W3 +' + wkTotals[2] + ', W4 +' + wkTotals[3] + ' (total ' + dc.completeBlocks + ' blok).';
+    }
+
+    // 3. Front of Panel 2: Quantitative Weekly Hectares Bar Chart vs Static Weekly Target
+    var incHa = obs.weeklyCoverage.incrementalHa || [0, 0, 0, 0];
+    var incPp = obs.weeklyCoverage.incrementalPp || [0, 0, 0, 0];
+    var totalArea = obs.cycle.totalAreaHa || 3303.3;
+    var weeklyTargetHa = +(totalArea / 7).toFixed(1);
+    var headEl = document.getElementById('obsWeeklyHeadline');
+    if (headEl) {
+      var targetW4Ha = +(totalArea * (obs.cycle.targetPct / 100)).toFixed(1);
+      var diffW4 = +(obs.cycle.uniqueCoverageHa - targetW4Ha).toFixed(1);
+      var diffColor = diffW4 >= 0 ? '#059669' : '#DC2626';
+      var diffLabel = (diffW4 >= 0 ? '+' : '') + formatNum(diffW4, 1) + ' ha';
+      headEl.innerHTML = '<div><strong style="font-size:21px;font-weight:800;color:#0F766E;">' + formatNum(obs.cycle.actualPct, 1) + '%</strong> <span style="font-size:11.5px;color:#64748B;">' + formatNum(obs.cycle.uniqueCoverageHa, 1) + ' / ' + formatNum(totalArea, 1) + ' ha</span></div>' +
+        '<span style="font-size:11px;font-weight:700;color:' + diffColor + ';">' + diffLabel + '</span>';
+    }
+    var incSvg = document.getElementById('obsWeeklyIncSvg');
+    if (incSvg) {
+      var maxHaBar = Math.max(weeklyTargetHa * 1.15, Math.max.apply(null, incHa) * 1.15, 10);
+      var barWLabels = ['W1', 'W2', 'W3', 'W4'];
+      var bx = function (i) { return 68 + i * 76; };
+      var by = function (v) { return 204 - (v / maxHaBar) * 172; };
+      var bHtml = '';
+      [0, 0.25, 0.5, 0.75, 1].forEach(function (q) {
+        var val = q * maxHaBar;
+        var y = by(val).toFixed(1);
+        bHtml += '<line x1="42" x2="346" y1="' + y + '" y2="' + y + '" stroke="#E2E8F0" stroke-width="1"/>';
+        bHtml += '<text x="37" y="' + (Number(y) + 3) + '" text-anchor="end" fill="#64748B" font-size="9">' + formatNum(val, 0) + '</text>';
+      });
+      // Static weekly target dashed line (label shown cleanly in legend below so it never collides with W4 bar)
+      var ty = by(weeklyTargetHa).toFixed(1);
+      bHtml += '<line x1="42" x2="346" y1="' + ty + '" y2="' + ty + '" stroke="#64748B" stroke-width="1.6" stroke-dasharray="5,4"/>';
+
+      barWLabels.forEach(function (lbl, i) {
+        var v = incHa[i] || 0;
+        var h = (v / maxHaBar) * 172;
+        var y = by(v);
+        var col = v >= weeklyTargetHa ? '#0D9488' : '#E9A11B';
+        var tip = lbl + ': ' + formatNum(v, 1) + ' ha (+' + formatNum(incPp[i] || 0, 1) + ' pp) · Target ' + formatNum(weeklyTargetHa, 1) + ' ha';
+        bHtml += '<rect x="' + (bx(i) - 18) + '" y="' + y.toFixed(1) + '" width="36" height="' + h.toFixed(1) + '" rx="3" fill="' + col + '"><title>' + tip + '</title></rect>';
+        bHtml += '<text x="' + bx(i) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" fill="#0F172A" font-size="9.5" font-weight="700">' + formatNum(v, 1) + '</text>';
+        bHtml += '<text x="' + bx(i) + '" y="224" text-anchor="middle" fill="#64748B" font-size="10.5" font-weight="' + (i === 3 ? '700' : '500') + '">' + lbl + '</text>';
+      });
+      incSvg.innerHTML = bHtml;
+    }
+    var tgtLeg = document.getElementById('obsWeeklyTargetLegend');
+    if (tgtLeg) {
+      tgtLeg.innerHTML = '<i style="width:12px;height:0;border-top:2px dashed #64748B;display:inline-block;"></i> Target: ' + formatNum(weeklyTargetHa, 1) + ' ha/mgg';
+    }
+    var incSum = document.getElementById('obsWeeklyIncSummary');
+    if (incSum) {
+      incSum.innerHTML = 'Target siklus: <strong>' + formatNum(obs.cycle.targetPct, 1) + '%</strong> · Aktual s.d. W4: <strong>' + formatNum(obs.cycle.actualPct, 1) + '%</strong> (' + formatNum(obs.cycle.uniqueCoverageHa, 1) + ' ha).';
+    }
+  }
+
+  function toggleProbPrioInfo(ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    var box = document.getElementById('probPrioInfoPopover');
+    if (box) {
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+  }
+
+  function setProblemObsFilter(mode) {
+    state.probObsFilter = mode === 'completed_only' ? 'completed_only' : 'all';
+    var bAll = document.getElementById('btnProbObsAll');
+    var bDone = document.getElementById('btnProbObsDone');
+    if (bAll) bAll.classList.toggle('active', state.probObsFilter === 'all');
+    if (bDone) bDone.classList.toggle('active', state.probObsFilter === 'completed_only');
+    renderProblemDashboardDetail();
+  }
+
+  function renderProblemDashboardDetail() {
+    if (!window.SPT_SELECTORS || !window.SPT_SELECTORS.getProblemDashboardSelectors) return;
+    var pSel = window.SPT_SELECTORS.getProblemDashboardSelectors({
+      estate: 'TNKE',
+      division: state.division || 'all',
+      block: state.block || 'all',
+      period: state.period || 'September 2026',
+      obsStatus: state.probObsFilter || 'all'
+    });
+    if (!pSel) return;
+
+    // PANEL 0 FRONT: Distribusi Problem (16 categories grouped + Major/Minor stacked bar)
+    var distEl = document.getElementById('probDistFrontBody');
+    if (distEl) {
+      var cats = pSel.distribution.categoriesGrouped || [];
+      var allCats = pSel.distribution.categoriesAll || [];
+      var total = pSel.summary.total;
+      var sev = pSel.distribution.severity;
+      var slices = cats.map(function (c) {
+        return {
+          label: c.name,
+          value: c.count,
+          color: c.color,
+          tooltip: c.name === 'Lainnya' && c.children
+            ? ('Lainnya (' + c.children.length + ' kategori): ' + c.count + ' temuan — ' + c.children.map(function (x) { return x.name + ' (' + x.count + ')'; }).join(', '))
+            : (c.name + ': ' + c.count + ' (' + formatNum(c.pct, 1) + '%)')
+        };
+      });
+      var legHtml = cats.map(function (c) {
+        var extra = (c.name === 'Lainnya' && c.children) ? (' title="' + c.children.map(function (x) { return x.name + ': ' + x.count; }).join(' | ') + '"') : '';
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;margin:3.5px 0;"' + extra + '>' +
+          '<span style="display:inline-flex;align-items:center;gap:6px;min-width:0;"><i style="width:9px;height:9px;border-radius:2px;background:' + c.color + ';flex:none;"></i><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + c.name + '</span></span>' +
+          '<strong style="white-space:nowrap;flex-shrink:0;">' + c.count + ' (' + (c.pct != null ? formatNum(c.pct, 1) + '%' : '—') + ')</strong>' +
+        '</div>';
+      }).join('');
+      var wMaj = total > 0 ? (sev.major / total) * 100 : 0;
+      var wMin = total > 0 ? (sev.minor / total) * 100 : 0;
+
+      distEl.innerHTML = (total === 0
+        ? '<div style="padding:24px 0;text-align:center;color:#64748B;font-size:12px;">Belum ada problem teridentifikasi pada scope ini.</div>'
+        : '<div class="donut-chart-box" style="width:118px;height:118px;margin:0 auto 6px;">' +
+            '<svg viewBox="0 0 160 160" class="activity-donut-svg" id="probDistCatDonutSvg"></svg>' +
+            '<div class="donut-center-metric"><strong class="donut-center-ha" style="font-size:18px;">' + total + '</strong><span class="donut-center-lbl" style="font-size:9px;">problem</span></div>' +
+          '</div>' +
+          '<div style="margin-bottom:6px;">' + legHtml + '</div>' +
+          '<div style="border-top:1px solid #E2E8F0;padding-top:6px;">' +
+            '<div class="dash-div-row-hdr"><span>Sensitivitas (16 Kategori)</span><strong style="white-space:nowrap;">Major ' + sev.major + ' · Minor ' + sev.minor + '</strong></div>' +
+            '<div class="dash-stack-bar">' +
+              (sev.major > 0 ? '<span style="width:' + wMaj.toFixed(1) + '%;background:#DC2626;">' + sev.major + ' (' + formatNum(sev.majorPct, 1) + '%)</span>' : '') +
+              (sev.minor > 0 ? '<span style="width:' + wMin.toFixed(1) + '%;background:#F59E0B;">' + sev.minor + ' (' + formatNum(sev.minorPct, 1) + '%)</span>' : '') +
+            '</div>' +
+            '<div style="font-size:10.5px;color:#64748B;">Aktif: ' + allCats.length + ' dari 16 kategori resmi SPT.</div>' +
+          '</div>');
+      if (total > 0) renderSimpleDonutSvg(document.getElementById('probDistCatDonutSvg'), slices);
+    }
+
+    // PANEL 0 BACK: Weekly New Findings by Major/Minor (Non-cumulative)
+    var wkNew = pSel.distribution.weeklyNewBySeverity || [];
+    var maxWkNew = Math.max(4, Math.max.apply(null, wkNew.map(function (w) { return w.total; })));
+    renderWeeklyStackedBarSvg(
+      document.getElementById('probWeeklySeveritySvg'),
+      wkNew.map(function (w) { return w.week; }),
+      [
+        { name: 'Major', color: '#DC2626', values: wkNew.map(function (w) { return w.major; }) },
+        { name: 'Minor', color: '#F59E0B', values: wkNew.map(function (w) { return w.minor; }) }
+      ],
+      Math.ceil(maxWkNew / 2) * 2,
+      ' temuan'
+    );
+    var wkSevLeg = document.getElementById('probWeeklySeverityLegend');
+    if (wkSevLeg) wkSevLeg.innerHTML = '<span><i style="background:#DC2626"></i>Major</span><span><i style="background:#F59E0B"></i>Minor</span>';
+
+    // PANEL 1 FRONT: Profil Blok
+    var prof = pSel.profile;
+    var profEl = document.getElementById('probProfileFrontBody');
+    if (profEl) {
+      var obsDenom = prof.observedBlocks > 0 ? prof.observedBlocks : 'N/A';
+      var profSlices = [
+        { label: 'Ada temuan', value: prof.observedWithFindings, color: '#DC2626' },
+        { label: 'Terobservasi, belum ada temuan', value: prof.observedWithoutFindings, color: '#0D9488' },
+        { label: 'Belum diobservasi', value: prof.unobserved, color: '#94A3B8' }
+      ];
+      var binsHtml = prof.bins.map(function (b) {
+        return '<div style="display:flex;justify-content:space-between;font-size:11.5px;margin:3px 0;"><span>' + b.label + ' problem</span><strong>' + b.count + ' blok</strong></div>';
+      }).join('');
+      var dqHtml = prof.dataQualityExceptions.length
+        ? '<div style="margin-top:6px;padding:5px 7px;background:#FEF2F2;border:1px solid #FECACA;border-radius:6px;font-size:10.5px;color:#B91C1C;">Exception: ' + prof.dataQualityExceptions.length + ' blok bertemuan dengan 0% cakupan observasi.</div>'
+        : '';
+
+      profEl.innerHTML =
+        '<div style="font-size:21px;font-weight:800;color:#0F172A;">' + prof.observedWithFindings + ' / ' + obsDenom + ' <span style="font-size:11.5px;font-weight:600;color:#64748B;">blok terobservasi bertemuan</span></div>' +
+        '<div style="display:flex;align-items:center;gap:12px;margin:8px 0;">' +
+          '<div class="donut-chart-box" style="width:110px;height:110px;flex:none;">' +
+            '<svg viewBox="0 0 160 160" class="activity-donut-svg" id="probProfileDonutSvg"></svg>' +
+            '<div class="donut-center-metric"><strong class="donut-center-ha" style="font-size:17px;">' + prof.eligibleBlocks + '</strong><span class="donut-center-lbl" style="font-size:9px;">total blok</span></div>' +
+          '</div>' +
+          '<div style="flex:1;min-width:0;font-size:11px;">' +
+            '<div style="display:flex;justify-content:space-between;margin:3px 0;"><span><i style="display:inline-block;width:8px;height:8px;background:#DC2626;border-radius:2px;margin-right:5px;"></i>Ada temuan</span><strong>' + prof.observedWithFindings + '</strong></div>' +
+            '<div style="display:flex;justify-content:space-between;margin:3px 0;"><span><i style="display:inline-block;width:8px;height:8px;background:#0D9488;border-radius:2px;margin-right:5px;"></i>Terobservasi, blm temuan</span><strong>' + prof.observedWithoutFindings + '</strong></div>' +
+            '<div style="display:flex;justify-content:space-between;margin:3px 0;"><span><i style="display:inline-block;width:8px;height:8px;background:#94A3B8;border-radius:2px;margin-right:5px;"></i>Belum diobservasi</span><strong>' + prof.unobserved + '</strong></div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="border-top:1px solid #E2E8F0;padding-top:6px;">' +
+          '<div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Jumlah problem per blok (' + prof.affectedBlocks + ' blok terdampak)</div>' +
+          binsHtml +
+        '</div>' + dqHtml;
+      renderSimpleDonutSvg(document.getElementById('probProfileDonutSvg'), profSlices);
+    }
+
+    // PANEL 1 BACK: Cumulative Distinct Blocks with Findings
+    var wkAff = prof.weeklyAffectedBlocks || [0, 0, 0, 0];
+    var maxAff = Math.max(4, prof.affectedBlocks || 4);
+    renderWeeklyLineChartSvg(
+      document.getElementById('probProfileWeeklySvg'),
+      [{
+        name: 'Blok Terdampak',
+        color: '#2563EB',
+        values: wkAff,
+        tooltips: wkAff.map(function (c, i) {
+          return 'W' + (i + 1) + ': ' + c + ' blok terdampak (dari ' + prof.observedBlocks + ' blok terobservasi saat evaluasi)';
+        })
+      }],
+      Math.ceil(maxAff / 5) * 5,
+      ' blok'
+    );
+    var profWkNote = document.getElementById('probProfileWeeklyNote');
+    if (profWkNote) {
+      var shareObs = prof.observedBlocks > 0 ? formatNum((prof.affectedBlocks / prof.observedBlocks) * 100, 1) + '%' : 'N/A';
+      profWkNote.textContent = 'Blok dengan temuan kumulatif · ' + shareObs + ' dari blok terobservasi saat evaluasi.';
+    }
+
+    // PANEL 2 FRONT: Blok Prioritas (Top 5 by Score = Major×3 + Minor×1)
+    var prio = pSel.priorityBlocks;
+    var prioEl = document.getElementById('probPriorityFrontBody');
+    if (prioEl) {
+      var maxTop = prio.topFive.length ? Math.max.apply(null, prio.topFive.map(function (b) { return b.total; })) : 1;
+      var infoBox = '<div id="probPrioInfoPopover" style="display:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:7px;padding:7px 9px;margin-bottom:7px;font-size:11px;color:#1E3A8A;line-height:1.4;">' +
+        '<strong>Metode Skoring Blok Prioritas:</strong><br/>' +
+        'Skor = (<strong>Major &times; 3</strong>) + (<strong>Minor &times; 1</strong>).<br/>' +
+        '<span style="color:#475569;">Blok dengan bobot temuan Major lebih tinggi diprioritaskan di peringkat atas.</span>' +
+      '</div>';
+      var topHtml = infoBox + '<div style="font-size:21px;font-weight:800;color:#DC2626;margin-bottom:6px;">' + prio.topFiveTotal + ' / ' + pSel.summary.total + ' <span style="font-size:11.5px;font-weight:600;color:#64748B;">temuan pada Top 5 (' + (prio.topFiveSharePct != null ? formatNum(prio.topFiveSharePct, 1) + '%' : '—') + ')</span></div>';
+      if (!prio.topFive.length) {
+        topHtml += '<div style="padding:20px 0;text-align:center;color:#64748B;font-size:12px;">Tidak ada blok prioritas pada scope ini.</div>';
+      } else {
+        prio.topFive.forEach(function (b) {
+          var wM = (b.major / maxTop) * 100;
+          var wN = (b.minor / maxTop) * 100;
+          topHtml += '<button type="button" class="dash-priority-btn" onclick="window.SPT_APP.goToProblemTaggingWithFilters({ search: \'' + b.block + '\' })" title="Buka Problem Tagging untuk blok ' + b.block + ' (Skor ' + b.score + ' = ' + b.major + '×3 + ' + b.minor + '×1)">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:3px;">' +
+              '<span><strong>' + b.block + '</strong> <small style="color:#64748B;">· ' + b.division + '</small></span>' +
+              '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="background:#FEE2E2;color:#B91C1C;border-radius:4px;padding:1px 5px;font-size:10px;font-weight:700;">Skor ' + b.score + '</span><strong style="color:#0F172A;">' + b.total + ' temuan</strong></span>' +
+            '</div>' +
+            '<div class="dash-stack-bar" style="height:12px;margin:0;">' +
+              (b.major > 0 ? '<span style="width:' + wM.toFixed(1) + '%;background:#DC2626;font-size:9px;">' + b.major + '</span>' : '') +
+              (b.minor > 0 ? '<span style="width:' + wN.toFixed(1) + '%;background:#F59E0B;font-size:9px;">' + b.minor + '</span>' : '') +
+            '</div>' +
+          '</button>';
+        });
+        topHtml += '<div class="dash-trend-legend" style="margin-top:4px;"><span><i style="background:#DC2626"></i>Major (×3)</span><span><i style="background:#F59E0B"></i>Minor (×1)</span><span style="margin-left:auto;">Klik blok untuk detail &rsaquo;</span></div>';
+      }
+      prioEl.innerHTML = topHtml;
+    }
+
+    // PANEL 2 BACK: Top 5 Blocks Weekly Cumulative Trend (Fixed Cohort)
+    var topColors = ['#DC2626', '#2563EB', '#0D9488', '#D97706', '#7C3AED'];
+    var topSeries = prio.topFive.map(function (b, i) {
+      return { name: b.block, color: topColors[i % topColors.length], values: b.weeklyCumulative };
+    });
+    var maxPrioWk = Math.max(2, prio.topFive.length ? prio.topFive[0].total : 2);
+    renderWeeklyLineChartSvg(document.getElementById('probPriorityWeeklySvg'), topSeries, maxPrioWk, ' temuan');
+    var prioLeg = document.getElementById('probPriorityWeeklyLegend');
+    if (prioLeg) {
+      prioLeg.innerHTML = topSeries.map(function (s) {
+        return '<span><i style="background:' + s.color + '"></i>' + s.name + '</span>';
+      }).join('');
+    }
   }
 
 
@@ -4266,7 +4739,7 @@
     var overdueEl = document.getElementById('kpiOverdueBadge');
     if (openEl) openEl.textContent = openCount;
     if (overdueEl) {
-      overdueEl.textContent = overdueCount + ' Overdue';
+      overdueEl.textContent = overdueCount + ' Lewat Tenggat';
       overdueEl.style.display = overdueCount > 0 ? 'inline-block' : 'none';
     }
     var actionEl = document.getElementById('kpiActionValue');
@@ -4380,7 +4853,7 @@
           '</div>' +
         '</div>' +
         '<div class="issue-right">' +
-          (iss.overdue ? '<span class="badge-overdue-sm">Overdue</span>' : '') +
+          (iss.overdue ? '<span class="badge-overdue-sm">Lewat tenggat</span>' : '') +
           '<span style="font-size:10px;font-weight:700;color:var(--text-secondary);">' + iss.progress + '%</span>' +
         '</div>' +
       '</div>';
@@ -4696,7 +5169,7 @@
         '<td>' + iss.tanggalIdentifikasi + '</td>' +
         '<td>' +
           iss.targetSelesai +
-          (iss.overdue ? ' <span class="badge-overdue-sm">Overdue</span>' : '') +
+          (iss.overdue ? ' <span class="badge-overdue-sm">Lewat tenggat</span>' : '') +
         '</td>' +
         '<td><span class="badge-status ' + statusClass + '">' + iss.status + '</span></td>' +
         '<td><button class="btn-secondary btn-detail-row" data-id="' + iss.id + '" style="padding:2px 6px;font-size:11px;">Detail →</button></td>' +
@@ -8395,6 +8868,10 @@
     switchMapLegendTab: switchMapLegendTab,
     toggleLegendVisibility: toggleLegendVisibility,
     switchDashCard: switchDashCard,
+    flipDashPanel: flipDashPanel,
+    toggleProbPrioInfo: toggleProbPrioInfo,
+    setProblemObsFilter: setProblemObsFilter,
+    selectDivisionFromDashboard: selectDivisionFromDashboard,
     switchProdTab: switchProdTab,
     setProdDivSort: setProdDivSort,
     renderProdDivisionTable: renderProdDivisionTable,
