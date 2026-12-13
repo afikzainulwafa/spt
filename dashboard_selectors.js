@@ -1790,6 +1790,277 @@
     };
   }
 
+  var PROJ_CFG_KEY = "SPT_PROJECTION_CONFIG_V1";
+  // Defaults matching Form_Monitoring_Performance.xlsm (Problem_Input & Expected Yield Calc)
+  // plus SPT linear ramp-up correction (rampUpMonths = 12)
+  var DEFAULT_PROJ_CFG = {
+    majorWeight: 4.5,
+    minorWeight: 0,
+    sevLight: 1.0,
+    sevModerate: 1.5,
+    sevHeavy: 2.0,
+    lagShortTerm: 1,
+    lagLongTerm: 6,
+    lagVeryLongTerm: 24,
+    rampUpMonths: 12,
+    maxGapRecoveryPct: 100
+  };
+
+  function getProjectionConfig() {
+    var cfg = Object.assign({}, DEFAULT_PROJ_CFG);
+    try {
+      if (typeof localStorage !== "undefined") {
+        var raw = localStorage.getItem(PROJ_CFG_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            Object.keys(DEFAULT_PROJ_CFG).forEach(function (k) {
+              var n = Number(parsed[k]);
+              if (Number.isFinite(n) && n >= 0) cfg[k] = n;
+            });
+          }
+        }
+      }
+    } catch (e) {}
+    if (cfg.rampUpMonths < 1) cfg.rampUpMonths = 1;
+    if (cfg.majorWeight < 0) cfg.majorWeight = 0;
+    if (cfg.minorWeight < 0) cfg.minorWeight = 0;
+    if (cfg.maxGapRecoveryPct > 100) cfg.maxGapRecoveryPct = 100;
+    return cfg;
+  }
+
+  function saveProjectionConfig(partial) {
+    var cur = getProjectionConfig();
+    var next = Object.assign({}, cur);
+    if (partial && typeof partial === "object") {
+      Object.keys(DEFAULT_PROJ_CFG).forEach(function (k) {
+        if (partial[k] != null && partial[k] !== "") {
+          var n = Number(partial[k]);
+          if (Number.isFinite(n) && n >= 0) next[k] = n;
+        }
+      });
+    }
+    if (next.rampUpMonths < 1) next.rampUpMonths = 1;
+    if (next.maxGapRecoveryPct > 100) next.maxGapRecoveryPct = 100;
+    try {
+      if (typeof localStorage !== "undefined") localStorage.setItem(PROJ_CFG_KEY, JSON.stringify(next));
+    } catch (e) {}
+    return next;
+  }
+
+  function resetProjectionConfig() {
+    try {
+      if (typeof localStorage !== "undefined") localStorage.removeItem(PROJ_CFG_KEY);
+    } catch (e) {}
+    return Object.assign({}, DEFAULT_PROJ_CFG);
+  }
+
+  function getActionPlanProjectionSelectors(division, periodStr, customCfg) {
+    var st = ensureStore();
+    var cfg = customCfg ? Object.assign({}, DEFAULT_PROJ_CFG, customCfg) : getProjectionConfig();
+    if (cfg.rampUpMonths < 1) cfg.rampUpMonths = 1;
+    var normDiv = (division && division !== "all" && division !== "Semua Divisi") ? division.toUpperCase() : "all";
+    var prodSel = getProductionSelectors(normDiv === "all" ? "all" : normDiv, periodStr || "September 2026");
+    var dashSel = getDashboardSelectors({ estate: "TNKE", division: normDiv, period: periodStr || "September 2026" });
+
+    var baseActYph = (prodSel.summary && prodSel.summary.rolling12mYph != null) ? Number(prodSel.summary.rolling12mYph) : 0;
+    var potYph = (prodSel.summary && prodSel.summary.rolling12mPotYph != null) ? Number(prodSel.summary.rolling12mPotYph) : 0;
+    var totalArea = (prodSel.summary && prodSel.summary.areaHa > 0) ? Number(prodSel.summary.areaHa) : 0;
+    var gapYph = Math.max(0, potYph - baseActYph);
+
+    // Map rolling 12-month actual/potential per block
+    var monthMap = { Januari: "01", Februari: "02", Maret: "03", April: "04", Mei: "05", Juni: "06", Juli: "07", Agustus: "08", September: "09", Oktober: "10", November: "11", Desember: "12" };
+    var targetYm = "2026-09";
+    if (periodStr) {
+      var parts = periodStr.trim().split(/\s+/);
+      if (parts.length === 2 && monthMap[parts[0]]) targetYm = parts[1] + "-" + monthMap[parts[0]];
+    }
+    var mIdx = st.months24.findIndex(function (m) { return m.key === targetYm; });
+    var winKeys = {};
+    for (var w = Math.max(0, mIdx >= 11 ? mIdx - 11 : 0); w <= (mIdx >= 0 ? mIdx : st.months24.length - 1); w++) {
+      winKeys[st.months24[w].key] = true;
+    }
+    var blockProd = {};
+    st.production.forEach(function (r) {
+      if (!winKeys[r.month]) return;
+      if (normDiv !== "all" && r.divisi.toUpperCase() !== normDiv) return;
+      if (!blockProd[r.blockKey]) blockProd[r.blockKey] = { actTon: 0, potTon: 0, areaHa: r.areaHa };
+      blockProd[r.blockKey].actTon += r.actualTon;
+      blockProd[r.blockKey].potTon += r.potentialTon;
+    });
+
+    var apById = {};
+    dashSel.actionPlans.records.forEach(function (a) { apById[a.id] = a; });
+    var probsByBlock = {};
+    dashSel.problems.records.forEach(function (p) {
+      if (!probsByBlock[p.blockKey]) probsByBlock[p.blockKey] = [];
+      probsByBlock[p.blockKey].push(p);
+    });
+
+    var items = [];
+    var recoveryCapFactor = cfg.maxGapRecoveryPct / 100;
+    var horizonMax = 36;
+    var monthRecoveryTon = [];
+    var monthShortTon = [];
+    var monthLongTon = [];
+    var monthVeryLongTon = [];
+    var monthMajorTon = [];
+    var monthMinorTon = [];
+    for (var mi = 0; mi <= horizonMax; mi++) {
+      monthRecoveryTon.push(0);
+      monthShortTon.push(0);
+      monthLongTon.push(0);
+      monthVeryLongTon.push(0);
+      monthMajorTon.push(0);
+      monthMinorTon.push(0);
+    }
+
+    var fullShortTon = 0, fullLongTon = 0, fullVeryLongTon = 0;
+    var fullMajorTon = 0, fullMinorTon = 0;
+    var byCat = {};
+
+    Object.keys(probsByBlock).forEach(function (bKey) {
+      var bp = blockProd[bKey];
+      if (!bp || bp.areaHa <= 0) return;
+      var blockGapTon = Math.max(0, bp.potTon - bp.actTon) * recoveryCapFactor;
+      if (blockGapTon <= 0) return;
+      var pList = probsByBlock[bKey];
+      var totalW = 0;
+      var pWeights = pList.map(function (p) {
+        var isMaj = String(p.sensitivity || "").toLowerCase() === "major";
+        var sensScore = isMaj ? cfg.majorWeight : cfg.minorWeight;
+        // Excel Problem_Input formula:
+        // Score = (V * sevLight + W * sevModerate + X * sevHeavy) + SensitivityScore
+        var vL = Number(p.volLight || p.qtyLight || 0);
+        var vM = Number(p.volModerate || p.qtyModerate || 0);
+        var vH = Number(p.volHeavy || p.qtyHeavy || 0);
+        var vSum = vL + vM + vH;
+        var sevScore = cfg.sevModerate;
+        if (vSum > 0) {
+          sevScore = (vL * cfg.sevLight + vM * cfg.sevModerate + vH * cfg.sevHeavy) / vSum;
+        } else {
+          var sStr = String(p.severity || p.tingkat || "").toLowerCase();
+          if (sStr.indexOf("ringan") >= 0 || sStr.indexOf("light") >= 0 || sStr === "low" || sStr === "l") sevScore = cfg.sevLight;
+          else if (sStr.indexOf("berat") >= 0 || sStr.indexOf("heavy") >= 0 || sStr === "high" || sStr === "h") sevScore = cfg.sevHeavy;
+        }
+        var wt = sevScore + sensScore;
+        totalW += wt;
+        return { p: p, isMaj: isMaj, wt: wt };
+      });
+      if (totalW <= 0) return;
+
+      pWeights.forEach(function (pw) {
+        var p = pw.p;
+        var shareTon = blockGapTon * (pw.wt / totalW);
+        var ap = p.actionPlanId ? apById[p.actionPlanId] : null;
+        var progressRatio = !ap ? 0 : (ap.stage === "completed" ? 1 : Math.max(0, Math.min(1, (ap.progress || 0) / 100)));
+        var tfStr = String(p.timeframe || "Short Term");
+        var tfNorm = tfStr.toLowerCase();
+        var tfBucket = tfNorm.indexOf("short") >= 0 ? "short" : (tfNorm.indexOf("very") >= 0 ? "very_long" : "long");
+        var lagM = tfBucket === "short" ? cfg.lagShortTerm : (tfBucket === "very_long" ? cfg.lagVeryLongTerm : cfg.lagLongTerm);
+        var achievedTon = shareTon * progressRatio;
+
+        if (tfBucket === "short") fullShortTon += achievedTon;
+        else if (tfBucket === "long") fullLongTon += achievedTon;
+        else fullVeryLongTon += achievedTon;
+
+        if (pw.isMaj) fullMajorTon += achievedTon;
+        else fullMinorTon += achievedTon;
+
+        for (var m = 1; m <= horizonMax; m++) {
+          var ramp = m <= lagM ? 0 : Math.min(1, (m - lagM) / cfg.rampUpMonths);
+          var addTon = achievedTon * ramp;
+          monthRecoveryTon[m] += addTon;
+          if (tfBucket === "short") monthShortTon[m] += addTon;
+          else if (tfBucket === "long") monthLongTon[m] += addTon;
+          else monthVeryLongTon[m] += addTon;
+          if (pw.isMaj) monthMajorTon[m] += addTon;
+          else monthMinorTon[m] += addTon;
+        }
+
+        if (!byCat[p.categoryName]) {
+          byCat[p.categoryName] = {
+            name: p.categoryName,
+            timeframe: tfStr,
+            lagMonths: lagM,
+            sensitivity: pw.isMaj ? "Major" : "Minor",
+            count: 0,
+            fullTon: 0,
+            potentialTon: 0,
+            sumProgress: 0
+          };
+        }
+        byCat[p.categoryName].count++;
+        byCat[p.categoryName].fullTon += achievedTon;
+        byCat[p.categoryName].potentialTon += shareTon;
+        byCat[p.categoryName].sumProgress += progressRatio * 100;
+      });
+    });
+
+    var denomArea = totalArea > 0 ? totalArea : 1;
+    var curve = [];
+    for (var cm = 0; cm <= horizonMax; cm++) {
+      var recYph = +(monthRecoveryTon[cm] / denomArea).toFixed(2);
+      var projYph = +(baseActYph + recYph).toFixed(2);
+      var projPct = potYph > 0 ? +((projYph / potYph) * 100).toFixed(1) : 0;
+      curve.push({
+        monthOffset: cm,
+        label: cm === 0 ? "Aktual" : ("+" + cm + " Bln"),
+        recoveryYph: recYph,
+        projYph: projYph,
+        projPct: projPct,
+        shortYph: +(monthShortTon[cm] / denomArea).toFixed(2),
+        longYph: +(monthLongTon[cm] / denomArea).toFixed(2),
+        veryLongYph: +(monthVeryLongTon[cm] / denomArea).toFixed(2),
+        majorYph: +(monthMajorTon[cm] / denomArea).toFixed(2),
+        minorYph: +(monthMinorTon[cm] / denomArea).toFixed(2)
+      });
+    }
+
+    var catList = Object.keys(byCat).map(function (k) {
+      var c = byCat[k];
+      return {
+        name: c.name,
+        timeframe: c.timeframe,
+        lagMonths: c.lagMonths,
+        sensitivity: c.sensitivity,
+        count: c.count,
+        avgProgressPct: c.count > 0 ? +(c.sumProgress / c.count).toFixed(1) : 0,
+        fullRecoveryYph: +(c.fullTon / denomArea).toFixed(3),
+        potentialRecoveryYph: +(c.potentialTon / denomArea).toFixed(3)
+      };
+    }).sort(function (a, b) { return b.fullRecoveryYph - a.fullRecoveryYph; });
+
+    var fullRecYph = +((fullShortTon + fullLongTon + fullVeryLongTon) / denomArea).toFixed(2);
+    return {
+      config: cfg,
+      defaults: Object.assign({}, DEFAULT_PROJ_CFG),
+      baselineActualYph: +baseActYph.toFixed(2),
+      potentialYph: +potYph.toFixed(2),
+      gapYph: +gapYph.toFixed(2),
+      recovery12mYph: curve[12].recoveryYph,
+      proj12mYph: curve[12].projYph,
+      proj12mPct: curve[12].projPct,
+      recovery24mYph: curve[24].recoveryYph,
+      proj24mYph: curve[24].projYph,
+      recovery36mYph: curve[36].recoveryYph,
+      proj36mYph: curve[36].projYph,
+      proj36mPct: curve[36].projPct,
+      fullAchievedRecoveryYph: fullRecYph,
+      breakdownByTimeframe: {
+        shortTermYph: +(fullShortTon / denomArea).toFixed(2),
+        longTermYph: +(fullLongTon / denomArea).toFixed(2),
+        veryLongTermYph: +(fullVeryLongTon / denomArea).toFixed(2)
+      },
+      breakdownBySensitivity: {
+        majorYph: +(fullMajorTon / denomArea).toFixed(2),
+        minorYph: +(fullMinorTon / denomArea).toFixed(2)
+      },
+      curve: curve,
+      topCategories: catList.slice(0, 5)
+    };
+  }
+
   function getStoreSnapshot() {
     return ensureStore();
   }
@@ -1804,6 +2075,10 @@
     getObservationDashboardSelectors: getObservationDashboardSelectors,
     getProblemDashboardSelectors: getProblemDashboardSelectors,
     getProductionSelectors: getProductionSelectors,
+    getProjectionConfig: getProjectionConfig,
+    saveProjectionConfig: saveProjectionConfig,
+    resetProjectionConfig: resetProjectionConfig,
+    getActionPlanProjectionSelectors: getActionPlanProjectionSelectors,
     completeActionPlan: completeActionPlan,
     createActionPlanForProblem: createActionPlanForProblem,
     addProblemFromMobile: addProblemFromMobile,

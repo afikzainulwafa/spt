@@ -284,7 +284,7 @@
                   </div>
                 </div>
                 <div class="kpi-target-caption">
-                  <span class="kpi-target-label" style="left: 60.0%;">Target sampai 30 Sep: 60,0%</span>
+                  <span class="kpi-target-label" style="left: 60.0%;">Target sampai 30 Sep: <strong style="color:#0F172A;font-weight:700;">60,0%</strong></span>
                 </div>
               </div>
               <div class="kpi-status-badge-row">
@@ -794,6 +794,75 @@
                   <span>Lihat Detail Produksi</span>
                   <span>&rarr;</span>
                 </button>
+              </div>
+            </div>
+
+            <!-- ACTION PLAN -> PROYEKSI RECOVERY BRIDGE (CONFIGURABLE, RAMP-UP / 12 BULAN) -->
+            <div class="prod-panel-card" id="prodProjBridgeCard" style="margin-bottom:10px;">
+              <div class="prod-panel-hdr" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <h3 class="prod-panel-title" style="display:inline-flex;align-items:center;gap:6px;margin:0;flex-wrap:wrap;">
+                  <span>Proyeksi Recovery dari Tindak Lanjut</span>
+                  <span style="font-size:10px;font-weight:700;background:#ECFDF5;color:#059669;padding:2px 6px;border-radius:4px;">Model Ramp-Up /12 Bln</span>
+                  <button type="button" id="btnProjAlgoInfo" onclick="window.SPT_APP.openProjInfoModal()" title="Lihat algoritma &amp; rumus proyeksi" aria-label="Informasi algoritma proyeksi" style="width:18px;height:18px;border-radius:50%;border:1px solid #CBD5E1;background:#F8FAFC;color:#475569;font-size:11px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;">i</button>
+                </h3>
+                <button type="button" id="btnToggleProjCfg" onclick="window.SPT_APP.openProjConfigModal()" style="border:1px solid #CBD5E1;background:#F8FAFC;color:#334155;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;">&#9881; Parameter</button>
+              </div>
+              <div id="prodProjBridgeBody"></div>
+            </div>
+
+            <!-- MODAL POP-UP: ALGORITMA PROYEKSI (i) -->
+            <div id="prodProjInfoModal" onclick="if(event.target===this)window.SPT_APP.closeProjInfoModal()" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.45);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+              <div style="background:#FFFFFF;border-radius:12px;max-width:680px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 20px 50px rgba(15,23,42,0.28);padding:18px 20px;font-size:12px;color:#334155;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid #E2E8F0;padding-bottom:8px;">
+                  <div>
+                    <div style="font-size:14px;font-weight:800;color:#0F172A;">Algoritma Proyeksi Recovery (Mockup)</div>
+                    <div style="font-size:10.5px;color:#64748B;">Referensi: Form_Monitoring_Performance.xlsm + koreksi Ramp-Up linear</div>
+                  </div>
+                  <button type="button" onclick="window.SPT_APP.closeProjInfoModal()" aria-label="Tutup" style="border:none;background:#F1F5F9;color:#475569;width:28px;height:28px;border-radius:6px;font-size:16px;font-weight:700;cursor:pointer;">&times;</button>
+                </div>
+                <div id="prodProjInfoContent" style="display:flex;flex-direction:column;gap:10px;line-height:1.5;"></div>
+                <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+                  <button type="button" onclick="window.SPT_APP.closeProjInfoModal()" style="border:none;background:#0F172A;color:#FFFFFF;border-radius:6px;padding:6px 14px;font-size:11.5px;font-weight:700;cursor:pointer;">Tutup</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- MODAL POP-UP: PENGATURAN PARAMETER PROYEKSI -->
+            <div id="prodProjConfigModal" onclick="if(event.target===this)window.SPT_APP.closeProjConfigModal()" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.45);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+              <div style="background:#FFFFFF;border-radius:12px;max-width:520px;width:100%;max-height:86vh;overflow-y:auto;box-shadow:0 20px 50px rgba(15,23,42,0.28);padding:18px 20px;font-size:12px;color:#334155;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;border-bottom:1px solid #E2E8F0;padding-bottom:8px;">
+                  <div>
+                    <div style="font-size:14px;font-weight:800;color:#0F172A;">&#9881; Parameter Proyeksi Recovery</div>
+                    <div style="font-size:10.5px;color:#64748B;">Default mengikuti Excel (Problem_Input &amp; Expected Yield Calc)</div>
+                  </div>
+                  <button type="button" onclick="window.SPT_APP.closeProjConfigModal()" aria-label="Tutup" style="border:none;background:#F1F5F9;color:#475569;width:28px;height:28px;border-radius:6px;font-size:16px;font-weight:700;cursor:pointer;">&times;</button>
+                </div>
+                <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:6px;">Bobot Sensitivity Problem</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;margin-bottom:12px;">
+                  <label style="display:flex;flex-direction:column;gap:3px;"><span>Major (Excel: 4,5)</span><input id="cfgMajW" type="number" min="0" step="0.5" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;" /></label>
+                  <label style="display:flex;flex-direction:column;gap:3px;"><span>Minor (Excel: 0)</span><input id="cfgMinW" type="number" min="0" step="0.5" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;" /></label>
+                </div>
+                <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:6px;">Bobot Tingkat Keparahan (Severity)</div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:11px;margin-bottom:12px;">
+                  <label style="display:flex;flex-direction:column;gap:3px;"><span>Ringan / L (1,0)</span><input id="cfgSevL" type="number" min="0" step="0.1" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;" /></label>
+                  <label style="display:flex;flex-direction:column;gap:3px;"><span>Sedang / M (1,5)</span><input id="cfgSevM" type="number" min="0" step="0.1" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;" /></label>
+                  <label style="display:flex;flex-direction:column;gap:3px;"><span>Berat / H (2,0)</span><input id="cfgSevH" type="number" min="0" step="0.1" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;" /></label>
+                </div>
+                <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:6px;">Jeda Timeframe (Bulan)</div>
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:11px;margin-bottom:12px;">
+                  <label style="display:flex;flex-direction:column;gap:3px;"><span>Short Term</span><input id="cfgLagShort" type="number" min="0" step="1" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;" /></label>
+                  <label style="display:flex;flex-direction:column;gap:3px;"><span>Long Term</span><input id="cfgLagLong" type="number" min="0" step="1" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;" /></label>
+                  <label style="display:flex;flex-direction:column;gap:3px;"><span>Very Long Term</span><input id="cfgLagVLong" type="number" min="0" step="1" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;" /></label>
+                </div>
+                <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:6px;">Model Ramp-Up &amp; Batas Recovery</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;">
+                  <label style="display:flex;flex-direction:column;gap:3px;"><span>Durasi Ramp-Up (bln)</span><input id="cfgRampM" type="number" min="1" step="1" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;" /></label>
+                  <label style="display:flex;flex-direction:column;gap:3px;"><span>Max Recovery Gap (%)</span><input id="cfgMaxRec" type="number" min="0" max="100" step="5" style="padding:6px 8px;border:1px solid #CBD5E1;border-radius:6px;" /></label>
+                </div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;border-top:1px solid #E2E8F0;padding-top:10px;">
+                  <button type="button" onclick="window.SPT_APP.resetProjConfig()" style="border:1px solid #CBD5E1;background:#FFFFFF;color:#475569;border-radius:6px;padding:6px 12px;font-size:11.5px;font-weight:600;cursor:pointer;">Reset Default (Excel)</button>
+                  <button type="button" onclick="window.SPT_APP.applyProjConfig()" style="border:none;background:#059669;color:#FFFFFF;border-radius:6px;padding:6px 16px;font-size:11.5px;font-weight:700;cursor:pointer;">Terapkan</button>
+                </div>
               </div>
             </div>
 

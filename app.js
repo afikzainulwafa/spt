@@ -2283,8 +2283,194 @@
     }
   }
 
+  function populateProjConfigInputs(c) {
+    if (!c) return;
+    var setV = function (id, val) { var el = document.getElementById(id); if (el) el.value = String(val); };
+    setV('cfgMajW', c.majorWeight);
+    setV('cfgMinW', c.minorWeight);
+    setV('cfgSevL', c.sevLight);
+    setV('cfgSevM', c.sevModerate);
+    setV('cfgSevH', c.sevHeavy);
+    setV('cfgLagShort', c.lagShortTerm);
+    setV('cfgLagLong', c.lagLongTerm);
+    setV('cfgLagVLong', c.lagVeryLongTerm);
+    setV('cfgRampM', c.rampUpMonths);
+    setV('cfgMaxRec', c.maxGapRecoveryPct);
+  }
+
+  function openProjConfigModal() {
+    var m = document.getElementById('prodProjConfigModal');
+    if (!m) return;
+    if (window.SPT_SELECTORS && window.SPT_SELECTORS.getProjectionConfig) {
+      populateProjConfigInputs(window.SPT_SELECTORS.getProjectionConfig());
+    }
+    m.style.display = 'flex';
+  }
+
+  function closeProjConfigModal() {
+    var m = document.getElementById('prodProjConfigModal');
+    if (m) m.style.display = 'none';
+  }
+
+  function toggleProjConfigPanel() {
+    var m = document.getElementById('prodProjConfigModal');
+    if (!m) return;
+    if (m.style.display === 'flex') closeProjConfigModal();
+    else openProjConfigModal();
+  }
+
+  function openProjInfoModal() {
+    var m = document.getElementById('prodProjInfoModal');
+    var box = document.getElementById('prodProjInfoContent');
+    if (!m || !box) return;
+    var c = (window.SPT_SELECTORS && window.SPT_SELECTORS.getProjectionConfig)
+      ? window.SPT_SELECTORS.getProjectionConfig()
+      : { majorWeight: 4.5, minorWeight: 0, sevLight: 1, sevModerate: 1.5, sevHeavy: 2, lagShortTerm: 1, lagLongTerm: 6, lagVeryLongTerm: 24, rampUpMonths: 12, maxGapRecoveryPct: 100 };
+    box.innerHTML =
+      '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px;">' +
+        '<strong>1. Basis Aktual &amp; Gap Blok</strong><br>' +
+        'YPH Aktual tetap murni (tidak diubah oleh Tindak Lanjut). Gap per blok dihitung dari:<br>' +
+        '<code style="background:#E2E8F0;padding:1px 5px;border-radius:4px;font-size:11px;">Gap Blok = max(0, Potensi - Aktual) &times; (' + c.maxGapRecoveryPct + '% batas recovery)</code>' +
+      '</div>' +
+      '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px;">' +
+        '<strong>2. Skor Problem (mengikuti sheet Problem_Input)</strong><br>' +
+        'Setiap problem diberi bobot <em>Severity</em> + <em>Sensitivity Score</em>:<br>' +
+        '&bull; Ringan (L): <strong>' + formatNum(c.sevLight, 1) + '</strong> &middot; Sedang (M): <strong>' + formatNum(c.sevModerate, 1) + '</strong> &middot; Berat (H): <strong>' + formatNum(c.sevHeavy, 1) + '</strong><br>' +
+        '&bull; Sensitivity Major: <strong>+' + formatNum(c.majorWeight, 1) + '</strong> &middot; Minor: <strong>+' + formatNum(c.minorWeight, 1) + '</strong><br>' +
+        '<code style="background:#E2E8F0;padding:1px 5px;border-radius:4px;font-size:11px;">Skor Problem = (V&times;L + W&times;M + X&times;H) + Sensitivity</code>' +
+      '</div>' +
+      '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 12px;">' +
+        '<strong>3. Distribusi Kontribusi Gap &amp; Progress Tindak Lanjut</strong><br>' +
+        '<code style="background:#E2E8F0;padding:1px 5px;border-radius:4px;font-size:11px;">Achieved = (Skor Problem / Total Skor Blok) &times; Gap Blok &times; Progress AP%</code>' +
+      '</div>' +
+      '<div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:10px 12px;color:#065F46;">' +
+        '<strong>4. Jeda Timeframe + Ramp-Up Linear (&divide; ' + c.rampUpMonths + ' bulan)</strong><br>' +
+        '&bull; <strong>Short Term</strong>: jeda <strong>' + c.lagShortTerm + ' bulan</strong> (dampak cepat, mis. akses/panen/pruning)<br>' +
+        '&bull; <strong>Long Term</strong>: jeda <strong>' + c.lagLongTerm + ' bulan</strong> (pemulihan menengah, mis. gulma gawangan)<br>' +
+        '&bull; <strong>Very Long Term</strong>: jeda <strong>' + c.lagVeryLongTerm + ' bulan</strong> (pemulihan biologis/jangka panjang, mis. hara, HPT, sisipan)<br>' +
+        'Setelah melewati jeda, dampak tidak langsung 100%, melainkan naik bertahap linear selama <strong>' + c.rampUpMonths + ' bulan</strong>:<br>' +
+        '<code style="background:#D1FAE5;padding:1px 5px;border-radius:4px;font-size:11px;">ramp(m) = (m &le; lag) ? 0 : min(1, (m - lag) / ' + c.rampUpMonths + ')</code>' +
+      '</div>' +
+      (function () {
+        var cats = (window.SPT_SELECTORS && window.SPT_SELECTORS.getMasterCategories) ? window.SPT_SELECTORS.getMasterCategories() : [];
+        if (!cats.length) return '';
+        var rows = cats.map(function (cat, idx) {
+          var isMaj = String(cat.sensitivity || '').toLowerCase() === 'major';
+          var tfStr = String(cat.timeframe || '');
+          var tfBadge = tfStr.toLowerCase().indexOf('short') >= 0
+            ? 'background:#ECFDF5;color:#047857;'
+            : (tfStr.toLowerCase().indexOf('very') >= 0 ? 'background:#FEF2F2;color:#B91C1C;' : 'background:#FEF3C7;color:#B45309;');
+          var sensBadge = isMaj ? 'background:#FEE2E2;color:#991B1B;' : 'background:#F1F5F9;color:#475569;';
+          return '<tr style="border-bottom:1px solid #F1F5F9;">' +
+            '<td style="padding:5px 6px;color:#64748B;text-align:center;">' + (idx + 1) + '</td>' +
+            '<td style="padding:5px 6px;font-weight:600;color:#0F172A;">' + cat.name + '</td>' +
+            '<td style="padding:5px 6px;"><span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap;' + tfBadge + '">' + tfStr + '</span></td>' +
+            '<td style="padding:5px 6px;"><span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;white-space:nowrap;' + sensBadge + '">' + cat.sensitivity + '</span></td>' +
+            '<td style="padding:5px 6px;color:#334155;text-align:center;">' + cat.unit + '</td>' +
+          '</tr>';
+        }).join('');
+        return '<div style="border:1px solid #E2E8F0;border-radius:8px;overflow:hidden;">' +
+          '<div style="background:#F8FAFC;padding:7px 10px;border-bottom:1px solid #E2E8F0;font-weight:700;color:#0F172A;font-size:11.5px;">5. Klasifikasi 16 Kategori Problem Resmi (Master)</div>' +
+          '<div style="max-height:240px;overflow-y:auto;">' +
+            '<table style="width:100%;border-collapse:collapse;font-size:11px;">' +
+              '<thead style="position:sticky;top:0;background:#F1F5F9;color:#475569;font-size:10px;text-transform:uppercase;">' +
+                '<tr><th style="padding:5px 6px;text-align:center;width:30px;">No</th><th style="padding:5px 6px;text-align:left;">Problem Category</th><th style="padding:5px 6px;text-align:left;">Timeframe</th><th style="padding:5px 6px;text-align:left;">Sensitivity</th><th style="padding:5px 6px;text-align:center;">Unit</th></tr>' +
+              '</thead>' +
+              '<tbody>' + rows + '</tbody>' +
+            '</table>' +
+          '</div>' +
+        '</div>';
+      })() +
+      '<div style="font-size:10.5px;color:#64748B;"><em>Catatan: Angka ini merupakan simulasi/mockup interaktif. Semua bobot &amp; jeda dapat disesuaikan lewat tombol <strong>&#9881; Parameter</strong>.</em></div>';
+    m.style.display = 'flex';
+  }
+
+  function closeProjInfoModal() {
+    var m = document.getElementById('prodProjInfoModal');
+    if (m) m.style.display = 'none';
+  }
+
+  function applyProjConfig() {
+    if (!window.SPT_SELECTORS || !window.SPT_SELECTORS.saveProjectionConfig) return;
+    var getV = function (id) { var el = document.getElementById(id); return el ? Number(el.value) : null; };
+    window.SPT_SELECTORS.saveProjectionConfig({
+      majorWeight: getV('cfgMajW'),
+      minorWeight: getV('cfgMinW'),
+      sevLight: getV('cfgSevL'),
+      sevModerate: getV('cfgSevM'),
+      sevHeavy: getV('cfgSevH'),
+      lagShortTerm: getV('cfgLagShort'),
+      lagLongTerm: getV('cfgLagLong'),
+      lagVeryLongTerm: getV('cfgLagVLong'),
+      rampUpMonths: getV('cfgRampM'),
+      maxGapRecoveryPct: getV('cfgMaxRec')
+    });
+    renderActionPlanProjectionBridge();
+    closeProjConfigModal();
+  }
+
+  function resetProjConfig() {
+    if (!window.SPT_SELECTORS || !window.SPT_SELECTORS.resetProjectionConfig) return;
+    var c = window.SPT_SELECTORS.resetProjectionConfig();
+    populateProjConfigInputs(c);
+    renderActionPlanProjectionBridge();
+  }
+
+  function renderActionPlanProjectionBridge() {
+    var body = document.getElementById('prodProjBridgeBody');
+    if (!body || !window.SPT_SELECTORS || !window.SPT_SELECTORS.getActionPlanProjectionSelectors) return;
+    var proj = window.SPT_SELECTORS.getActionPlanProjectionSelectors(state.division || 'all', state.period || 'September 2026');
+    if (!proj) return;
+
+    var minY = Math.max(0, Math.floor(proj.baselineActualYph - 1));
+    var maxY = Math.ceil(Math.max(proj.potentialYph + 0.5, proj.proj36mYph + 0.5));
+    var X = function (m) { return 42 + (m / 36) * 440; };
+    var Y = function (v) { return 148 - ((v - minY) / Math.max(1, maxY - minY)) * 124; };
+    var pts = proj.curve.map(function (c) { return X(c.monthOffset).toFixed(1) + ',' + Y(c.projYph).toFixed(1); }).join(' ');
+    var xTicks = [0, 6, 12, 18, 24, 30, 36];
+
+    var svg = '<svg viewBox="0 0 500 172" style="width:100%;height:172px;display:block;">' +
+      [0, 0.25, 0.5, 0.75, 1].map(function (q) {
+        var val = minY + (maxY - minY) * q;
+        var y = Y(val).toFixed(1);
+        return '<line x1="38" x2="486" y1="' + y + '" y2="' + y + '" stroke="#E2E8F0" stroke-width="1"/>' +
+               '<text x="33" y="' + (Number(y) + 3) + '" text-anchor="end" fill="#64748B" font-size="9">' + formatNum(val, 1) + '</text>';
+      }).join('') +
+      '<line x1="38" x2="486" y1="' + Y(proj.potentialYph).toFixed(1) + '" y2="' + Y(proj.potentialYph).toFixed(1) + '" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,4"/>' +
+      '<line x1="38" x2="486" y1="' + Y(proj.baselineActualYph).toFixed(1) + '" y2="' + Y(proj.baselineActualYph).toFixed(1) + '" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="3,3"/>' +
+      '<polyline points="' + pts + '" fill="none" stroke="#059669" stroke-width="2.6" stroke-linejoin="round"/>' +
+      xTicks.map(function (m) {
+        var c = proj.curve[m];
+        return '<circle cx="' + X(m).toFixed(1) + '" cy="' + Y(c.projYph).toFixed(1) + '" r="3.5" fill="#059669" stroke="#FFFFFF" stroke-width="1.2">' +
+          '<title>' + c.label + ': ' + formatNum(c.projYph, 2) + ' ton/Ha (+' + formatNum(c.recoveryYph, 2) + ' dari Tindak Lanjut)</title></circle>' +
+          '<text x="' + X(m).toFixed(1) + '" y="164" text-anchor="middle" fill="#64748B" font-size="9.5">' + (m === 0 ? 'Bln 0' : '+' + m) + '</text>';
+      }).join('') +
+      '<text x="484" y="' + (Y(proj.potentialYph) - 4).toFixed(1) + '" text-anchor="end" fill="#64748B" font-size="8.5" font-weight="600">Potensi ' + formatNum(proj.potentialYph, 2) + '</text>' +
+    '</svg>';
+
+    var topHtml = (proj.topCategories || []).map(function (c) {
+      return '<div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;padding:3px 0;border-bottom:1px solid #F1F5F9;">' +
+        '<span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong>' + c.name + '</strong> <small style="color:#64748B;">(' + c.sensitivity + ' · ' + c.lagMonths + ' bln · ' + formatNum(c.avgProgressPct, 0) + '%)</small></span>' +
+        '<strong style="color:#059669;white-space:nowrap;margin-left:6px;">+' + formatNum(c.fullRecoveryYph, 2) + ' t/ha</strong>' +
+      '</div>';
+    }).join('');
+
+    body.innerHTML =
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px;">' +
+        '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:6px 8px;"><small style="color:#64748B;font-size:10px;">Aktual Baseline (Tetap)</small><div style="font-size:15px;font-weight:800;color:#0F172A;">' + formatNum(proj.baselineActualYph, 2) + ' <small style="font-weight:500;">t/ha</small></div></div>' +
+        '<div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:6px;padding:6px 8px;"><small style="color:#047857;font-size:10px;">Proyeksi +12 Bln</small><div style="font-size:15px;font-weight:800;color:#059669;">' + formatNum(proj.proj12mYph, 2) + ' <small style="font-weight:600;">(+' + formatNum(proj.recovery12mYph, 2) + ')</small></div></div>' +
+        '<div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:6px;padding:6px 8px;"><small style="color:#1D4ED8;font-size:10px;">Proyeksi +36 Bln (Penuh)</small><div style="font-size:15px;font-weight:800;color:#1E40AF;">' + formatNum(proj.proj36mYph, 2) + ' <small style="font-weight:600;">(+' + formatNum(proj.recovery36mYph, 2) + ')</small></div></div>' +
+        '<div style="background:#FEF3C7;border:1px solid #FDE68A;border-radius:6px;padding:6px 8px;"><small style="color:#92400E;font-size:10px;">Kontribusi Major / Minor</small><div style="font-size:13px;font-weight:800;color:#B45309;">+' + formatNum(proj.breakdownBySensitivity.majorYph, 2) + ' / +' + formatNum(proj.breakdownBySensitivity.minorYph, 2) + '</div></div>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:minmax(0,60fr) minmax(0,40fr);gap:12px;align-items:start;">' +
+        '<div>' + svg + '<div style="font-size:10px;color:#64748B;margin-top:2px;">Horizon Short Term (+' + proj.config.lagShortTerm + ' bln): <strong>+' + formatNum(proj.breakdownByTimeframe.shortTermYph, 2) + '</strong> · Long (+' + proj.config.lagLongTerm + ' bln): <strong>+' + formatNum(proj.breakdownByTimeframe.longTermYph, 2) + '</strong> · Very Long (+' + proj.config.lagVeryLongTerm + ' bln): <strong>+' + formatNum(proj.breakdownByTimeframe.veryLongTermYph, 2) + ' t/ha</strong></div></div>' +
+        '<div><div style="font-size:11px;font-weight:700;color:#334155;margin-bottom:4px;">Top 5 Kontributor Recovery (Tindak Lanjut)</div>' + topHtml + '</div>' +
+      '</div>';
+  }
+
   function renderProductionDashboardDetail() {
     var periodStr = state.period || 'September 2026';
+    renderActionPlanProjectionBridge();
     var stats = getProductionStats(state.division, periodStr);
     var sel = getActiveDashboardSelectors();
     var prodSel = window.SPT_SELECTORS
@@ -8874,6 +9060,13 @@
     toggleLegendVisibility: toggleLegendVisibility,
     switchDashCard: switchDashCard,
     flipDashPanel: flipDashPanel,
+    toggleProjConfigPanel: toggleProjConfigPanel,
+    openProjConfigModal: openProjConfigModal,
+    closeProjConfigModal: closeProjConfigModal,
+    openProjInfoModal: openProjInfoModal,
+    closeProjInfoModal: closeProjInfoModal,
+    applyProjConfig: applyProjConfig,
+    resetProjConfig: resetProjConfig,
     toggleProbPrioInfo: toggleProbPrioInfo,
     setProblemObsFilter: setProblemObsFilter,
     selectDivisionFromDashboard: selectDivisionFromDashboard,
