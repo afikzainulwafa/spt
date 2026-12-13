@@ -700,32 +700,62 @@
                   <button type="button" id="btnActPrioInfo" onclick="window.SPT_APP.toggleActPrioInfo(event)" title="Lihat aturan Matriks Prioritas" aria-label="Informasi Matriks Prioritas" style="width:18px;height:18px;border-radius:50%;border:1px solid #CBD5E1;background:#F8FAFC;color:#475569;font-size:11px;font-weight:700;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;">i</button>
                 </div>
               </div>
-              <div id="actPrioInfoPopover" style="display:none;position:absolute;top:36px;right:12px;z-index:30;width:330px;background:#FFFFFF;border:1px solid #CBD5E1;border-radius:8px;box-shadow:0 10px 25px rgba(15,23,42,0.14);padding:10px 12px;font-size:11px;color:#1E293B;">
+              <div id="actPrioInfoPopover" style="display:none;position:absolute;top:36px;right:12px;z-index:30;width:360px;background:#FFFFFF;border:1px solid #CBD5E1;border-radius:8px;box-shadow:0 10px 25px rgba(15,23,42,0.14);padding:10px 12px;font-size:11px;color:#1E293B;line-height:1.4;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                  <strong style="font-size:11.5px;">Matriks Prioritas (Due Date &times; % Volume)</strong>
+                  <strong style="font-size:11.5px;">Matriks Prioritas (Due Date + % Volume + Timeframe)</strong>
                   <button type="button" onclick="window.SPT_APP.toggleActPrioInfo(event)" style="border:none;background:none;color:#64748B;cursor:pointer;font-size:13px;font-weight:700;padding:0;">&times;</button>
                 </div>
-                <table style="width:100%;border-collapse:collapse;font-size:10.5px;text-align:center;">
+                <table style="width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:7px;">
                   <thead>
                     <tr style="background:#F8FAFC;color:#475569;">
-                      <th style="border:1px solid #E2E8F0;padding:4px;">Due Date</th>
-                      <th style="border:1px solid #E2E8F0;padding:4px;">Vol &gt; 80% (Tinggi)</th>
-                      <th style="border:1px solid #E2E8F0;padding:4px;">Vol &le; 80% (Rendah)</th>
+                      <th style="border:1px solid #E2E8F0;padding:4px;text-align:left;">Parameter</th>
+                      <th style="border:1px solid #E2E8F0;padding:4px;text-align:left;">Kriteria</th>
+                      <th style="border:1px solid #E2E8F0;padding:4px;text-align:center;">Skor</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td style="border:1px solid #E2E8F0;padding:4px;font-weight:600;">&le; 7 Hari (Mendekati / Lewat Tenggat)</td>
-                      <td style="border:1px solid #E2E8F0;padding:4px;background:#FFEDD5;color:#C2410C;font-weight:700;">Prioritas 3</td>
-                      <td style="border:1px solid #E2E8F0;padding:4px;background:#FEE2E2;color:#DC2626;font-weight:700;">Prioritas 1</td>
+                      <td rowspan="2" style="border:1px solid #E2E8F0;padding:4px;font-weight:600;">Due Date</td>
+                      <td style="border:1px solid #E2E8F0;padding:4px;">&le; 7 hari (Mendekati / Lewat Tenggat)</td>
+                      <td style="border:1px solid #E2E8F0;padding:4px;text-align:center;font-weight:700;">3</td>
                     </tr>
                     <tr>
-                      <td style="border:1px solid #E2E8F0;padding:4px;font-weight:600;">&gt; 7 Hari (Jauh)</td>
-                      <td style="border:1px solid #E2E8F0;padding:4px;background:#DCFCE7;color:#15803D;font-weight:700;">Prioritas 4</td>
-                      <td style="border:1px solid #E2E8F0;padding:4px;background:#FFEDD5;color:#C2410C;font-weight:700;">Prioritas 2</td>
+                      <td style="border:1px solid #E2E8F0;padding:4px;">&gt; 7 hari (Aman / Jauh)</td>
+                      <td style="border:1px solid #E2E8F0;padding:4px;text-align:center;font-weight:700;">1</td>
+                    </tr>
+                    <tr>
+                      <td rowspan="2" style="border:1px solid #E2E8F0;padding:4px;font-weight:600;">% Volume</td>
+                      <td style="border:1px solid #E2E8F0;padding:4px;">&le; 80% (Rendah)</td>
+                      <td style="border:1px solid #E2E8F0;padding:4px;text-align:center;font-weight:700;">3</td>
+                    </tr>
+                    <tr>
+                      <td style="border:1px solid #E2E8F0;padding:4px;">&gt; 80% (Tinggi)</td>
+                      <td style="border:1px solid #E2E8F0;padding:4px;text-align:center;font-weight:700;">1</td>
+                    </tr>
+                    <tr>
+                      <td rowspan="3" style="border:1px solid #E2E8F0;padding:4px;font-weight:600;">Timeframe</td>
+                      <td style="border:1px solid #E2E8F0;padding:4px;"><strong>Short Term</strong> (1 bulan)</td>
+                      <td style="border:1px solid #E2E8F0;padding:4px;text-align:center;font-weight:700;">3</td>
+                    </tr>
+                    <tr>
+                      <td style="border:1px solid #E2E8F0;padding:4px;"><strong>Long Term</strong> (6 bulan)</td>
+                      <td style="border:1px solid #E2E8F0;padding:4px;text-align:center;font-weight:700;">2</td>
+                    </tr>
+                    <tr>
+                      <td style="border:1px solid #E2E8F0;padding:4px;"><strong>Very Long Term</strong> (24 bulan)</td>
+                      <td style="border:1px solid #E2E8F0;padding:4px;text-align:center;font-weight:700;">1</td>
                     </tr>
                   </tbody>
                 </table>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;font-size:10px;font-weight:700;margin-bottom:4px;">
+                  <span style="background:#FEE2E2;color:#DC2626;padding:2px 6px;border-radius:4px;">P1: Skor 8–9</span>
+                  <span style="background:#FFEDD5;color:#C2410C;padding:2px 6px;border-radius:4px;">P2: Skor 6–7</span>
+                  <span style="background:#FEF9C3;color:#854D0E;padding:2px 6px;border-radius:4px;">P3: Skor 4–5</span>
+                  <span style="background:#DCFCE7;color:#15803D;padding:2px 6px;border-radius:4px;">P4: Skor 3</span>
+                </div>
+                <div style="font-size:10px;color:#64748B;">
+                  <strong>Keterangan Timeframe:</strong> Short Term = 1 bulan, Long Term = 6 bulan, Very Long Term = 24 bulan (batas waktu penyegaran/penanganan kategori masalah).
+                </div>
               </div>
               <div class="act-table-wrap">
                 <table class="act-table">

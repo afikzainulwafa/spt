@@ -1092,7 +1092,7 @@
     else if (catName.indexOf("piringan") >= 0) file = "piringan semak.jpg";
     else if (catName.indexOf("tph") >= 0) file = "TPH bermasalah.jpg";
     else if (catName.indexOf("defisiensi") >= 0) file = "defisiensi hara Mg.jpg";
-    draftPhotoData = encodeURI("../foto/" + file);
+    draftPhotoData = encodeURI("/foto/" + file);
     var prev = document.getElementById("mTagPhotoPreview");
     if (prev) prev.innerHTML = '<img src="' + draftPhotoData + '" alt="' + file + '" /><small style="display:block;margin-top:4px;">Sampel: ' + file + '</small>';
   }

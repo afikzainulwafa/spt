@@ -744,11 +744,15 @@
       var dl = ap.stage === "completed" ? { bucket: "completed", diffDays: null, label: "Selesai" } : classifyDeadline(ap.targetDate, cutoff);
 
       var progVal = progress != null ? progress : 0;
-      var isDueDekat = (dl.diffDays != null && dl.diffDays <= 7);
-      var isVolRendah = (progVal <= 80);
-      var matrixPriority = isDueDekat
-        ? (isVolRendah ? 1 : 3)
-        : (isVolRendah ? 2 : 4);
+      var probRef = problemMap[ap.problemId] || {};
+      var catMeta = st.catById[probRef.categoryId || ap.categoryId] || {};
+      var timeframe = probRef.timeframe || catMeta.timeframe || "Short Term";
+      var tfNorm = String(timeframe).toLowerCase();
+      var tfScore = tfNorm.indexOf("short") >= 0 ? 3 : (tfNorm.indexOf("very") >= 0 ? 1 : 2);
+      var dueScore = (dl.diffDays != null && dl.diffDays <= 7) ? 3 : 1;
+      var volScore = (progVal <= 80) ? 3 : 1;
+      var priorityScore = dueScore + volScore + tfScore; // 3..9
+      var matrixPriority = priorityScore >= 8 ? 1 : (priorityScore >= 6 ? 2 : (priorityScore >= 4 ? 3 : 4));
 
       var row = {
         id: ap.id,
@@ -762,6 +766,8 @@
         actualVolume: actualVol,
         unit: ap.unit,
         progress: progVal,
+        timeframe: timeframe,
+        priorityScore: priorityScore,
         matrixPriority: matrixPriority,
         matrixLabel: "P" + matrixPriority,
         stage: ap.stage,
@@ -788,6 +794,7 @@
 
     var attentionActionPlans = activeAPs.slice().sort(function (a, b) {
       if (a.matrixPriority !== b.matrixPriority) return a.matrixPriority - b.matrixPriority;
+      if ((b.priorityScore || 0) !== (a.priorityScore || 0)) return (b.priorityScore || 0) - (a.priorityScore || 0);
       var aMiss = a.diffDays == null ? 1 : 0;
       var bMiss = b.diffDays == null ? 1 : 0;
       if (aMiss !== bMiss) return aMiss - bMiss;
