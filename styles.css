@@ -7020,30 +7020,79 @@ body.has-fullscreen-map .app-layout {
 }
 
 .prob-cat-scroll {
-  max-height: 138px;
+  max-height: 122px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   padding-right: 3px;
 }
 
 .prob-cat-row {
   width: 100%;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 3px 5px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 6px;
   border-radius: 5px;
-  border: 1px solid transparent;
-  background: transparent;
+  border: 1px solid #F1F5F9;
+  background: #FFFFFF;
   font-size: 11px;
   color: #0F172A;
   cursor: pointer;
   font-family: inherit;
   text-align: left;
   transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.prob-cat-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.prob-cat-sub {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-left: 13px;
+}
+
+.prob-sev-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.prob-sev-tag {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 0 4px;
+  border-radius: 3px;
+  line-height: 1.4;
+}
+
+.prob-sev-tag.sev-r { background: #DCFCE7; color: #166534; }
+.prob-sev-tag.sev-s { background: #FEF3C7; color: #92400E; }
+.prob-sev-tag.sev-b { background: #FEE2E2; color: #991B1B; }
+
+.prob-sev-microbar {
+  flex: 1;
+  max-width: 72px;
+  height: 3.5px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: #E2E8F0;
+  display: inline-flex;
+}
+
+.prob-sev-microbar i {
+  display: block;
+  height: 100%;
 }
 
 .prob-cat-row:hover {

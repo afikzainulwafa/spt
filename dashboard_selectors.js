@@ -274,9 +274,11 @@
 
         if (stage) {
           apId = "AP-" + String(apSeq++).padStart(3, "0");
-          var targetVol = cat.unit === "Ha"
-            ? [2.5, 3.0, 3.5, 4.0, 4.5][apSeq % 5]
-            : (cat.unit === "Pkk" ? [35, 40, 45, 48, 50][apSeq % 5] : [3, 4, 5, 6][apSeq % 4]);
+          var targetVol = cat.id === "SPT-02"
+            ? +(([35, 40, 45, 48, 50][apSeq % 5]) / 130).toFixed(2)
+            : (cat.unit === "Ha"
+              ? [2.5, 3.0, 3.5, 4.0, 4.5][apSeq % 5]
+              : (cat.unit === "Pkk" ? [35, 40, 45, 48, 50][apSeq % 5] : [3, 4, 5, 6][apSeq % 4]));
           var apObj = {
             id: apId,
             problemId: pId,
@@ -336,9 +338,11 @@
           ? ((stage === "in_progress" || pSeq % 2 === 0) ? "Major" : "Minor")
           : catSens;
 
-        var pVol = cat.unit === "Ha"
-          ? [1.4, 1.8, 2.2, 2.6, 3.0][pSeq % 5]
-          : (cat.unit === "Pkk" ? [32, 35, 38, 42, 46][pSeq % 5] : [2, 3, 4, 5][pSeq % 4]);
+        var pVol = cat.id === "SPT-02"
+          ? +(([32, 35, 38, 42, 46][pSeq % 5]) / 130).toFixed(2)
+          : (cat.unit === "Ha"
+            ? [1.4, 1.8, 2.2, 2.6, 3.0][pSeq % 5]
+            : (cat.unit === "Pkk" ? [32, 35, 38, 42, 46][pSeq % 5] : [2, 3, 4, 5][pSeq % 4]));
         var pIdDate = "2026-09-" + String(10 + (pSeq % 18)).padStart(2, "0");
         var hasTagVerif = (pSeq % 2 === 0 || pSeq % 7 === 3);
         var tagVerifStatus = !hasTagVerif ? null : ((pSeq % 7 === 3) ? "Perlu Perbaikan" : "Terverifikasi");
@@ -444,10 +448,12 @@
         // Keep ~67% completed, ~20% in_progress, ~13% scheduled
         var mod3 = extraIdx % 3;
         var stage = (mod3 !== 0) ? "completed" : ((extraIdx % 6 === 0) ? "scheduled" : "in_progress");
-        var pVol = cat.unit === "Ha"
-          ? [1.2, 1.6, 2.0, 2.4][extraIdx % 4]
-          : (cat.unit === "Pkk" ? [28, 34, 40][extraIdx % 3] : [2, 3, 4][extraIdx % 3]);
-        var actualVol = stage === "completed" ? pVol : (stage === "in_progress" ? +(pVol * 0.5).toFixed(1) : 0);
+        var pVol = cat.id === "SPT-02"
+          ? +(([28, 34, 40][extraIdx % 3]) / 130).toFixed(2)
+          : (cat.unit === "Ha"
+            ? [1.2, 1.6, 2.0, 2.4][extraIdx % 4]
+            : (cat.unit === "Pkk" ? [28, 34, 40][extraIdx % 3] : [2, 3, 4][extraIdx % 3]));
+        var actualVol = stage === "completed" ? pVol : (stage === "in_progress" ? +(pVol * 0.5).toFixed(cat.id === "SPT-02" ? 2 : 1) : 0);
         var dueStr = stage === "completed" ? "2026-09-25" : ("2026-10-" + String(12 + (extraIdx % 8)).padStart(2, "0"));
         var idDay = 3 + ((extraIdx * 3) % 26); // Sep 03 .. Sep 28 across W1..W4
         var pIdDate = "2026-09-" + String(idDay).padStart(2, "0");
@@ -503,6 +509,139 @@
         });
       }
     });
+
+    // Skenario Uji: 2 Problem kategori sama di 1 blok (F-59) pada jalur tracking
+    var f59Blk = masterBlocks.find(function (b) { return b.compositeKey === "TNKE|DIVISI 2|F-59"; });
+    if (f59Blk) {
+      var catUp = masterCats.find(function (c) { return c.id === "SPT-02"; }) || masterCats[1] || masterCats[0];
+      var catPp = masterCats.find(function (c) { return c.id === "SPT-01"; }) || masterCats[0];
+
+      // 1) Underpruning #1 di F-59 (sudah punya AP in_progress — konversi 35 Pkk / 130 = 0.27 Ha, realisasi 18 Pkk = 0.14 Ha)
+      var pUp1 = "PRB-" + String(pSeq++).padStart(3, "0");
+      var apUp1 = "AP-" + String(apSeq++).padStart(3, "0");
+      var f59Up1Ha = +(35 / 130).toFixed(2);
+      var f59Up1ActHa = +(18 / 130).toFixed(2);
+      actionPlans.push({
+        id: apUp1, problemId: pUp1, estate: f59Blk.estate, division: f59Blk.divisi, block: f59Blk.blok, blockKey: f59Blk.compositeKey,
+        categoryId: catUp.id, categoryName: catUp.name, action: catUp.exampleAction,
+        pic: "Mandor " + f59Blk.divisi, targetVolume: f59Up1Ha, unit: catUp.unit, targetDate: "2026-10-12", stage: "in_progress", createdDate: "2026-09-12", askepClosureVerification: null
+      });
+      updates.push({ actionId: apUp1, date: "2026-09-26", actualCumulative: f59Up1ActHa, note: "Skenario uji jalur Utara (" + f59Up1ActHa + "/" + f59Up1Ha + " Ha · setara 18/35 Pkk)" });
+      problems.push({
+        id: pUp1, estate: f59Blk.estate, division: f59Blk.divisi, block: f59Blk.blok, blockKey: f59Blk.compositeKey,
+        categoryId: catUp.id, categoryKey: catUp.id, categoryName: catUp.name, timeframe: catUp.timeframe || "Short Term",
+        sensitivity: "Major", volume: f59Up1Ha, unit: catUp.unit, severity: "Major", identifiedDate: "2026-09-12", period: "September 2026",
+        actionPlanId: apUp1, note: "Skenario uji #1: Underpruning jalur tracking Utara F-59", reporter: "Asisten " + f59Blk.divisi, askepTaggingVerification: null
+      });
+
+      // 2) Underpruning #2 di F-59 (Belum ada AP — konversi 22 Pkk / 130 = 0.17 Ha)
+      var pUp2 = "PRB-" + String(pSeq++).padStart(3, "0");
+      var f59Up2Ha = +(22 / 130).toFixed(2);
+      problems.push({
+        id: pUp2, estate: f59Blk.estate, division: f59Blk.divisi, block: f59Blk.blok, blockKey: f59Blk.compositeKey,
+        categoryId: catUp.id, categoryKey: catUp.id, categoryName: catUp.name, timeframe: catUp.timeframe || "Short Term",
+        sensitivity: "Major", volume: f59Up2Ha, unit: catUp.unit, severity: "Major", identifiedDate: "2026-09-19", period: "September 2026",
+        actionPlanId: null, note: "Skenario uji #2: Underpruning jalur tracking Selatan F-59 (belum ada AP)", reporter: "Asisten " + f59Blk.divisi, askepTaggingVerification: null
+      });
+
+      // 3) Pasar Pikul Semak #1 & #2 di F-59 (keduanya punya AP terpisah & ID unik)
+      var pPp1 = "PRB-" + String(pSeq++).padStart(3, "0");
+      var apPp1 = "AP-" + String(apSeq++).padStart(3, "0");
+      actionPlans.push({
+        id: apPp1, problemId: pPp1, estate: f59Blk.estate, division: f59Blk.divisi, block: f59Blk.blok, blockKey: f59Blk.compositeKey,
+        categoryId: catPp.id, categoryName: catPp.name, action: catPp.exampleAction,
+        pic: "Mandor " + f59Blk.divisi, targetVolume: 1.5, unit: catPp.unit, targetDate: "2026-10-14", stage: "scheduled", createdDate: "2026-09-14", askepClosureVerification: null
+      });
+      problems.push({
+        id: pPp1, estate: f59Blk.estate, division: f59Blk.divisi, block: f59Blk.blok, blockKey: f59Blk.compositeKey,
+        categoryId: catPp.id, categoryKey: catPp.id, categoryName: catPp.name, timeframe: catPp.timeframe || "Short Term",
+        sensitivity: "Major", volume: 1.5, unit: catPp.unit, severity: "Major", identifiedDate: "2026-09-14", period: "September 2026",
+        actionPlanId: apPp1, note: "Skenario uji #3: Pasar Pikul Semak jalur Barat F-59", reporter: "Asisten " + f59Blk.divisi, askepTaggingVerification: null
+      });
+
+      var pPp2 = "PRB-" + String(pSeq++).padStart(3, "0");
+      var apPp2 = "AP-" + String(apSeq++).padStart(3, "0");
+      actionPlans.push({
+        id: apPp2, problemId: pPp2, estate: f59Blk.estate, division: f59Blk.divisi, block: f59Blk.blok, blockKey: f59Blk.compositeKey,
+        categoryId: catPp.id, categoryName: catPp.name, action: catPp.exampleAction,
+        pic: "Mandor " + f59Blk.divisi, targetVolume: 1.8, unit: catPp.unit, targetDate: "2026-09-25", stage: "completed", createdDate: "2026-09-08", askepClosureVerification: null
+      });
+      updates.push({ actionId: apPp2, date: "2026-09-25", actualCumulative: 1.8, note: "Skenario uji jalur Timur selesai 100%" });
+      problems.push({
+        id: pPp2, estate: f59Blk.estate, division: f59Blk.divisi, block: f59Blk.blok, blockKey: f59Blk.compositeKey,
+        categoryId: catPp.id, categoryKey: catPp.id, categoryName: catPp.name, timeframe: catPp.timeframe || "Short Term",
+        sensitivity: "Major", volume: 1.8, unit: catPp.unit, severity: "Major", identifiedDate: "2026-09-08", period: "September 2026",
+        actionPlanId: apPp2, note: "Skenario uji #4: Pasar Pikul Semak jalur Timur F-59", reporter: "Asisten " + f59Blk.divisi, askepTaggingVerification: null
+      });
+    }
+
+    // Assign dummy Severity (Ringan / Sedang / Berat) to every problem
+    // Rules: Pokok Abnormal (SPT-12) = Berat only; Areal Banjir (SPT-03) = Sedang & Berat; others = Ringan, Sedang, Berat
+    function getAllowedSeveritiesForCat(catId) {
+      if (catId === "SPT-12") return ["Berat"];
+      if (catId === "SPT-03") return ["Sedang", "Berat"];
+      return ["Ringan", "Sedang", "Berat"];
+    }
+    problems.forEach(function (p, idx) {
+      var allowed = getAllowedSeveritiesForCat(p.categoryId);
+      var level = allowed[(idx * 7 + (p.block ? p.block.charCodeAt(0) : 0)) % allowed.length];
+      var v = Number(p.volume) || 0;
+      var sv = { ringan: 0, sedang: 0, berat: 0 };
+      if (level === "Ringan") sv.ringan = v;
+      else if (level === "Sedang") sv.sedang = v;
+      else sv.berat = v;
+      p.severityLevel = level;
+      p.allowedSeverities = allowed;
+      p.severityVolumes = sv;
+      p.volLight = sv.ringan;
+      p.volModerate = sv.sedang;
+      p.volHeavy = sv.berat;
+    });
+
+    // Consolidate Action Plans per (blockKey + categoryId) so same-category problems in 1 block share 1 AP
+    var probByIdSeed = {};
+    problems.forEach(function (p) { probByIdSeed[p.id] = p; });
+    var apByBlockCat = {};
+    var consolidatedAps = [];
+    var removedApMap = {};
+    actionPlans.forEach(function (ap) {
+      var p = probByIdSeed[ap.problemId];
+      var cId = ap.categoryId || (p ? p.categoryId : "SPT-01");
+      var grpKey = (ap.blockKey || "") + "|" + cId;
+      if (!apByBlockCat[grpKey]) {
+        ap.categoryId = cId;
+        ap.categoryName = ap.categoryName || (p ? p.categoryName : "");
+        ap.problemIds = p ? [p.id] : (ap.problemId ? [ap.problemId] : []);
+        ap.problemCount = ap.problemIds.length;
+        apByBlockCat[grpKey] = ap;
+        consolidatedAps.push(ap);
+      } else {
+        var primary = apByBlockCat[grpKey];
+        if (p) {
+          if (primary.problemIds.indexOf(p.id) === -1) primary.problemIds.push(p.id);
+          p.actionPlanId = primary.id;
+        }
+        primary.problemCount = primary.problemIds.length;
+        primary.targetVolume = +((Number(primary.targetVolume) || 0) + (Number(ap.targetVolume) || 0)).toFixed(primary.unit === "Ha" ? 2 : 1);
+        if (primary.stage === "completed" && ap.stage !== "completed") primary.stage = ap.stage;
+        if (ap.stage === "in_progress" && primary.stage === "scheduled") primary.stage = "in_progress";
+        removedApMap[ap.id] = primary.id;
+      }
+    });
+    if (Object.keys(removedApMap).length > 0) {
+      var mergedUpdatesByAp = {};
+      updates.forEach(function (u) {
+        var targetApId = removedApMap[u.actionId] || u.actionId;
+        u.actionId = targetApId;
+        if (!mergedUpdatesByAp[targetApId]) mergedUpdatesByAp[targetApId] = u;
+        else {
+          mergedUpdatesByAp[targetApId].actualCumulative = +((Number(mergedUpdatesByAp[targetApId].actualCumulative) || 0) + (Number(u.actualCumulative) || 0)).toFixed(2);
+          if (u.date > mergedUpdatesByAp[targetApId].date) mergedUpdatesByAp[targetApId].date = u.date;
+        }
+      });
+      updates = Object.keys(mergedUpdatesByAp).map(function (k) { return mergedUpdatesByAp[k]; });
+      actionPlans = consolidatedAps;
+    }
 
     // Build Quality Sampling: 12 Problem + 8 Action Plan = 20 checks (17 Sesuai, 3 Perlu Koreksi)
     for (var i = 0; i < 12 && i < problems.length; i++) {
@@ -830,6 +969,97 @@
       return true;
     });
 
+    // Build Block-Oriented Action Plan Summary (100% requires all problems in block completed)
+    var enrichedApById = {};
+    enrichedAPs.forEach(function (a) { enrichedApById[a.id] = a; });
+    var blockActMap = {};
+    scopedProblems.forEach(function (p) {
+      var bk = p.blockKey;
+      if (!blockActMap[bk]) {
+        blockActMap[bk] = {
+          blockKey: bk,
+          block: p.block,
+          division: p.division,
+          estate: p.estate || "TNKE",
+          totalProblems: 0,
+          completedProblems: 0,
+          inProgressProblems: 0,
+          scheduledProblems: 0,
+          withoutApProblems: 0,
+          overdueCount: 0,
+          apMap: {},
+          catSet: {},
+          problems: []
+        };
+      }
+      var rec = blockActMap[bk];
+      rec.totalProblems++;
+      rec.catSet[p.categoryName] = true;
+      var apObj = p.actionPlanId ? enrichedApById[p.actionPlanId] : null;
+      var stg = apObj ? apObj.stage : "without_ap";
+      if (stg === "completed") rec.completedProblems++;
+      else if (stg === "in_progress") rec.inProgressProblems++;
+      else if (stg === "scheduled") rec.scheduledProblems++;
+      else rec.withoutApProblems++;
+
+      if (apObj && !rec.apMap[apObj.id]) {
+        rec.apMap[apObj.id] = apObj;
+        if (apObj.deadlineBucket === "overdue") rec.overdueCount++;
+      }
+      rec.problems.push({
+        id: p.id,
+        categoryId: p.categoryId,
+        categoryName: p.categoryName,
+        severity: p.severity,
+        severityLevel: p.severityLevel || "Sedang",
+        volume: p.volume,
+        unit: p.unit,
+        identifiedDate: p.identifiedDate,
+        actionPlanId: p.actionPlanId || null,
+        stage: stg
+      });
+    });
+
+    var blockActionRecords = Object.keys(blockActMap).map(function (bk) {
+      var r = blockActMap[bk];
+      var aps = Object.keys(r.apMap).map(function (aid) { return r.apMap[aid]; });
+      var progPct = r.totalProblems > 0 ? Math.round((r.completedProblems / r.totalProblems) * 100) : 0;
+      var bStage = (r.completedProblems === r.totalProblems && r.totalProblems > 0)
+        ? "completed"
+        : (r.withoutApProblems === r.totalProblems ? "without_ap" : "in_progress");
+      var earliestTarget = aps.filter(function (a) { return a.stage !== "completed" && a.targetDate; })
+        .map(function (a) { return a.targetDate; }).sort()[0] || null;
+      return {
+        blockKey: r.blockKey,
+        block: r.block,
+        division: r.division,
+        estate: r.estate,
+        totalProblems: r.totalProblems,
+        completedProblems: r.completedProblems,
+        inProgressProblems: r.inProgressProblems,
+        scheduledProblems: r.scheduledProblems,
+        withoutApProblems: r.withoutApProblems,
+        progressPct: progPct,
+        blockStage: bStage,
+        overdueCount: r.overdueCount,
+        targetDate: earliestTarget,
+        actionPlanCount: aps.length,
+        actionPlans: aps,
+        categories: Object.keys(r.catSet),
+        problems: r.problems
+      };
+    }).sort(function (a, b) {
+      if (b.overdueCount !== a.overdueCount) return b.overdueCount - a.overdueCount;
+      if (a.progressPct !== b.progressPct) return a.progressPct - b.progressPct;
+      if (b.totalProblems !== a.totalProblems) return b.totalProblems - a.totalProblems;
+      return a.block.localeCompare(b.block);
+    });
+
+    var blkCompleted = blockActionRecords.filter(function (b) { return b.blockStage === "completed"; }).length;
+    var blkWithoutAp = blockActionRecords.filter(function (b) { return b.blockStage === "without_ap"; }).length;
+    var blkInProgress = blockActionRecords.length - blkCompleted - blkWithoutAp;
+    var blkOverdue = blockActionRecords.filter(function (b) { return b.overdueCount > 0; }).length;
+
     return {
       scope: { estate: estate, division: division, block: blockFilter, period: period, cutoff: cutoff },
       closureRule: "ap_completed_closes_problem",
@@ -851,7 +1081,16 @@
         inProgress: inProgress,
         completed: completed,
         completionPct: formatPct(completed, scopedAPs.length),
-        records: enrichedAPs
+        records: enrichedAPs,
+        blockRecords: blockActionRecords,
+        blockSummary: {
+          totalBlocks: blockActionRecords.length,
+          completedBlocks: blkCompleted,
+          inProgressBlocks: blkInProgress,
+          withoutApBlocks: blkWithoutAp,
+          overdueBlocks: blkOverdue,
+          completionPct: formatPct(blkCompleted, blockActionRecords.length)
+        }
       },
       deadlines: { safe: safe, dueSoon: dueSoon, overdue: overdue, unknown: unknownDeadline },
       attentionActionPlans: attentionActionPlans,
@@ -1223,21 +1462,59 @@
     var st = ensureStore();
     var prob = st.problems.find(function (p) { return p.id === problemId; });
     if (!prob) throw new Error("Problem tidak ditemukan: " + problemId);
-    var existing = st.actionPlans.find(function (ap) { return ap.problemId === problemId; });
-    if (existing || prob.actionPlanId) {
-      throw new Error("Problem ini sudah memiliki Action Plan (" + (existing ? existing.id : prob.actionPlanId) + ").");
+    if (prob.actionPlanId) {
+      var alreadyAp = st.actionPlans.find(function (ap) { return ap.id === prob.actionPlanId; });
+      if (alreadyAp) throw new Error("Problem ini sudah terhubung ke Action Plan (" + alreadyAp.id + ").");
     }
-    var newId = "AP-" + String(st.actionPlans.length + 101);
+
+    // Check if an Action Plan already exists for the same (Blok + Kategori)
+    var existingBlockCatAp = st.actionPlans.find(function (ap) {
+      var apCatId = ap.categoryId || (st.problems.find(function (p) { return p.id === ap.problemId; }) || {}).categoryId;
+      return ap.blockKey === prob.blockKey && apCatId === prob.categoryId;
+    });
+    if (existingBlockCatAp) {
+      if (!Array.isArray(existingBlockCatAp.problemIds)) {
+        existingBlockCatAp.problemIds = existingBlockCatAp.problemId ? [existingBlockCatAp.problemId] : [];
+      }
+      if (existingBlockCatAp.problemIds.indexOf(prob.id) === -1) {
+        existingBlockCatAp.problemIds.push(prob.id);
+      }
+      existingBlockCatAp.problemCount = existingBlockCatAp.problemIds.length;
+      existingBlockCatAp.targetVolume = +((Number(existingBlockCatAp.targetVolume) || 0) + (Number(prob.volume) || 0)).toFixed(existingBlockCatAp.unit === "Ha" ? 2 : 1);
+      if (existingBlockCatAp.stage === "completed") existingBlockCatAp.stage = "in_progress";
+      prob.actionPlanId = existingBlockCatAp.id;
+      recordSharedTx(function (tx) {
+        tx.apPatches[existingBlockCatAp.id] = {
+          problemIds: existingBlockCatAp.problemIds,
+          problemCount: existingBlockCatAp.problemCount,
+          targetVolume: existingBlockCatAp.targetVolume,
+          stage: existingBlockCatAp.stage
+        };
+      });
+      return existingBlockCatAp;
+    }
+
+    var maxApNum = st.actionPlans.reduce(function (mx, ap) {
+      var m = String(ap && ap.id || "").match(/(\d+)$/);
+      return m ? Math.max(mx, Number(m[1])) : mx;
+    }, 0);
+    var newId = "AP-" + String(Math.max(maxApNum + 1, st.actionPlans.length + 1)).padStart(3, "0");
+    var catMeta = st.catById && st.catById[prob.categoryId];
+    var defaultAction = (catMeta && catMeta.exampleAction) || ("Tindak Lanjut " + prob.categoryName);
     var ap = {
       id: newId,
       problemId: problemId,
-      action: (payload && payload.action) || ("Tindak Lanjut " + prob.categoryName),
+      problemIds: [problemId],
+      problemCount: 1,
+      categoryId: prob.categoryId,
+      categoryName: prob.categoryName,
+      action: (payload && payload.action) || defaultAction,
       estate: prob.estate,
       division: prob.division,
       block: prob.block,
       blockKey: prob.blockKey,
       pic: (payload && payload.pic) || "Asisten " + prob.division,
-      targetVolume: (payload && payload.targetVolume) || 10,
+      targetVolume: (payload && payload.targetVolume) || prob.volume || 10,
       unit: (payload && payload.unit) || prob.unit,
       stage: "scheduled",
       startDate: (payload && payload.startDate) || EVAL_CUTOFF,
@@ -1642,20 +1919,58 @@
     var scopedCompletedCount = 0;
     var apById = {};
     dash.actionPlans.records.forEach(function (a) { apById[a.id] = a; });
+    function getCatAllowedSevs(cId) {
+      if (cId === "SPT-12") return ["Berat"];
+      if (cId === "SPT-03") return ["Sedang", "Berat"];
+      return ["Ringan", "Sedang", "Berat"];
+    }
+    function toHaEquivalent(vol, unit) {
+      var v = Number(vol) || 0;
+      var u = String(unit || "").toLowerCase();
+      if (u === "ha") return v;
+      if (u === "pkk" || u === "pokok") return v / 130;
+      if (u === "unit") return v * 0.25;
+      return v;
+    }
     var rawCatStats = {};
     var volumeByUnit = {};
+    var sevLevelTotals = { ringan: 0, sedang: 0, berat: 0, ringanHa: 0, sedangHa: 0, beratHa: 0 };
     scopedProblems.forEach(function (p) {
       var cId = p.categoryId;
       var meta = st.catById[cId] || { name: p.categoryName || cId, color: "#64748B", unit: p.unit || "Unit" };
       var pUnit = p.unit || meta.unit || "Unit";
       var pVol = Number(p.volume) || 0;
+      var pHa = toHaEquivalent(pVol, pUnit);
       var isMaj = String(p.sensitivity || "").toLowerCase() === "major";
+      var sLvl = p.severityLevel || "Sedang";
       if (!rawCatStats[cId]) {
-        rawCatStats[cId] = { count: 0, volume: 0, major: 0, minor: 0, unit: pUnit };
+        rawCatStats[cId] = {
+          count: 0, volume: 0, major: 0, minor: 0,
+          ringan: 0, sedang: 0, berat: 0,
+          ringanHa: 0, sedangHa: 0, beratHa: 0,
+          allowedSeverities: p.allowedSeverities || getCatAllowedSevs(cId),
+          unit: pUnit
+        };
       }
       rawCatStats[cId].count++;
       rawCatStats[cId].volume += pVol;
       if (isMaj) rawCatStats[cId].major++; else rawCatStats[cId].minor++;
+      if (sLvl === "Ringan") {
+        rawCatStats[cId].ringan++;
+        rawCatStats[cId].ringanHa += pHa;
+        sevLevelTotals.ringan++;
+        sevLevelTotals.ringanHa += pHa;
+      } else if (sLvl === "Sedang") {
+        rawCatStats[cId].sedang++;
+        rawCatStats[cId].sedangHa += pHa;
+        sevLevelTotals.sedang++;
+        sevLevelTotals.sedangHa += pHa;
+      } else {
+        rawCatStats[cId].berat++;
+        rawCatStats[cId].beratHa += pHa;
+        sevLevelTotals.berat++;
+        sevLevelTotals.beratHa += pHa;
+      }
       volumeByUnit[pUnit] = +((volumeByUnit[pUnit] || 0) + pVol).toFixed(2);
       var ap = p.actionPlanId ? apById[p.actionPlanId] : null;
       if (ap && ap.stage === "completed") scopedCompletedCount++;
@@ -1664,30 +1979,52 @@
       var meta = st.catById[cId] || { name: cId, color: "#64748B", unit: rawCatStats[cId].unit || "Unit" };
       var stObj = rawCatStats[cId];
       var u = stObj.unit || meta.unit || "Unit";
+      var dec = u === "Ha" ? 2 : 1;
       return {
         key: cId,
         name: meta.name,
         color: meta.color,
         unit: u,
         count: stObj.count,
-        volume: u === "Ha" ? +stObj.volume.toFixed(1) : +stObj.volume.toFixed(1),
+        volume: +stObj.volume.toFixed(dec),
         major: stObj.major,
         minor: stObj.minor,
+        ringan: stObj.ringan,
+        sedang: stObj.sedang,
+        berat: stObj.berat,
+        ringanHa: +stObj.ringanHa.toFixed(2),
+        sedangHa: +stObj.sedangHa.toFixed(2),
+        beratHa: +stObj.beratHa.toFixed(2),
+        allowedSeverities: stObj.allowedSeverities,
         pct: formatPct(stObj.count, scopedProblems.length)
       };
     }).sort(function (a, b) { return b.count - a.count || b.volume - a.volume; });
     var categoriesFull16 = (st.masterCategories || []).map(function (mc) {
-      var stObj = rawCatStats[mc.id] || { count: 0, volume: 0, major: 0, minor: 0, unit: mc.unit || "Unit" };
+      var stObj = rawCatStats[mc.id] || {
+        count: 0, volume: 0, major: 0, minor: 0,
+        ringan: 0, sedang: 0, berat: 0,
+        ringanHa: 0, sedangHa: 0, beratHa: 0,
+        allowedSeverities: getCatAllowedSevs(mc.id),
+        unit: mc.unit || "Unit"
+      };
       var u = stObj.unit || mc.unit || "Unit";
+      var dec = u === "Ha" ? 2 : 1;
       return {
         key: mc.id,
         name: mc.name,
         color: mc.color,
         unit: u,
         count: stObj.count,
-        volume: +stObj.volume.toFixed(1),
+        volume: +stObj.volume.toFixed(dec),
         major: stObj.major,
         minor: stObj.minor,
+        ringan: stObj.ringan,
+        sedang: stObj.sedang,
+        berat: stObj.berat,
+        ringanHa: +stObj.ringanHa.toFixed(2),
+        sedangHa: +stObj.sedangHa.toFixed(2),
+        beratHa: +stObj.beratHa.toFixed(2),
+        allowedSeverities: stObj.allowedSeverities || getCatAllowedSevs(mc.id),
         pct: formatPct(stObj.count, scopedProblems.length)
       };
     }).sort(function (a, b) { return b.count - a.count || a.key.localeCompare(b.key); });
@@ -1759,27 +2096,34 @@
     });
 
     var scoreTiers = [
-      { index: 0, key: "tier-0-3", label: "0–3", name: "Rendah", color: "#16A34A", textColor: "#FFFFFF", chipText: "#14532D", min: 0, max: 3 },
-      { index: 1, key: "tier-4-6", label: "4–6", name: "Ringan", color: "#84CC16", textColor: "#365314", chipText: "#365314", min: 4, max: 6 },
-      { index: 2, key: "tier-7-9", label: "7–9", name: "Sedang", color: "#EAB308", textColor: "#713F12", chipText: "#713F12", min: 7, max: 9 },
-      { index: 3, key: "tier-10-12", label: "10–12", name: "Tinggi", color: "#F97316", textColor: "#FFFFFF", chipText: "#9A3412", min: 10, max: 12 },
-      { index: 4, key: "tier-13-plus", label: "≥13", name: "Kritis", color: "#EF4444", textColor: "#FFFFFF", chipText: "#991B1B", min: 13, max: Infinity }
+      { index: 0, key: "tier-0-3", label: "0–6", name: "Rendah", color: "#16A34A", textColor: "#FFFFFF", chipText: "#14532D", min: 0, max: 6 },
+      { index: 1, key: "tier-4-6", label: "7–12", name: "Ringan", color: "#84CC16", textColor: "#365314", chipText: "#365314", min: 7, max: 12 },
+      { index: 2, key: "tier-7-9", label: "13–18", name: "Sedang", color: "#EAB308", textColor: "#713F12", chipText: "#713F12", min: 13, max: 18 },
+      { index: 3, key: "tier-10-12", label: "19–24", name: "Tinggi", color: "#F97316", textColor: "#FFFFFF", chipText: "#9A3412", min: 19, max: 24 },
+      { index: 4, key: "tier-13-plus", label: "≥25", name: "Kritis", color: "#EF4444", textColor: "#FFFFFF", chipText: "#991B1B", min: 25, max: Infinity }
     ];
 
     function getScoreTierIndex(score) {
-      if (score >= 13) return 4;
-      if (score >= 10) return 3;
-      if (score >= 7) return 2;
-      if (score >= 4) return 1;
+      if (score >= 25) return 4;
+      if (score >= 19) return 3;
+      if (score >= 13) return 2;
+      if (score >= 7) return 1;
       return 0;
+    }
+
+    function getSeverityPoints(sevLvl) {
+      var s = String(sevLvl || "Sedang").toLowerCase();
+      if (s === "ringan") return 1;
+      if (s === "berat") return 3;
+      return 2; // Sedang
     }
 
     var rankedBlocks = affectedKeys.map(function (k) {
       var list = probsByBlock[k];
       var bMeta = st.masterBlocks.find(function (b) { return b.compositeKey === k; }) || { blok: list[0].block, divisi: list[0].division };
-      var maj = list.filter(function (p) { return String(p.sensitivity || "").toLowerCase() === "major"; }).length;
-      var min = list.length - maj;
-      var score = (maj * 3) + min;
+      var maj = 0;
+      var min = 0;
+      var score = 0;
       var wkCum = [1, 2, 3, 4].map(function (wk) {
         return list.filter(function (p) { return getWeekIndexFromDate(p.identifiedDate) <= wk; }).length;
       });
@@ -1788,6 +2132,12 @@
       var problemItems = list.map(function (p) {
         var meta = st.catById[p.categoryId] || { name: p.categoryName || p.categoryId || "Lainnya", color: "#64748B", unit: p.unit || "Unit" };
         var isMaj = String(p.sensitivity || "").toLowerCase() === "major";
+        var sensPt = isMaj ? 3 : 1;
+        var sevLvl = p.severityLevel || "Sedang";
+        var sevPt = getSeverityPoints(sevLvl);
+        var pScore = sevPt * sensPt;
+        if (isMaj) maj++; else min++;
+        score += pScore;
         var ap = p.actionPlanId ? apById[p.actionPlanId] : null;
         var pUnit = p.unit || meta.unit || "Unit";
         var pVol = Number(p.volume) || 0;
@@ -1795,15 +2145,17 @@
           catMap[meta.name] = { key: p.categoryId, name: meta.name, color: meta.color, unit: pUnit, volume: 0, major: 0, minor: 0, total: 0, score: 0 };
         }
         catMap[meta.name].total++;
-        catMap[meta.name].volume = +(catMap[meta.name].volume + pVol).toFixed(1);
-        blkVolByUnit[pUnit] = +((blkVolByUnit[pUnit] || 0) + pVol).toFixed(1);
-        if (isMaj) { catMap[meta.name].major++; catMap[meta.name].score += 3; }
-        else { catMap[meta.name].minor++; catMap[meta.name].score += 1; }
+        catMap[meta.name].volume = +(catMap[meta.name].volume + pVol).toFixed(pUnit === "Ha" ? 2 : 1);
+        blkVolByUnit[pUnit] = +((blkVolByUnit[pUnit] || 0) + pVol).toFixed(pUnit === "Ha" ? 2 : 1);
+        if (isMaj) catMap[meta.name].major++; else catMap[meta.name].minor++;
+        catMap[meta.name].score += pScore;
         return {
           id: p.id,
           categoryName: meta.name,
           categoryColor: meta.color,
           sensitivity: isMaj ? "Major" : "Minor",
+          severityLevel: sevLvl,
+          score: pScore,
           volume: pVol,
           unit: pUnit,
           identifiedDate: p.identifiedDate || "",
@@ -1915,6 +2267,18 @@
           minor: minorCount,
           majorPct: formatPct(majorCount, scopedProblems.length),
           minorPct: formatPct(minorCount, scopedProblems.length)
+        },
+        severityLevels: {
+          ringan: sevLevelTotals.ringan,
+          sedang: sevLevelTotals.sedang,
+          berat: sevLevelTotals.berat,
+          ringanHa: +sevLevelTotals.ringanHa.toFixed(1),
+          sedangHa: +sevLevelTotals.sedangHa.toFixed(1),
+          beratHa: +sevLevelTotals.beratHa.toFixed(1),
+          totalHa: +(sevLevelTotals.ringanHa + sevLevelTotals.sedangHa + sevLevelTotals.beratHa).toFixed(1),
+          ringanPct: formatPct(sevLevelTotals.ringan, scopedProblems.length),
+          sedangPct: formatPct(sevLevelTotals.sedang, scopedProblems.length),
+          beratPct: formatPct(sevLevelTotals.berat, scopedProblems.length)
         },
         weeklyNewBySeverity: weeklyNew
       },

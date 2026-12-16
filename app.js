@@ -860,7 +860,7 @@
       if (elProbCaption) elProbCaption.innerHTML = 'Progress: <strong>' + (compPct != null ? (formatNum(compPct, 1) + '%') : 'N/A') + '</strong>';
     }
 
-    // CARD 3: ACTION PLAN (SHARED SELECTORS)
+    // CARD 3: ACTION PLAN (BLOCK-ORIENTED SUMMARY)
     var elActPct = document.getElementById('kpiActPct');
     var elActLabel = document.getElementById('kpiActLabel');
     var elActFill = document.getElementById('kpiActProgressFill');
@@ -868,12 +868,15 @@
     var elActCaption = document.getElementById('kpiActCaption');
     var elActOverdueCount = document.getElementById('kpiActOverdueCount');
     if (sel) {
-      var actPctNum = sel.actionPlans.completionPct != null ? sel.actionPlans.completionPct : 0;
-      if (elActPct) elActPct.textContent = sel.actionPlans.completed + '/' + sel.actionPlans.total;
-      if (elActLabel) elActLabel.textContent = 'Tindak lanjut selesai';
+      var blkSum = sel.actionPlans.blockSummary || {
+        totalBlocks: 0, completedBlocks: 0, completionPct: sel.actionPlans.completionPct
+      };
+      var actPctNum = blkSum.completionPct != null ? blkSum.completionPct : 0;
+      if (elActPct) elActPct.textContent = blkSum.completedBlocks + '/' + blkSum.totalBlocks;
+      if (elActLabel) elActLabel.textContent = 'Blok selesai (100%)';
       if (elActFill) elActFill.style.width = actPctNum.toFixed(1) + '%';
       if (elActPointer) elActPointer.style.left = actPctNum.toFixed(1) + '%';
-      if (elActCaption) elActCaption.innerHTML = 'Progress: <strong>' + (sel.actionPlans.completionPct != null ? (formatNum(sel.actionPlans.completionPct, 1) + '%') : '—') + '</strong>';
+      if (elActCaption) elActCaption.innerHTML = 'Progress: <strong>' + (blkSum.completionPct != null ? (formatNum(blkSum.completionPct, 1) + '%') : '—') + '</strong> (' + sel.actionPlans.completed + '/' + sel.actionPlans.total + ' AP)';
       if (elActOverdueCount) elActOverdueCount.textContent = String(sel.deadlines.overdue);
     }
 
@@ -1772,31 +1775,32 @@
         mkRow('Ada TL · Selesai', pr.completedAp, '#059669');
     }
 
+    var blkSumDet = ap.blockSummary || { totalBlocks: 0, completedBlocks: 0, inProgressBlocks: 0, withoutApBlocks: 0 };
     var elTotalNote = document.getElementById('actPipelineTotalNote');
-    if (elTotalNote) elTotalNote.textContent = ap.total + ' total tindak lanjut';
+    if (elTotalNote) elTotalNote.textContent = blkSumDet.totalBlocks + ' blok · ' + ap.total + ' AP';
 
     var pipeWrap = document.getElementById('actPipelineWrap');
     if (pipeWrap) {
-      if (ap.total === 0) {
-        pipeWrap.innerHTML = '<div style="padding:18px;text-align:center;color:#94A3B8;font-size:12px;">Belum ada action plan pada scope ini.</div>';
+      if (blkSumDet.totalBlocks === 0) {
+        pipeWrap.innerHTML = '<div style="padding:18px;text-align:center;color:#94A3B8;font-size:12px;">Belum ada blok terdampak pada scope ini.</div>';
       } else {
         var stages = [
-          { label: 'Dijadwalkan', count: ap.scheduled, color: '#64748B' },
-          { label: 'Dikerjakan', count: ap.inProgress, color: '#2563EB' },
-          { label: 'Selesai', count: ap.completed, color: '#059669' }
+          { label: 'Belum Ada TL', count: blkSumDet.withoutApBlocks, color: '#DC2626' },
+          { label: 'Dalam Proses', count: blkSumDet.inProgressBlocks, color: '#2563EB' },
+          { label: 'Selesai 100%', count: blkSumDet.completedBlocks, color: '#059669' }
         ];
         var colsHtml = stages.map(function (st) {
-          var p = formatNum((st.count / ap.total) * 100, 1) + '%';
+          var p = formatNum((st.count / blkSumDet.totalBlocks) * 100, 1) + '%';
           return '<div style="flex:1;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 6px;text-align:center;">' +
             '<strong style="display:block;font-size:22px;font-weight:800;color:' + st.color + ';line-height:1.1;">' + st.count + '</strong>' +
             '<span style="display:block;font-size:11px;font-weight:600;color:#334155;margin-top:3px;">' + st.label + '</span>' +
-            '<span style="display:block;font-size:10px;color:#64748B;">' + p + '</span>' +
+            '<span style="display:block;font-size:10px;color:#64748B;">' + p + ' blok</span>' +
           '</div>';
         }).join('<span style="color:#94A3B8;font-weight:700;align-self:center;">&rsaquo;</span>');
 
         var barHtml = stages.map(function (st) {
-          var w = (st.count / ap.total) * 100;
-          return '<div style="width:' + w.toFixed(1) + '%;height:100%;background:' + st.color + ';" title="' + st.label + ': ' + st.count + '"></div>';
+          var w = (st.count / blkSumDet.totalBlocks) * 100;
+          return '<div style="width:' + w.toFixed(1) + '%;height:100%;background:' + st.color + ';" title="' + st.label + ': ' + st.count + ' blok"></div>';
         }).join('');
 
         pipeWrap.innerHTML = '<div style="display:flex;align-items:stretch;gap:6px;">' + colsHtml + '</div>' +
@@ -3740,7 +3744,7 @@
   function formatProblemQty(vol, unit) {
     var num = Number(vol) || 0;
     var u = unit || 'Unit';
-    var dec = (u === 'Ha') ? 1 : (Math.abs(num - Math.round(num)) > 0.01 ? 1 : 0);
+    var dec = (u === 'Ha') ? (num > 0 && num < 1 ? 2 : 1) : (Math.abs(num - Math.round(num)) > 0.01 ? 1 : 0);
     return formatNum(num, dec) + ' ' + u;
   }
 
@@ -3812,57 +3816,106 @@
         return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
       };
 
+      var fmtHaShort = function (v) {
+        var n = Number(v) || 0;
+        var dec = (n > 0 && n < 1) ? 2 : 1;
+        return formatNum(n, dec);
+      };
+
+      var buildCatSevMicro = function (c) {
+        var allowed = c.allowedSeverities || ['Ringan', 'Sedang', 'Berat'];
+        var rHa = Number(c.ringanHa) || 0, sHa = Number(c.sedangHa) || 0, bHa = Number(c.beratHa) || 0;
+        var sumHa = Math.max(0.001, rHa + sHa + bHa);
+        var pills = [];
+        if (allowed.indexOf('Ringan') !== -1) pills.push('<span class="prob-sev-tag sev-r">R ' + fmtHaShort(rHa) + ' Ha</span>');
+        if (allowed.indexOf('Sedang') !== -1) pills.push('<span class="prob-sev-tag sev-s">S ' + fmtHaShort(sHa) + ' Ha</span>');
+        if (allowed.indexOf('Berat') !== -1) pills.push('<span class="prob-sev-tag sev-b">B ' + fmtHaShort(bHa) + ' Ha</span>');
+        var barHtml = (c.count > 0 && (rHa + sHa + bHa) > 0)
+          ? '<span class="prob-sev-microbar">' +
+              (rHa > 0 ? '<i style="width:' + ((rHa / sumHa) * 100).toFixed(1) + '%;background:#22C55E;"></i>' : '') +
+              (sHa > 0 ? '<i style="width:' + ((sHa / sumHa) * 100).toFixed(1) + '%;background:#F59E0B;"></i>' : '') +
+              (bHa > 0 ? '<i style="width:' + ((bHa / sumHa) * 100).toFixed(1) + '%;background:#DC2626;"></i>' : '') +
+            '</span>'
+          : '';
+        return '<div class="prob-cat-sub">' +
+          '<span class="prob-sev-tags">' + pills.join('') + '</span>' +
+          barHtml +
+        '</div>';
+      };
+
       var legHtml = displayCats.map(function (c) {
         if (c.name === 'Lainnya' && c.children) {
           var restUnits = c.volumeByUnit || {};
           var restSummary = Object.keys(restUnits).map(function (u) { return formatProblemQty(restUnits[u], u); }).join(' · ');
           var extraTitle = c.children.map(function (x) { return x.name + ': ' + formatProblemQty(x.volume, x.unit) + ' (' + x.count + ' titik)'; }).join(' | ');
           return '<button type="button" class="prob-cat-row is-lainnya" onclick="window.SPT_APP.setProbDistMode(\'all\')" title="Klik untuk melihat seluruh 16 kategori — ' + extraTitle + '">' +
-            '<span class="prob-cat-left"><i style="background:' + c.color + ';"></i><span class="prob-cat-title">Lainnya (' + c.children.length + ' kategori) &rsaquo;</span></span>' +
-            '<span class="prob-cat-right">' +
-              (restSummary ? '<span class="prob-qty-badge unit-mixed">' + restSummary + '</span>' : '') +
-              '<strong class="prob-cat-cnt">' + c.count + ' <small>(' + (c.pct != null ? formatNum(c.pct, 1) + '%' : '—') + ')</small></strong>' +
-            '</span>' +
+            '<div class="prob-cat-top">' +
+              '<span class="prob-cat-left"><i style="background:' + c.color + ';"></i><span class="prob-cat-title">Lainnya (' + c.children.length + ' kategori) &rsaquo;</span></span>' +
+              '<span class="prob-cat-right">' +
+                (restSummary ? '<span class="prob-qty-badge unit-mixed">' + restSummary + '</span>' : '') +
+                '<strong class="prob-cat-cnt">' + c.count + ' <small>(' + (c.pct != null ? formatNum(c.pct, 1) + '%' : '—') + ')</small></strong>' +
+              '</span>' +
+            '</div>' +
           '</button>';
         }
         var isZero = (c.count === 0);
-        return '<button type="button" class="prob-cat-row' + (isZero ? ' is-zero' : '') + '" onclick="window.SPT_APP.goToProblemTaggingWithFilters({ search: \'' + safeCatStr(c.name) + '\' })" title="' + c.name + ': ' + formatProblemQty(c.volume, c.unit) + ' · ' + c.count + ' titik (Major ' + (c.major || 0) + ', Minor ' + (c.minor || 0) + ') — Klik untuk buka di Problem Tagging">' +
-          '<span class="prob-cat-left"><i style="background:' + c.color + ';"></i><span class="prob-cat-title">' + c.name + '</span></span>' +
-          '<span class="prob-cat-right">' +
-            '<span class="prob-qty-badge unit-' + String(c.unit || 'unit').toLowerCase() + '">' + formatProblemQty(c.volume, c.unit) + '</span>' +
-            '<strong class="prob-cat-cnt">' + c.count + ' <small>(' + (c.pct != null ? formatNum(c.pct, 1) + '%' : '0,0%') + ')</small></strong>' +
-          '</span>' +
+        var sevTooltip = (c.allowedSeverities || ['Ringan', 'Sedang', 'Berat']).map(function (sv) {
+          if (sv === 'Ringan') return 'Ringan: ' + fmtHaShort(c.ringanHa || 0) + ' Ha (' + (c.ringan || 0) + ' titik)';
+          if (sv === 'Sedang') return 'Sedang: ' + fmtHaShort(c.sedangHa || 0) + ' Ha (' + (c.sedang || 0) + ' titik)';
+          return 'Berat: ' + fmtHaShort(c.beratHa || 0) + ' Ha (' + (c.berat || 0) + ' titik)';
+        }).join(' | ');
+        return '<button type="button" class="prob-cat-row' + (isZero ? ' is-zero' : '') + '" onclick="window.SPT_APP.goToProblemTaggingWithFilters({ search: \'' + safeCatStr(c.name) + '\' })" title="' + c.name + ': ' + formatProblemQty(c.volume, c.unit) + ' · ' + c.count + ' titik (' + sevTooltip + ') — Klik untuk buka di Problem Tagging">' +
+          '<div class="prob-cat-top">' +
+            '<span class="prob-cat-left"><i style="background:' + c.color + ';"></i><span class="prob-cat-title">' + c.name + '</span></span>' +
+            '<span class="prob-cat-right">' +
+              '<span class="prob-qty-badge unit-' + String(c.unit || 'unit').toLowerCase() + '">' + formatProblemQty(c.volume, c.unit) + '</span>' +
+              '<strong class="prob-cat-cnt">' + c.count + ' <small>(' + (c.pct != null ? formatNum(c.pct, 1) + '%' : '0,0%') + ')</small></strong>' +
+            '</span>' +
+          '</div>' +
+          buildCatSevMicro(c) +
         '</button>';
       }).join('');
 
       var wMaj = total > 0 ? (sev.major / total) * 100 : 0;
       var wMin = total > 0 ? (sev.minor / total) * 100 : 0;
+      var sevLvl = pSel.distribution.severityLevels || { ringan: 0, sedang: 0, berat: 0, ringanHa: 0, sedangHa: 0, beratHa: 0, totalHa: 0 };
+      var totSevHa = Math.max(0.001, (Number(sevLvl.ringanHa) || 0) + (Number(sevLvl.sedangHa) || 0) + (Number(sevLvl.beratHa) || 0));
+      var wR = totSevHa > 0 ? ((Number(sevLvl.ringanHa) || 0) / totSevHa) * 100 : 0;
+      var wS = totSevHa > 0 ? ((Number(sevLvl.sedangHa) || 0) / totSevHa) * 100 : 0;
+      var wB = totSevHa > 0 ? ((Number(sevLvl.beratHa) || 0) / totSevHa) * 100 : 0;
 
       distEl.innerHTML = (total === 0
         ? '<div style="padding:24px 0;text-align:center;color:#64748B;font-size:12px;">Belum ada problem teridentifikasi pada scope ini.</div>'
-        : '<div>' +
-            '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">' +
-              '<div style="font-size:20px;font-weight:800;color:#0F172A;">' + total + ' <span style="font-size:11px;font-weight:600;color:#64748B;">problem (' + allCats.length + '/16 kategori)</span></div>' +
-            '</div>' +
-            formatVolumeByUnitChips(volByUnit) +
+        : '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">' +
+            '<div style="font-size:20px;font-weight:800;color:#0F172A;">' + total + ' <span style="font-size:11px;font-weight:600;color:#64748B;">problem (' + allCats.length + '/16 kategori)</span></div>' +
           '</div>' +
-          '<div class="donut-chart-box" style="width:96px;height:96px;margin:4px auto;">' +
+          '<div class="donut-chart-box" style="width:94px;height:94px;margin:4px auto;">' +
             '<svg viewBox="0 0 160 160" class="activity-donut-svg" id="probDistCatDonutSvg"></svg>' +
-            '<div class="donut-center-metric"><strong class="donut-center-ha" style="font-size:15.5px;">' + total + '</strong><span class="donut-center-lbl" style="font-size:8.5px;">titik</span></div>' +
+            '<div class="donut-center-metric"><strong class="donut-center-ha" style="font-size:15px;">' + total + '</strong><span class="donut-center-lbl" style="font-size:8.5px;">titik</span></div>' +
           '</div>' +
           '<div class="prob-cat-list-hdr">' +
-            '<span>Kategori &amp; Kuantifikasi</span>' +
+            '<span>Kategori, Kuantifikasi &amp; Severity (Ha)</span>' +
             '<span class="prob-view-toggle">' +
               '<button type="button" class="' + (showAll16 ? 'active' : '') + '" onclick="window.SPT_APP.setProbDistMode(\'all\')">Semua (' + full16Cats.length + ')</button>' +
               '<button type="button" class="' + (!showAll16 ? 'active' : '') + '" onclick="window.SPT_APP.setProbDistMode(\'top4\')">Top 4</button>' +
             '</span>' +
           '</div>' +
           '<div class="prob-cat-scroll">' + legHtml + '</div>' +
-          '<div style="border-top:1px solid #E2E8F0;padding-top:5px;margin-top:4px;">' +
-            '<div class="dash-div-row-hdr"><span>Sensitivitas (16 Kategori)</span><strong style="white-space:nowrap;">Major ' + sev.major + ' · Minor ' + sev.minor + '</strong></div>' +
-            '<div class="dash-stack-bar">' +
-              (sev.major > 0 ? '<span style="width:' + wMaj.toFixed(1) + '%;background:#DC2626;">' + sev.major + ' (' + formatNum(sev.majorPct, 1) + '%)</span>' : '') +
-              (sev.minor > 0 ? '<span style="width:' + wMin.toFixed(1) + '%;background:#F59E0B;">' + sev.minor + ' (' + formatNum(sev.minorPct, 1) + '%)</span>' : '') +
+          '<div style="border-top:1px solid #E2E8F0;padding-top:5px;margin-top:4px;display:flex;flex-direction:column;gap:4px;">' +
+            '<div>' +
+              '<div class="dash-div-row-hdr"><span>Sensitivitas</span><strong style="white-space:nowrap;">Major ' + sev.major + ' · Minor ' + sev.minor + '</strong></div>' +
+              '<div class="dash-stack-bar" style="height:14px;">' +
+                (sev.major > 0 ? '<span style="width:' + wMaj.toFixed(1) + '%;background:#DC2626;font-size:9.5px;">' + sev.major + ' (' + formatNum(sev.majorPct, 1) + '%)</span>' : '') +
+                (sev.minor > 0 ? '<span style="width:' + wMin.toFixed(1) + '%;background:#F59E0B;font-size:9.5px;">' + sev.minor + ' (' + formatNum(sev.minorPct, 1) + '%)</span>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="dash-div-row-hdr"><span>Severity (Ha)</span><strong style="white-space:nowrap;">R ' + formatNum(sevLvl.ringanHa, 1) + ' · S ' + formatNum(sevLvl.sedangHa, 1) + ' · B ' + formatNum(sevLvl.beratHa, 1) + ' Ha</strong></div>' +
+              '<div class="dash-stack-bar" style="height:14px;">' +
+                (sevLvl.ringanHa > 0 ? '<span style="width:' + wR.toFixed(1) + '%;background:#22C55E;font-size:9px;">' + formatNum(sevLvl.ringanHa, 1) + '</span>' : '') +
+                (sevLvl.sedangHa > 0 ? '<span style="width:' + wS.toFixed(1) + '%;background:#F59E0B;font-size:9px;">' + formatNum(sevLvl.sedangHa, 1) + '</span>' : '') +
+                (sevLvl.beratHa > 0 ? '<span style="width:' + wB.toFixed(1) + '%;background:#DC2626;font-size:9px;">' + formatNum(sevLvl.beratHa, 1) + '</span>' : '') +
+              '</div>' +
             '</div>' +
           '</div>');
       if (total > 0) renderSimpleDonutSvg(document.getElementById('probDistCatDonutSvg'), slices);
@@ -3947,11 +4000,11 @@
     var prioSub = document.getElementById('probPanelSub2');
     if (prioEl) {
       var tiers = prio.tiers || [
-        { index: 0, key: 'tier-0-3', label: '0–3', name: 'Rendah', color: '#16A34A', textColor: '#FFFFFF', chipText: '#14532D' },
-        { index: 1, key: 'tier-4-6', label: '4–6', name: 'Ringan', color: '#84CC16', textColor: '#365314', chipText: '#365314' },
-        { index: 2, key: 'tier-7-9', label: '7–9', name: 'Sedang', color: '#EAB308', textColor: '#713F12', chipText: '#713F12' },
-        { index: 3, key: 'tier-10-12', label: '10–12', name: 'Tinggi', color: '#F97316', textColor: '#FFFFFF', chipText: '#9A3412' },
-        { index: 4, key: 'tier-13-plus', label: '≥13', name: 'Kritis', color: '#EF4444', textColor: '#FFFFFF', chipText: '#991B1B' }
+        { index: 0, key: 'tier-0-3', label: '0–6', name: 'Rendah', color: '#16A34A', textColor: '#FFFFFF', chipText: '#14532D' },
+        { index: 1, key: 'tier-4-6', label: '7–12', name: 'Ringan', color: '#84CC16', textColor: '#365314', chipText: '#365314' },
+        { index: 2, key: 'tier-7-9', label: '13–18', name: 'Sedang', color: '#EAB308', textColor: '#713F12', chipText: '#713F12' },
+        { index: 3, key: 'tier-10-12', label: '19–24', name: 'Tinggi', color: '#F97316', textColor: '#FFFFFF', chipText: '#9A3412' },
+        { index: 4, key: 'tier-13-plus', label: '≥25', name: 'Kritis', color: '#EF4444', textColor: '#FFFFFF', chipText: '#991B1B' }
       ];
       var tOrder = [4, 3, 2, 1, 0]; // Kritis (red) -> Rendah (green)
       var prioDivs = prio.divisions || [];
@@ -3975,8 +4028,9 @@
 
       var infoBox = '<div id="probPrioInfoPopover" style="display:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:7px;padding:7px 9px;margin-bottom:7px;font-size:11px;color:#1E3A8A;line-height:1.4;">' +
         '<strong>Metode Skoring &amp; Level Heatmap:</strong><br/>' +
-        'Skor = (<strong>Major &times; 3</strong>) + (<strong>Minor &times; 1</strong>).<br/>' +
-        '<span style="color:#475569;">5 level: <strong>0–3</strong> (Rendah), <strong>4–6</strong> (Ringan), <strong>7–9</strong> (Sedang), <strong>10–12</strong> (Tinggi), <strong>&ge;13</strong> (Kritis). Klik segmen warna atau legenda untuk melihat daftar blok.</span>' +
+        'Skor = <strong>Severity &times; Sensitivity</strong>.<br/>' +
+        '<span style="color:#334155;">Severity: Ringan=<strong>1</strong>, Sedang=<strong>2</strong>, Berat=<strong>3</strong> · Sensitivity: Major=<strong>3</strong>, Minor=<strong>1</strong>.</span><br/>' +
+        '<span style="color:#475569;">5 level: <strong>0–6</strong> (Rendah), <strong>7–12</strong> (Ringan), <strong>13–18</strong> (Sedang), <strong>19–24</strong> (Tinggi), <strong>&ge;25</strong> (Kritis).</span>' +
       '</div>';
 
       var safeJsStr = function (s) {
@@ -4002,7 +4056,7 @@
             '<div><strong style="font-size:15px;color:#0F172A;">' + activeBlock.block + '</strong> <span style="font-size:11px;color:#64748B;">· ' + activeBlock.division + '</span></div>' +
             '<span class="prio-tier-badge ' + bTier.key + '">Skor ' + activeBlock.score + ' · ' + bTier.name + '</span>' +
           '</div>' +
-          '<div style="font-size:11px;color:#475569;margin-top:3px;"><strong>' + activeBlock.total + ' temuan</strong> (' + activeBlock.major + ' Major ×3 · ' + activeBlock.minor + ' Minor ×1)</div>' +
+          '<div style="font-size:11px;color:#475569;margin-top:3px;"><strong>' + activeBlock.total + ' temuan</strong> (Skor = Severity 1/2/3 &times; Sensitivity 3/1 · ' + activeBlock.major + 'M, ' + activeBlock.minor + 'm)</div>' +
           formatVolumeByUnitChips(activeBlock.volumeByUnit) +
           (bTotal > 0
             ? '<div class="dash-stack-bar" style="height:10px;margin:6px 0 0;">' +
@@ -4093,7 +4147,7 @@
         var critTotal = totalTiers[4] || 0;
         var highTotal = totalTiers[3] || 0;
         html += '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:5px;flex-wrap:wrap;">' +
-          '<div style="font-size:20px;font-weight:800;color:#DC2626;">' + (critTotal + highTotal) + ' / ' + (prio.totalBlocks || 0) + ' <span style="font-size:11px;font-weight:600;color:#64748B;">blok tinggi–kritis (&ge;10)</span></div>' +
+          '<div style="font-size:20px;font-weight:800;color:#DC2626;">' + (critTotal + highTotal) + ' / ' + (prio.totalBlocks || 0) + ' <span style="font-size:11px;font-weight:600;color:#64748B;">blok tinggi–kritis (&ge;19)</span></div>' +
         '</div>';
 
         if (!prioDivs.length) {
@@ -6826,6 +6880,52 @@
       if (!polyByBlock[fp.blok]) polyByBlock[fp.blok] = f;
     });
 
+    // Pool tracking line sample points by block (so problem pins snap directly to tracking paths!)
+    var trackPoolByBlock = {};
+    var trackGeo = state.trackingGeoJson || window.TNKE_TRACKING_GEOJSON;
+    var trackFeats = (trackGeo && Array.isArray(trackGeo.features)) ? trackGeo.features : [];
+    trackFeats.forEach(function (tf) {
+      var tp = tf.properties || {};
+      var tg = tf.geometry;
+      if (!tp.blok || !tg || !tg.coordinates) return;
+      var lineCoords = tg.type === 'LineString'
+        ? tg.coordinates
+        : (tg.type === 'MultiLineString' && tg.coordinates[0] ? tg.coordinates[0] : null);
+      if (!lineCoords || lineCoords.length < 2) return;
+      if (!trackPoolByBlock[tp.blok]) trackPoolByBlock[tp.blok] = [];
+      // Pick 3 evenly spaced points along each tracking line (25%, 50%, 75%)
+      [0.25, 0.5, 0.75].forEach(function (t) {
+        var idxF = t * (lineCoords.length - 1);
+        var i0 = Math.floor(idxF);
+        var i1 = Math.min(lineCoords.length - 1, i0 + 1);
+        var frac = idxF - i0;
+        var lng = lineCoords[i0][0] + (lineCoords[i1][0] - lineCoords[i0][0]) * frac;
+        var lat = lineCoords[i0][1] + (lineCoords[i1][1] - lineCoords[i0][1]) * frac;
+        trackPoolByBlock[tp.blok].push({
+          coords: [lng, lat],
+          trackId: tp.track_id || tf.id || '',
+          activityName: tp.activity_name || '',
+          trackDate: tp.date || '',
+          used: false
+        });
+      });
+    });
+
+    function takeTrackingCoord(blok) {
+      var pool = trackPoolByBlock[blok];
+      if (!pool || !pool.length) return null;
+      // Spread across different tracking lines first (every 3rd item is a distinct track)
+      for (var pass = 0; pass < 3; pass++) {
+        for (var i = pass; i < pool.length; i += 3) {
+          if (!pool[i].used) {
+            pool[i].used = true;
+            return pool[i];
+          }
+        }
+      }
+      return null;
+    }
+
     // Pool valid existing coordinates from original GeoJSON (read-only, never mutated)
     var coordPoolByBlock = {};
     var rawFeats = (rawTagGeojson && Array.isArray(rawTagGeojson.features)) ? rawTagGeojson.features : [];
@@ -6892,8 +6992,9 @@
       var catNameLower = String(p.categoryName || '').trim().toLowerCase();
       var polyFeat = polyByKey[p.blockKey] || polyByBlock[p.block] || null;
 
-      var coords = takeReusedCoord(p.block, catNameLower);
-      var coordSource = 'geojson_reused';
+      var trackHit = takeTrackingCoord(p.block);
+      var coords = trackHit ? trackHit.coords : takeReusedCoord(p.block, catNameLower);
+      var coordSource = trackHit ? 'tracking_line' : 'geojson_reused';
       if (!coords && polyFeat) {
         var fIdx = fallbackCountByBlock[p.block] || 0;
         fallbackCountByBlock[p.block] = fIdx + 1;
@@ -6932,6 +7033,8 @@
           action_plan_id: ap ? ap.id : null,
           action_plan_status: apStatus,
           action_plan_stage: ap ? ap.stage : null,
+          track_id: trackHit ? trackHit.trackId : null,
+          track_activity: trackHit ? trackHit.activityName : null,
           source_coord: coordSource,
           synced_from_dashboard: true
         },

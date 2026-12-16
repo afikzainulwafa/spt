@@ -80,6 +80,7 @@
     var stFilter = document.getElementById("ptFilterStatus") ? document.getElementById("ptFilterStatus").value : "all";
     var catFilter = document.getElementById("ptFilterCategory") ? document.getElementById("ptFilterCategory").value : "all";
     var sevFilter = document.getElementById("ptFilterSensitivity") ? document.getElementById("ptFilterSensitivity").value : "all";
+    var sevLvlFilter = document.getElementById("ptFilterSeverityLevel") ? document.getElementById("ptFilterSeverityLevel").value : "all";
 
     var rows = pr.records.filter(function (p) {
       var ap = p.actionPlanId ? apById[p.actionPlanId] : null;
@@ -87,6 +88,7 @@
       if (stFilter !== "all" && apStateKey !== stFilter) return false;
       if (catFilter !== "all" && p.categoryId !== catFilter) return false;
       if (sevFilter !== "all" && p.severity !== sevFilter) return false;
+      if (sevLvlFilter !== "all" && (p.severityLevel || "Sedang") !== sevLvlFilter) return false;
       if (q) {
         var hay = (p.id + " " + p.division + " " + p.block + " " + p.categoryName).toLowerCase();
         if (hay.indexOf(q) === -1) return false;
@@ -110,7 +112,7 @@
     var tbody = document.getElementById("ptInventoryTableBody");
     if (tbody) {
       if (slice.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#94A3B8;">Tidak ada temuan yang cocok dengan filter aktif.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:20px;color:#94A3B8;">Tidak ada temuan yang cocok dengan filter aktif.</td></tr>';
       } else {
         tbody.innerHTML = slice.map(function (p) {
           var ap = p.actionPlanId ? apById[p.actionPlanId] : null;
@@ -122,6 +124,14 @@
           var sevBadge = p.severity === "Major"
             ? '<span class="issue-badge-major">Major</span>'
             : '<span class="issue-badge-minor">Minor</span>';
+          var sLvl = p.severityLevel || "Sedang";
+          var sLvlStyle = sLvl === "Berat"
+            ? "background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;"
+            : (sLvl === "Ringan"
+              ? "background:#DCFCE7;color:#166534;border:1px solid #86EFAC;"
+              : "background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;");
+          var sevLvlBadge = '<span style="display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:700;' + sLvlStyle + '">' + sLvl + '</span>';
+          var volDec = (p.unit === "Ha" && p.volume > 0 && p.volume < 1) ? 2 : 1;
           var av = p.askepTaggingVerification;
           var qcFlag = "";
           if (av) {
@@ -139,7 +149,8 @@
             '<td>' + p.division + ' · <strong>' + p.block + '</strong></td>' +
             '<td>' + p.categoryName + '</td>' +
             '<td>' + sevBadge + '</td>' +
-            '<td style="text-align:right;">' + fmt(p.volume, 1) + ' ' + p.unit + '</td>' +
+            '<td>' + sevLvlBadge + '</td>' +
+            '<td style="text-align:right;">' + fmt(p.volume, volDec) + ' ' + p.unit + '</td>' +
             '<td>' + p.identifiedDate + '</td>' +
             '<td>' + apBadge + qcFlag + '</td>' +
             '<td style="text-align:center;"><button type="button" class="btn-secondary" style="padding:2px 8px;font-size:11px;">Detail &rarr;</button></td>' +
@@ -265,6 +276,26 @@
         '</div>'
       : '<div class="drawer-box" style="border-left:3px solid #DC2626;">' +
           '<p style="font-size:12px;color:#475569;margin:0 0 8px 0;">Belum ada Action Plan untuk temuan ini (Relasi 1:1).</p>' +
+          (function () {
+            var masterCats = (window.SPT_SELECTORS && window.SPT_SELECTORS.getMasterCategories)
+              ? window.SPT_SELECTORS.getMasterCategories()
+              : ((window.TNKE_SPT_PROBLEM_MASTER_16 && window.TNKE_SPT_PROBLEM_MASTER_16.categories) || []);
+            var seenActions = {};
+            var matchedAction = "";
+            var optsHtml = "";
+            masterCats.forEach(function (mc) {
+              var actTxt = mc.exampleAction || mc.example_action || ("Tindak lanjut " + mc.name);
+              if (mc.id === p.categoryId || mc.name === p.categoryName) matchedAction = actTxt;
+              if (seenActions[actTxt]) return;
+              seenActions[actTxt] = true;
+              var selAttr = (actTxt === matchedAction && (mc.id === p.categoryId || mc.name === p.categoryName)) ? " selected" : "";
+              optsHtml += '<option value="' + actTxt.replace(/"/g, "&quot;") + '"' + selAttr + '>' + actTxt + '</option>';
+            });
+            return '<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">' +
+              '<label style="font-size:11px;font-weight:700;color:#334155;">Tindakan (Master 16 SPT)</label>' +
+              '<select id="drawerNewApAction" class="tool-select" style="font-size:11.5px;padding:5px 8px;width:100%;">' + optsHtml + '</select>' +
+            '</div>';
+          })() +
           '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
             '<select id="drawerNewApPic" class="tool-select" style="font-size:11.5px;padding:4px 8px;">' +
               '<option value="Asisten ' + p.division + '">Asisten ' + p.division + '</option>' +
@@ -304,7 +335,7 @@
       '<div class="drawer-section">' +
         '<div class="drawer-grid-2">' +
           '<div class="drawer-box"><small>Estate / Divisi / Blok</small><strong>' + p.estate + ' · ' + p.division + ' · ' + p.block + '</strong></div>' +
-          '<div class="drawer-box"><small>Volume Identifikasi</small><strong>' + fmt(p.volume, 1) + ' ' + p.unit + ' (' + p.severity + ')</strong></div>' +
+          '<div class="drawer-box"><small>Volume &amp; Severity</small><strong>' + fmt(p.volume, (p.unit === "Ha" && p.volume > 0 && p.volume < 1) ? 2 : 1) + ' ' + p.unit + ' · ' + (p.severityLevel || "Sedang") + ' (' + p.severity + ')</strong></div>' +
         '</div>' +
         '<div class="drawer-grid-2" style="margin-top:8px;">' +
           '<div class="drawer-box"><small>Tanggal Identifikasi</small><strong>' + p.identifiedDate + '</strong></div>' +
@@ -336,12 +367,15 @@
   function createActionPlanAndRefresh(problemId) {
     try {
       var picEl = document.getElementById("drawerNewApPic");
-      var picVal = picEl ? picEl.value : undefined;
-      var ap = window.SPT_SELECTORS.createActionPlanForProblem(problemId, picVal ? { pic: picVal } : {});
+      var actEl = document.getElementById("drawerNewApAction");
+      var payload = {};
+      if (picEl && picEl.value) payload.pic = picEl.value;
+      if (actEl && actEl.value) payload.action = actEl.value;
+      var ap = window.SPT_SELECTORS.createActionPlanForProblem(problemId, payload);
       if (window.SPT_APP.renderSummaryDashboardCards) window.SPT_APP.renderSummaryDashboardCards();
       renderProblemInventoryPage();
       openProblemDetailDrawer(problemId);
-      if (window.SPT_APP.showToast) window.SPT_APP.showToast("Action Plan " + ap.id + " berhasil dibuat untuk " + problemId);
+      if (window.SPT_APP.showToast) window.SPT_APP.showToast("Action Plan " + ap.id + " (" + ap.action + ") berhasil dibuat untuk " + problemId);
     } catch (err) {
       alert(err.message);
     }
@@ -371,6 +405,95 @@
   // =========================================================================
   // 2. ACTION PLAN — MONITORING (3 STAGES) + QUALITY SAMPLING + DRAWER
   // =========================================================================
+  function setActionPlanViewMode(mode) {
+    apState.viewMode = (mode === "ap") ? "ap" : "block";
+    var bBlk = document.getElementById("btnApViewBlock");
+    var bAp = document.getElementById("btnApViewAp");
+    if (bBlk) bBlk.classList.toggle("active", apState.viewMode === "block");
+    if (bAp) bAp.classList.toggle("active", apState.viewMode === "ap");
+    renderActionPlanMonitoringPage(1);
+  }
+
+  function openBlockActionPlanDrawer(blockKey) {
+    if (!window.SPT_SELECTORS) return;
+    var data = window.SPT_SELECTORS.getDashboardSelectors(getGlobalFilters());
+    var blk = (data.actionPlans.blockRecords || []).find(function (b) { return b.blockKey === blockKey; });
+    if (!blk) return;
+
+    var drawer = document.getElementById("actionDrawer");
+    var backdrop = document.getElementById("drawerBackdrop");
+    var idBadge = document.getElementById("drawerIdBadge");
+    var titleEl = document.getElementById("drawerTitle");
+    var body = document.getElementById("drawerBody");
+    if (!drawer || !backdrop || !body) return;
+
+    if (idBadge) idBadge.textContent = blk.block;
+    if (titleEl) titleEl.textContent = "Tindak Lanjut Blok " + blk.block + " (" + blk.division + ")";
+
+    var apCardsHtml = blk.actionPlans.length === 0
+      ? '<div class="drawer-box" style="color:#64748B;font-size:11.5px;">Belum ada Action Plan di blok ini.</div>'
+      : blk.actionPlans.map(function (a) {
+          var stLbl = a.stage === "completed" ? "Selesai" : (a.stage === "scheduled" ? "Dijadwalkan" : "Dikerjakan");
+          var stCls = a.stage === "completed" ? "status-selesai" : (a.stage === "scheduled" ? "status-belum" : "status-pengerjaan");
+          var pIds = Array.isArray(a.problemIds) && a.problemIds.length ? a.problemIds : [a.problemId];
+          var linkedProbs = blk.problems.filter(function (pr) { return pIds.indexOf(pr.id) !== -1; });
+          var dec = (a.unit === "Ha" && a.targetVolume < 1) ? 2 : 1;
+          return '<div class="drawer-box" style="margin-bottom:8px;border-left:3px solid ' + (a.stage === "completed" ? "#059669" : "#2563EB") + ';">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+              '<strong>' + a.id + ' — ' + a.action + '</strong>' +
+              '<span class="badge-status ' + stCls + '">' + stLbl + '</span>' +
+            '</div>' +
+            '<div style="font-size:11px;color:#475569;margin:4px 0;">' +
+              '<span>Realisasi: <strong>' + fmt(a.actualVolume, dec) + ' / ' + fmt(a.targetVolume, dec) + ' ' + a.unit + ' (' + a.progress + '%)</strong></span> · ' +
+              '<span>PIC: <strong>' + a.pic + '</strong></span>' +
+            '</div>' +
+            '<div style="margin-top:6px;display:flex;flex-direction:column;gap:3px;">' +
+              linkedProbs.map(function (pr) {
+                var pDec = (pr.unit === "Ha" && pr.volume < 1) ? 2 : 1;
+                return '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;background:#F8FAFC;padding:4px 6px;border-radius:4px;border:1px solid #E2E8F0;cursor:pointer;" onclick="window.SPT_APP.openProblemDetailDrawer(\'' + pr.id + '\')">' +
+                  '<span><strong style="color:#2563EB;">' + pr.id + '</strong> · ' + pr.categoryName + ' <small style="color:#64748B;">(' + pr.severityLevel + ')</small></span>' +
+                  '<strong>' + fmt(pr.volume, pDec) + ' ' + pr.unit + '</strong>' +
+                '</div>';
+              }).join("") +
+            '</div>' +
+            '<div style="margin-top:7px;">' +
+              '<button type="button" class="btn-primary" style="font-size:11px;padding:4px 9px;" onclick="window.SPT_APP.openActionPlanDetailDrawer(\'' + a.id + '\')">Update Realisasi &amp; Detail AP &rarr;</button>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+    var openProbs = blk.problems.filter(function (pr) { return !pr.actionPlanId; });
+    var openProbsHtml = openProbs.length === 0 ? "" : (
+      '<div class="drawer-section">' +
+        '<span class="drawer-section-title" style="color:#DC2626;">Problem Belum Ada Action Plan (' + openProbs.length + ')</span>' +
+        openProbs.map(function (pr) {
+          var pDec = (pr.unit === "Ha" && pr.volume < 1) ? 2 : 1;
+          return '<div class="drawer-box" style="margin-bottom:6px;border-left:3px solid #DC2626;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<div style="font-size:11px;"><strong>' + pr.id + '</strong> · ' + pr.categoryName + ' (' + pr.severityLevel + ' · ' + fmt(pr.volume, pDec) + ' ' + pr.unit + ')</div>' +
+            '<button type="button" class="btn-secondary" style="font-size:10.5px;padding:3px 7px;" onclick="window.SPT_APP.openProblemDetailDrawer(\'' + pr.id + '\')">+ Buat / Gabung AP</button>' +
+          '</div>';
+        }).join("") +
+      '</div>'
+    );
+
+    body.innerHTML =
+      '<div class="drawer-section">' +
+        '<div class="drawer-grid-2">' +
+          '<div class="drawer-box"><small>Progress Blok (100% = Semua Selesai)</small><strong>' + blk.completedProblems + ' / ' + blk.totalProblems + ' problem (' + blk.progressPct + '%)</strong></div>' +
+          '<div class="drawer-box"><small>Jumlah Action Plan</small><strong>' + blk.actionPlanCount + ' AP · ' + blk.categories.length + ' kategori</strong></div>' +
+        '</div>' +
+        '<div class="tbl-prog-track" style="height:8px;margin-top:8px;"><div class="tbl-prog-fill bg-blue" style="width:' + blk.progressPct + '%;"></div></div>' +
+      '</div>' +
+      '<div class="drawer-section">' +
+        '<span class="drawer-section-title">Action Plan &amp; Daftar Problem di Blok ' + blk.block + '</span>' +
+        apCardsHtml +
+      '</div>' +
+      openProbsHtml;
+
+    drawer.classList.add("open");
+    backdrop.classList.add("open");
+  }
+
   function renderActionPlanMonitoringPage(pageArg) {
     if (!window.SPT_SELECTORS) return;
     if (typeof pageArg === "number") apState.page = Math.max(1, pageArg);
@@ -378,8 +501,97 @@
     var data = window.SPT_SELECTORS.getDashboardSelectors(getGlobalFilters());
     var ap = data.actionPlans;
     var dl = data.deadlines;
+    var isBlockMode = (apState.viewMode !== "ap");
 
     var setEl = function (id, val) { var e = document.getElementById(id); if (e) e.textContent = val; };
+    var thead = document.getElementById("apMonitoringTableHead");
+    var tbody = document.getElementById("apMonitoringTableBody");
+    var q = (document.getElementById("apSearchInput") ? document.getElementById("apSearchInput").value : "").toLowerCase().trim();
+    var stageF = document.getElementById("apFilterStage") ? document.getElementById("apFilterStage").value : "all";
+    var dlF = document.getElementById("apFilterDeadline") ? document.getElementById("apFilterDeadline").value : "all";
+
+    if (isBlockMode) {
+      var bSum = ap.blockSummary || { totalBlocks: 0, completedBlocks: 0, inProgressBlocks: 0, withoutApBlocks: 0, overdueBlocks: 0, completionPct: 0 };
+      setEl("apKpiTotalLbl", "Total Blok");
+      setEl("apKpiSchedLbl", "Belum Ada TL");
+      setEl("apKpiInProgLbl", "Dalam Proses");
+      setEl("apKpiCompLbl", "Selesai 100%");
+      setEl("apKpiOverdueLbl", "Blok Lewat Tenggat");
+      setEl("apKpiTotal", bSum.totalBlocks);
+      setEl("apKpiPct", bSum.completionPct != null ? "(" + fmt(bSum.completionPct, 1) + "%)" : "(—)");
+      setEl("apKpiScheduled", bSum.withoutApBlocks);
+      setEl("apKpiInProgress", bSum.inProgressBlocks);
+      setEl("apKpiCompleted", bSum.completedBlocks);
+      setEl("apKpiOverdue", bSum.overdueBlocks);
+      setEl("apTabBadgeCount", bSum.totalBlocks);
+
+      if (thead) {
+        thead.innerHTML = '<tr>' +
+          '<th style="cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable(\'block\')">Estate · Divisi · Blok &#8597;</th>' +
+          '<th>Action Plan &amp; Kategori</th>' +
+          '<th style="text-align:center;">Problem Selesai</th>' +
+          '<th style="width:130px;cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable(\'progress\')">Progress Blok &#8597;</th>' +
+          '<th>Tenggat Terdekat</th>' +
+          '<th>Status Blok</th>' +
+          '<th style="text-align:center;">Detail</th>' +
+        '</tr>';
+      }
+
+      var bRows = (ap.blockRecords || []).filter(function (b) {
+        if (stageF === "scheduled" && b.scheduledProblems === 0 && b.withoutApProblems === 0) return false;
+        if (stageF === "in_progress" && b.blockStage !== "in_progress") return false;
+        if (stageF === "completed" && b.blockStage !== "completed") return false;
+        if (dlF === "overdue" && b.overdueCount === 0) return false;
+        if (q) {
+          var hay = (b.block + " " + b.division + " " + b.categories.join(" ") + " " + b.problems.map(function (x) { return x.id; }).join(" ")).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+
+      bRows.sort(function (a, b) {
+        if (apState.sortKey === "progress") return (a.progressPct - b.progressPct) * apState.sortDir;
+        if (apState.sortKey === "block") return a.block.localeCompare(b.block) * apState.sortDir;
+        return (a.progressPct - b.progressPct) || (b.totalProblems - a.totalProblems);
+      });
+
+      setEl("apTableCountBadge", "Menampilkan " + bRows.length + " Blok (" + ap.total + " AP)");
+      var totalPagesB = Math.max(1, Math.ceil(bRows.length / apState.pageSize));
+      if (apState.page > totalPagesB) apState.page = totalPagesB;
+      var bSlice = bRows.slice((apState.page - 1) * apState.pageSize, apState.page * apState.pageSize);
+
+      if (tbody) {
+        if (bSlice.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:#94A3B8;">Tidak ada blok yang cocok.</td></tr>';
+        } else {
+          tbody.innerHTML = bSlice.map(function (b) {
+            var stLbl = b.blockStage === "completed" ? "Selesai 100%" : (b.blockStage === "without_ap" ? "Belum Ada TL" : "Dalam Proses");
+            var stCls = b.blockStage === "completed" ? "status-selesai" : (b.blockStage === "without_ap" ? "status-belum" : "status-pengerjaan");
+            var dlTxt = b.overdueCount > 0
+              ? '<span class="badge-status-overdue">' + b.overdueCount + ' AP lewat tenggat</span>'
+              : (b.targetDate || "—");
+            var catPreview = b.categories.slice(0, 2).join(", ") + (b.categories.length > 2 ? " +" + (b.categories.length - 2) : "");
+            return '<tr style="cursor:pointer;" onclick="window.SPT_APP.openBlockActionPlanDrawer(\'' + b.blockKey + '\')">' +
+              '<td>TNKE · ' + b.division + ' · <strong>' + b.block + '</strong></td>' +
+              '<td><strong>' + b.actionPlanCount + ' AP</strong> <small style="color:#64748B;">(' + catPreview + ')</small></td>' +
+              '<td style="text-align:center;"><strong>' + b.completedProblems + ' / ' + b.totalProblems + '</strong> <small style="color:#64748B;">problem</small></td>' +
+              '<td><div class="tbl-progress-cell"><div class="tbl-prog-track"><div class="tbl-prog-fill bg-blue" style="width:' + b.progressPct + '%;"></div></div><span>' + b.progressPct + '%</span></div></td>' +
+              '<td>' + dlTxt + '</td>' +
+              '<td><span class="badge-status ' + stCls + '">' + stLbl + '</span></td>' +
+              '<td style="text-align:center;"><button type="button" class="btn-secondary" style="padding:2px 8px;font-size:11px;">Drill-Down &rarr;</button></td>' +
+            '</tr>';
+          }).join("");
+        }
+      }
+      renderPagination("apPaginationWrap", apState.page, apState.pageSize, bRows.length, "renderActionPlanMonitoringPage");
+      return;
+    }
+
+    setEl("apKpiTotalLbl", "Total Action Plan");
+    setEl("apKpiSchedLbl", "Dijadwalkan");
+    setEl("apKpiInProgLbl", "Dikerjakan");
+    setEl("apKpiCompLbl", "Selesai");
+    setEl("apKpiOverdueLbl", "Lewat Tenggat");
     setEl("apKpiTotal", ap.total);
     setEl("apKpiPct", ap.completionPct != null ? "(" + fmt(ap.completionPct, 1) + "%)" : "(—)");
     setEl("apKpiScheduled", ap.scheduled);
@@ -388,15 +600,27 @@
     setEl("apKpiOverdue", dl.overdue);
     setEl("apTabBadgeCount", ap.total);
 
-    var q = (document.getElementById("apSearchInput") ? document.getElementById("apSearchInput").value : "").toLowerCase().trim();
-    var stageF = document.getElementById("apFilterStage") ? document.getElementById("apFilterStage").value : "all";
-    var dlF = document.getElementById("apFilterDeadline") ? document.getElementById("apFilterDeadline").value : "all";
+    if (thead) {
+      thead.innerHTML = '<tr>' +
+        '<th style="cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable(\'id\')">ID Action Plan &#8597;</th>' +
+        '<th>Problem Terkait</th>' +
+        '<th style="cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable(\'block\')">Estate · Divisi · Blok &#8597;</th>' +
+        '<th>Tindakan Action Plan</th>' +
+        '<th style="text-align:right;">Target &amp; Realisasi</th>' +
+        '<th style="width:110px;cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable(\'progress\')">Progress &#8597;</th>' +
+        '<th>PIC</th>' +
+        '<th style="cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable(\'targetDate\')">Deadline &#8597;</th>' +
+        '<th>Status Eksekusi</th>' +
+        '<th style="text-align:center;">Detail</th>' +
+      '</tr>';
+    }
 
     var rows = ap.records.filter(function (r) {
       if (stageF !== "all" && r.stage !== stageF) return false;
       if (dlF !== "all" && r.deadlineBucket !== dlF) return false;
       if (q) {
-        var hay = (r.id + " " + r.problemId + " " + r.block + " " + r.action + " " + r.pic).toLowerCase();
+        var pIdsStr = Array.isArray(r.problemIds) ? r.problemIds.join(" ") : r.problemId;
+        var hay = (r.id + " " + pIdsStr + " " + r.block + " " + r.action + " " + r.pic).toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
@@ -432,9 +656,11 @@
             var apRoleFix = acv.reviewerRole || "Askep";
             qcApFlag = '<div><span style="display:inline-block;margin-top:3px;font-size:9.5px;font-weight:700;color:#DC2626;background:#FEE2E2;border:1px solid #FCA5A5;border-radius:999px;padding:1px 6px;" title="Permintaan review Askep/Manager; keputusan revisi atau abaikan ada pada Asisten">! Review ' + apRoleFix + '</span></div>';
           }
+          var pIdsArr = Array.isArray(r.problemIds) && r.problemIds.length ? r.problemIds : [r.problemId];
+          var probCellLabel = pIdsArr.length > 1 ? (pIdsArr[0] + ' <small style="color:#64748B;">(+' + (pIdsArr.length - 1) + ')</small>') : pIdsArr[0];
           return '<tr style="cursor:pointer;" onclick="window.SPT_APP.openActionPlanDetailDrawer(\'' + r.id + '\')">' +
             '<td><strong>' + r.id + '</strong></td>' +
-            '<td onclick="event.stopPropagation(); window.SPT_APP.openProblemFromActionPlan(\'' + r.problemId + '\')"><a href="javascript:void(0)" style="color:#2563EB;font-weight:600;">' + r.problemId + '</a></td>' +
+            '<td onclick="event.stopPropagation(); window.SPT_APP.openProblemFromActionPlan(\'' + pIdsArr[0] + '\')"><a href="javascript:void(0)" style="color:#2563EB;font-weight:600;">' + probCellLabel + '</a></td>' +
             '<td onclick="event.stopPropagation(); window.SPT_APP.focusBlockOnProblemMap(\'' + r.division + '\', \'' + r.block + '\')">TNKE · ' + r.division + ' · <strong>' + r.block + '</strong></td>' +
             '<td>' + r.action + '</td>' +
             '<td style="text-align:right;">' + fmt(r.actualVolume, 1) + ' / ' + fmt(r.targetVolume, 1) + ' ' + r.unit + '</td>' +
@@ -901,6 +1127,8 @@
       openActionPlanFromProblem: openActionPlanFromProblem,
       exportProblemInventoryCsv: exportProblemInventoryCsv,
       renderActionPlanMonitoringPage: renderActionPlanMonitoringPage,
+      setActionPlanViewMode: setActionPlanViewMode,
+      openBlockActionPlanDrawer: openBlockActionPlanDrawer,
       sortActionPlanTable: sortActionPlanTable,
       openActionPlanDetailDrawer: openActionPlanDetailDrawer,
       completeActionPlanAndRefresh: completeActionPlanAndRefresh,

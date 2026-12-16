@@ -13,7 +13,7 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="leaflet.css">
-  <link rel="stylesheet" href="styles.css?v=20261216a">
+  <link rel="stylesheet" href="styles.css?v=20261216e">
 </head>
 
 <body>
@@ -619,7 +619,7 @@
                   <div>
                     <h3 class="prob-panel-title" id="probPanelTitle2" style="display:inline-flex;align-items:center;gap:5px;">
                       <span>Blok Prioritas</span>
-                      <button type="button" id="btnProbPrioInfo" onclick="window.SPT_APP.toggleProbPrioInfo(event)" title="Skor Prioritas = (Major × 3) + (Minor × 1)" aria-label="Informasi rumus skor Blok Prioritas" style="width:17px;height:17px;border-radius:50%;border:1px solid #CBD5E1;background:#F8FAFC;color:#475569;font-size:10.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;">i</button>
+                      <button type="button" id="btnProbPrioInfo" onclick="window.SPT_APP.toggleProbPrioInfo(event)" title="Skor Prioritas = Severity (1/2/3) × Sensitivity (Major 3 / Minor 1)" aria-label="Informasi rumus skor Blok Prioritas" style="width:17px;height:17px;border-radius:50%;border:1px solid #CBD5E1;background:#F8FAFC;color:#475569;font-size:10.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;">i</button>
                     </h3>
                     <span class="prob-panel-scale-note" id="probPanelSub2">Heatmap skor keparahan per divisi</span>
                   </div>
@@ -1637,6 +1637,15 @@
                   <option value="Minor">Minor</option>
                 </select>
               </div>
+              <div class="tool-field">
+                <label for="ptFilterSeverityLevel">Severity</label>
+                <select id="ptFilterSeverityLevel" class="tool-select" onchange="window.SPT_APP.renderProblemInventoryPage(1)">
+                  <option value="all">Semua</option>
+                  <option value="Ringan">Ringan</option>
+                  <option value="Sedang">Sedang</option>
+                  <option value="Berat">Berat</option>
+                </select>
+              </div>
               <span id="ptTableCountBadge" style="font-size:11px;color:#64748B;padding-bottom:6px;">Menampilkan 42 temuan</span>
             </div>
           </div>
@@ -1651,6 +1660,7 @@
                     <th style="cursor:pointer;" onclick="window.SPT_APP.sortProblemInventory('block')">Divisi / Blok &#8597;</th>
                     <th style="cursor:pointer;" onclick="window.SPT_APP.sortProblemInventory('categoryName')">Kategori &#8597;</th>
                     <th style="cursor:pointer;" onclick="window.SPT_APP.sortProblemInventory('severity')">Sensitivitas &#8597;</th>
+                    <th style="cursor:pointer;" onclick="window.SPT_APP.sortProblemInventory('severityLevel')">Severity &#8597;</th>
                     <th style="text-align:right;">Volume &amp; Unit</th>
                     <th style="cursor:pointer;" onclick="window.SPT_APP.sortProblemInventory('identifiedDate')">Tgl Identifikasi &#8597;</th>
                     <th>Status Action Plan</th>
@@ -1758,9 +1768,13 @@
            ==================================================================== -->
             <section id="viewAction" class="view-panel detail-view">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-          <div style="display:flex;align-items:center;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <h2 class="detail-title" style="margin:0;font-size:16px;">Monitoring Action Plan</h2>
-            <span class="badge-pill" id="apTabBadgeCount">38</span>
+            <span class="badge-pill" id="apTabBadgeCount">101</span>
+            <div class="prob-segmented-group" aria-label="Mode tampilan Action Plan">
+              <button type="button" class="btn-prob-basis active" id="btnApViewBlock" onclick="window.SPT_APP.setActionPlanViewMode('block')">Per Blok</button>
+              <button type="button" class="btn-prob-basis" id="btnApViewAp" onclick="window.SPT_APP.setActionPlanViewMode('ap')">Per Action Plan</button>
+            </div>
             <span class="badge-data-simulasi">Data Simulasi &middot; Cutoff 30 Sep 2026</span>
           </div>
           <button type="button" class="btn-secondary" onclick="window.SPT_APP.exportActionPlanCsv()">Export CSV</button>
@@ -1771,24 +1785,24 @@
           <!-- 4 Compact Counts + Completion & Overdue -->
           <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:12px;">
             <div class="table-container-card" style="padding:10px 14px;">
-              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Total Action Plan</div>
-              <div style="font-size:22px;font-weight:800;color:#0F172A;margin-top:2px;"><span id="apKpiTotal">38</span> <span style="font-size:12px;color:#2563EB;font-weight:700;" id="apKpiPct">(73,7%)</span></div>
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;" id="apKpiTotalLbl">Total Blok</div>
+              <div style="font-size:22px;font-weight:800;color:#0F172A;margin-top:2px;"><span id="apKpiTotal">101</span> <span style="font-size:12px;color:#2563EB;font-weight:700;" id="apKpiPct">(—)</span></div>
             </div>
             <div class="table-container-card" style="padding:10px 14px;">
-              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Dijadwalkan</div>
-              <div style="font-size:22px;font-weight:800;color:#64748B;margin-top:2px;" id="apKpiScheduled">4</div>
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;" id="apKpiSchedLbl">Belum Ada TL</div>
+              <div style="font-size:22px;font-weight:800;color:#64748B;margin-top:2px;" id="apKpiScheduled">0</div>
             </div>
             <div class="table-container-card" style="padding:10px 14px;">
-              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Dikerjakan</div>
-              <div style="font-size:22px;font-weight:800;color:#2563EB;margin-top:2px;" id="apKpiInProgress">6</div>
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;" id="apKpiInProgLbl">Dalam Proses</div>
+              <div style="font-size:22px;font-weight:800;color:#2563EB;margin-top:2px;" id="apKpiInProgress">0</div>
             </div>
             <div class="table-container-card" style="padding:10px 14px;">
-              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Selesai</div>
-              <div style="font-size:22px;font-weight:800;color:#059669;margin-top:2px;" id="apKpiCompleted">28</div>
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;text-transform:uppercase;" id="apKpiCompLbl">Selesai 100%</div>
+              <div style="font-size:22px;font-weight:800;color:#059669;margin-top:2px;" id="apKpiCompleted">0</div>
             </div>
             <div class="table-container-card" style="padding:10px 14px;border-left:3px solid #DC2626;">
-              <div style="font-size:10.5px;font-weight:700;color:#DC2626;text-transform:uppercase;">Lewat Tenggat</div>
-              <div style="font-size:22px;font-weight:800;color:#DC2626;margin-top:2px;" id="apKpiOverdue">1</div>
+              <div style="font-size:10.5px;font-weight:700;color:#DC2626;text-transform:uppercase;" id="apKpiOverdueLbl">Blok Lewat Tenggat</div>
+              <div style="font-size:22px;font-weight:800;color:#DC2626;margin-top:2px;" id="apKpiOverdue">0</div>
             </div>
           </div>
 
@@ -1826,7 +1840,7 @@
           <div class="table-container-card">
             <div class="table-scroll-wrapper">
               <table class="dense-table" id="apMonitoringTable">
-                <thead>
+                <thead id="apMonitoringTableHead">
                   <tr>
                     <th style="cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable('id')">ID Action Plan &#8597;</th>
                     <th>Problem Terkait</th>
@@ -2847,7 +2861,7 @@
   <script src="tnke_geojson.js"></script>
   <script src="tnke_tracking_geojson.js"></script>
   <script src="tnke_problem_tags_geojson.js"></script>
-  <script src="tnke_spt_problem_master_16.js"></script>
+  <script src="tnke_spt_problem_master_16.js?v=20261216e"></script>
   <script src="tnke_action_plan_mockup.js"></script>
   <script src="tnke_master.js"></script>
   <script src="tnke_store.js"></script>
@@ -2856,9 +2870,9 @@
   <script src="data.js"></script>
   <script src="yield_service.js"></script>
   <script src="tnke_bccr_data.js?v=20261216a"></script>
-  <script src="dashboard_selectors.js?v=20261216a"></script>
-  <script src="app.js?v=20261216b"></script>
-  <script src="phase2b_operational.js"></script>
+  <script src="dashboard_selectors.js?v=20261216i"></script>
+  <script src="app.js?v=20261216i"></script>
+  <script src="phase2b_operational.js?v=20261216i"></script>
   <script src="login.js"></script>
 </body>
 

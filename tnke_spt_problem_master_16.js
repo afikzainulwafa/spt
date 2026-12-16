@@ -5,7 +5,7 @@
     "description": "SPT canonical 16 categories aligned with official Timeframe, Sensitivity, and Problem Unit (Ha, Pkk, Unit)",
     "categories": [
       { "id": "SPT-01", "name": "Pasar Pikul Semak", "timeframe": "Short Term", "sensitivity": "Major", "unit": "Ha", "basis": "luas", "example_action": "Semprot pasar pikul" },
-      { "id": "SPT-02", "name": "Underpruning", "timeframe": "Short Term", "sensitivity": "Major", "unit": "Pkk", "basis": "pokok", "example_action": "Penambahan HK pruning / Borongan" },
+      { "id": "SPT-02", "name": "Underpruning", "timeframe": "Short Term", "sensitivity": "Major", "unit": "Ha", "basis": "luas", "example_action": "Penambahan HK pruning / Borongan" },
       { "id": "SPT-03", "name": "Areal Banjir / Tergenang", "timeframe": "Short Term", "sensitivity": "Major", "unit": "Ha", "basis": "luas", "example_action": "Penanganan areal banjir / drainase" },
       { "id": "SPT-04", "name": "Titi Panen Kurang / Rusak", "timeframe": "Short Term", "sensitivity": "Major", "unit": "Unit", "basis": "infrastruktur", "example_action": "Penambahan Titi Panen" },
       { "id": "SPT-05", "name": "Piringan Semak", "timeframe": "Short Term", "sensitivity": "Minor", "unit": "Pkk", "basis": "pokok", "example_action": "Semprot Piringan" },
