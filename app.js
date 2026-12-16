@@ -3527,14 +3527,18 @@
       ? [
           ['Distribusi Problem', '16 Kategori Resmi · Major / Minor', 'Tren Identifikasi Mingguan', 'Temuan baru per minggu (non-kumulatif)'],
           ['Profil Blok', 'Blok terdampak vs terobservasi', 'Tren Sebaran Problem', 'Blok terdampak kumulatif per minggu'],
-          ['Blok Prioritas', 'Top 5 blok berdasarkan jumlah temuan', 'Tren Blok Prioritas', 'Akumulasi temuan Top 5 blok per minggu']
+          ['Blok Prioritas', 'Heatmap skor keparahan per divisi', 'Tren Blok Prioritas', 'Akumulasi temuan Top 5 blok per minggu']
         ]
       : [
           ['Cakupan per Kegiatan', 'Proporsi: Luas cakupan', 'Tren Cakupan per Kegiatan', 'Kumulatif mingguan per kegiatan (ha)'],
           ['Penyelesaian per Divisi', 'Blok selesai (100% coverage)', 'Tren Penyelesaian Blok', 'Jumlah blok diselesaikan per minggu'],
           ['Progress Mingguan', 'Realisasi per minggu (ha) vs target statis', 'Tren Kumulatif Mingguan', 'Kumulatif s.d. evaluasi 30 Sep & proyeksi W5–W7']
         ];
-    if (titleEl && titles[idx]) titleEl.textContent = titles[idx][isBack ? 2 : 0];
+    if (titleEl && titles[idx]) {
+      var titleSpan = titleEl.querySelector('span');
+      if (titleSpan) titleSpan.textContent = titles[idx][isBack ? 2 : 0];
+      else titleEl.textContent = titles[idx][isBack ? 2 : 0];
+    }
     if (subEl && titles[idx]) subEl.textContent = titles[idx][isBack ? 3 : 1];
   }
 
@@ -3717,6 +3721,49 @@
     }
   }
 
+  function setProbPrioDrill(opts, ev) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (!state.probPrioView) state.probPrioView = { division: null, tierIndex: null, blockKey: null };
+    if (opts) {
+      if (Object.prototype.hasOwnProperty.call(opts, 'division')) state.probPrioView.division = opts.division;
+      if (Object.prototype.hasOwnProperty.call(opts, 'tierIndex')) state.probPrioView.tierIndex = opts.tierIndex;
+      if (Object.prototype.hasOwnProperty.call(opts, 'blockKey')) state.probPrioView.blockKey = opts.blockKey;
+    }
+    renderProblemDashboardDetail();
+  }
+
+  function resetProbPrioDrill() {
+    state.probPrioView = { division: null, tierIndex: null, blockKey: null };
+    renderProblemDashboardDetail();
+  }
+
+  function formatProblemQty(vol, unit) {
+    var num = Number(vol) || 0;
+    var u = unit || 'Unit';
+    var dec = (u === 'Ha') ? 1 : (Math.abs(num - Math.round(num)) > 0.01 ? 1 : 0);
+    return formatNum(num, dec) + ' ' + u;
+  }
+
+  function formatVolumeByUnitChips(volMap) {
+    if (!volMap) return '';
+    var order = ['Ha', 'Pkk', 'Unit', 'Meter'];
+    var labels = { Ha: 'Luas', Pkk: 'Pokok', Unit: 'Infra', Meter: 'Panjang' };
+    var keys = order.filter(function (k) { return Number(volMap[k]) > 0; });
+    Object.keys(volMap).forEach(function (k) {
+      if (keys.indexOf(k) === -1 && Number(volMap[k]) > 0) keys.push(k);
+    });
+    if (!keys.length) return '';
+    return '<div class="prob-qty-strip">' + keys.map(function (u) {
+      var lbl = labels[u] ? '<span class="prob-qty-chip-lbl">' + labels[u] + ':</span> ' : '';
+      return '<span class="prob-qty-chip unit-' + u.toLowerCase() + '">' + lbl + '<strong>' + formatProblemQty(volMap[u], u) + '</strong></span>';
+    }).join('') + '</div>';
+  }
+
+  function setProbDistMode(mode) {
+    state.probDistMode = (mode === 'top4') ? 'top4' : 'all';
+    renderProblemDashboardDetail();
+  }
+
   function setProblemObsFilter(mode) {
     state.probObsFilter = mode === 'completed_only' ? 'completed_only' : 'all';
     var bAll = document.getElementById('btnProbObsAll');
@@ -3737,48 +3784,86 @@
     });
     if (!pSel) return;
 
-    // PANEL 0 FRONT: Distribusi Problem (16 categories grouped + Major/Minor stacked bar)
+    // PANEL 0 FRONT: Distribusi Problem (All 16 categories with Quantification + Major/Minor stacked bar)
     var distEl = document.getElementById('probDistFrontBody');
     if (distEl) {
-      var cats = pSel.distribution.categoriesGrouped || [];
+      var groupedCats = pSel.distribution.categoriesGrouped || [];
       var allCats = pSel.distribution.categoriesAll || [];
+      var full16Cats = pSel.distribution.categoriesFull16 || allCats;
+      var volByUnit = pSel.distribution.volumeByUnit || {};
       var total = pSel.summary.total;
       var sev = pSel.distribution.severity;
-      var slices = cats.map(function (c) {
+      var showAll16 = (state.probDistMode !== 'top4');
+      var displayCats = showAll16 ? full16Cats : groupedCats;
+
+      var donutSource = showAll16 ? allCats : groupedCats;
+      var slices = donutSource.map(function (c) {
         return {
           label: c.name,
           value: c.count,
           color: c.color,
           tooltip: c.name === 'Lainnya' && c.children
-            ? ('Lainnya (' + c.children.length + ' kategori): ' + c.count + ' temuan — ' + c.children.map(function (x) { return x.name + ' (' + x.count + ')'; }).join(', '))
-            : (c.name + ': ' + c.count + ' (' + formatNum(c.pct, 1) + '%)')
+            ? ('Lainnya (' + c.children.length + ' kategori): ' + c.count + ' temuan — ' + c.children.map(function (x) { return x.name + ' (' + formatProblemQty(x.volume, x.unit) + ', ' + x.count + ' titik)'; }).join(', '))
+            : (c.name + ': ' + formatProblemQty(c.volume, c.unit) + ' · ' + c.count + ' titik (' + formatNum(c.pct, 1) + '%)')
         };
       });
-      var legHtml = cats.map(function (c) {
-        var extra = (c.name === 'Lainnya' && c.children) ? (' title="' + c.children.map(function (x) { return x.name + ': ' + x.count; }).join(' | ') + '"') : '';
-        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;margin:3px 0;"' + extra + '>' +
-          '<span style="display:inline-flex;align-items:center;gap:5px;min-width:0;"><i style="width:8px;height:8px;border-radius:2px;background:' + c.color + ';flex:none;"></i><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + c.name + '</span></span>' +
-          '<strong style="white-space:nowrap;flex-shrink:0;">' + c.count + ' <small style="font-weight:500;color:#64748B;">(' + (c.pct != null ? formatNum(c.pct, 1) + '%' : '—') + ')</small></strong>' +
-        '</div>';
+
+      var safeCatStr = function (s) {
+        return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      };
+
+      var legHtml = displayCats.map(function (c) {
+        if (c.name === 'Lainnya' && c.children) {
+          var restUnits = c.volumeByUnit || {};
+          var restSummary = Object.keys(restUnits).map(function (u) { return formatProblemQty(restUnits[u], u); }).join(' · ');
+          var extraTitle = c.children.map(function (x) { return x.name + ': ' + formatProblemQty(x.volume, x.unit) + ' (' + x.count + ' titik)'; }).join(' | ');
+          return '<button type="button" class="prob-cat-row is-lainnya" onclick="window.SPT_APP.setProbDistMode(\'all\')" title="Klik untuk melihat seluruh 16 kategori — ' + extraTitle + '">' +
+            '<span class="prob-cat-left"><i style="background:' + c.color + ';"></i><span class="prob-cat-title">Lainnya (' + c.children.length + ' kategori) &rsaquo;</span></span>' +
+            '<span class="prob-cat-right">' +
+              (restSummary ? '<span class="prob-qty-badge unit-mixed">' + restSummary + '</span>' : '') +
+              '<strong class="prob-cat-cnt">' + c.count + ' <small>(' + (c.pct != null ? formatNum(c.pct, 1) + '%' : '—') + ')</small></strong>' +
+            '</span>' +
+          '</button>';
+        }
+        var isZero = (c.count === 0);
+        return '<button type="button" class="prob-cat-row' + (isZero ? ' is-zero' : '') + '" onclick="window.SPT_APP.goToProblemTaggingWithFilters({ search: \'' + safeCatStr(c.name) + '\' })" title="' + c.name + ': ' + formatProblemQty(c.volume, c.unit) + ' · ' + c.count + ' titik (Major ' + (c.major || 0) + ', Minor ' + (c.minor || 0) + ') — Klik untuk buka di Problem Tagging">' +
+          '<span class="prob-cat-left"><i style="background:' + c.color + ';"></i><span class="prob-cat-title">' + c.name + '</span></span>' +
+          '<span class="prob-cat-right">' +
+            '<span class="prob-qty-badge unit-' + String(c.unit || 'unit').toLowerCase() + '">' + formatProblemQty(c.volume, c.unit) + '</span>' +
+            '<strong class="prob-cat-cnt">' + c.count + ' <small>(' + (c.pct != null ? formatNum(c.pct, 1) + '%' : '0,0%') + ')</small></strong>' +
+          '</span>' +
+        '</button>';
       }).join('');
+
       var wMaj = total > 0 ? (sev.major / total) * 100 : 0;
       var wMin = total > 0 ? (sev.minor / total) * 100 : 0;
 
       distEl.innerHTML = (total === 0
         ? '<div style="padding:24px 0;text-align:center;color:#64748B;font-size:12px;">Belum ada problem teridentifikasi pada scope ini.</div>'
-        : '<div style="font-size:21px;font-weight:800;color:#0F172A;">' + total + ' <span style="font-size:11.5px;font-weight:600;color:#64748B;">problem (' + allCats.length + '/16 kategori)</span></div>' +
-          '<div class="donut-chart-box" style="width:112px;height:112px;margin:6px auto;">' +
-            '<svg viewBox="0 0 160 160" class="activity-donut-svg" id="probDistCatDonutSvg"></svg>' +
-            '<div class="donut-center-metric"><strong class="donut-center-ha" style="font-size:17px;">' + total + '</strong><span class="donut-center-lbl" style="font-size:9px;">problem</span></div>' +
+        : '<div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">' +
+              '<div style="font-size:20px;font-weight:800;color:#0F172A;">' + total + ' <span style="font-size:11px;font-weight:600;color:#64748B;">problem (' + allCats.length + '/16 kategori)</span></div>' +
+            '</div>' +
+            formatVolumeByUnitChips(volByUnit) +
           '</div>' +
-          '<div style="margin-bottom:6px;">' + legHtml + '</div>' +
-          '<div style="border-top:1px solid #E2E8F0;padding-top:6px;">' +
+          '<div class="donut-chart-box" style="width:96px;height:96px;margin:4px auto;">' +
+            '<svg viewBox="0 0 160 160" class="activity-donut-svg" id="probDistCatDonutSvg"></svg>' +
+            '<div class="donut-center-metric"><strong class="donut-center-ha" style="font-size:15.5px;">' + total + '</strong><span class="donut-center-lbl" style="font-size:8.5px;">titik</span></div>' +
+          '</div>' +
+          '<div class="prob-cat-list-hdr">' +
+            '<span>Kategori &amp; Kuantifikasi</span>' +
+            '<span class="prob-view-toggle">' +
+              '<button type="button" class="' + (showAll16 ? 'active' : '') + '" onclick="window.SPT_APP.setProbDistMode(\'all\')">Semua (' + full16Cats.length + ')</button>' +
+              '<button type="button" class="' + (!showAll16 ? 'active' : '') + '" onclick="window.SPT_APP.setProbDistMode(\'top4\')">Top 4</button>' +
+            '</span>' +
+          '</div>' +
+          '<div class="prob-cat-scroll">' + legHtml + '</div>' +
+          '<div style="border-top:1px solid #E2E8F0;padding-top:5px;margin-top:4px;">' +
             '<div class="dash-div-row-hdr"><span>Sensitivitas (16 Kategori)</span><strong style="white-space:nowrap;">Major ' + sev.major + ' · Minor ' + sev.minor + '</strong></div>' +
             '<div class="dash-stack-bar">' +
               (sev.major > 0 ? '<span style="width:' + wMaj.toFixed(1) + '%;background:#DC2626;">' + sev.major + ' (' + formatNum(sev.majorPct, 1) + '%)</span>' : '') +
               (sev.minor > 0 ? '<span style="width:' + wMin.toFixed(1) + '%;background:#F59E0B;">' + sev.minor + ' (' + formatNum(sev.minorPct, 1) + '%)</span>' : '') +
             '</div>' +
-            '<div style="font-size:10.5px;color:#64748B;">Aktif: ' + allCats.length + ' dari 16 kategori resmi SPT.</div>' +
           '</div>');
       if (total > 0) renderSimpleDonutSvg(document.getElementById('probDistCatDonutSvg'), slices);
     }
@@ -3856,37 +3941,201 @@
       profWkNote.textContent = 'Blok dengan temuan kumulatif · ' + shareObs + ' dari blok terobservasi saat evaluasi.';
     }
 
-    // PANEL 2 FRONT: Blok Prioritas (Top 5 by Score = Major×3 + Minor×1)
+    // PANEL 2 FRONT: Blok Prioritas — Heatmap 5 Level Skor per Divisi (3-level drill-down)
     var prio = pSel.priorityBlocks;
     var prioEl = document.getElementById('probPriorityFrontBody');
+    var prioSub = document.getElementById('probPanelSub2');
     if (prioEl) {
-      var maxTop = prio.topFive.length ? Math.max.apply(null, prio.topFive.map(function (b) { return b.total; })) : 1;
-      var infoBox = '<div id="probPrioInfoPopover" style="display:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:7px;padding:7px 9px;margin-bottom:7px;font-size:11px;color:#1E3A8A;line-height:1.4;">' +
-        '<strong>Metode Skoring Blok Prioritas:</strong><br/>' +
-        'Skor = (<strong>Major &times; 3</strong>) + (<strong>Minor &times; 1</strong>).<br/>' +
-        '<span style="color:#475569;">Blok dengan bobot temuan Major lebih tinggi diprioritaskan di peringkat atas.</span>' +
-      '</div>';
-      var topHtml = infoBox + '<div style="font-size:21px;font-weight:800;color:#DC2626;margin-bottom:6px;">' + prio.topFiveTotal + ' / ' + pSel.summary.total + ' <span style="font-size:11.5px;font-weight:600;color:#64748B;">temuan pada Top 5 (' + (prio.topFiveSharePct != null ? formatNum(prio.topFiveSharePct, 1) + '%' : '—') + ')</span></div>';
-      if (!prio.topFive.length) {
-        topHtml += '<div style="padding:20px 0;text-align:center;color:#64748B;font-size:12px;">Tidak ada blok prioritas pada scope ini.</div>';
-      } else {
-        prio.topFive.forEach(function (b) {
-          var wM = (b.major / maxTop) * 100;
-          var wN = (b.minor / maxTop) * 100;
-          topHtml += '<button type="button" class="dash-priority-btn" onclick="window.SPT_APP.goToProblemTaggingWithFilters({ search: \'' + b.block + '\' })" title="Buka Problem Tagging untuk blok ' + b.block + ' (Skor ' + b.score + ' = ' + b.major + '×3 + ' + b.minor + '×1)">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:3px;">' +
-              '<span><strong>' + b.block + '</strong> <small style="color:#64748B;">· ' + b.division + '</small></span>' +
-              '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="background:#FEE2E2;color:#B91C1C;border-radius:4px;padding:1px 5px;font-size:10px;font-weight:700;">Skor ' + b.score + '</span><strong style="color:#0F172A;">' + b.total + ' temuan</strong></span>' +
-            '</div>' +
-            '<div class="dash-stack-bar" style="height:12px;margin:0;">' +
-              (b.major > 0 ? '<span style="width:' + wM.toFixed(1) + '%;background:#DC2626;font-size:9px;">' + b.major + '</span>' : '') +
-              (b.minor > 0 ? '<span style="width:' + wN.toFixed(1) + '%;background:#F59E0B;font-size:9px;">' + b.minor + '</span>' : '') +
-            '</div>' +
-          '</button>';
-        });
-        topHtml += '<div class="dash-trend-legend" style="margin-top:4px;"><span><i style="background:#DC2626"></i>Major (×3)</span><span><i style="background:#F59E0B"></i>Minor (×1)</span><span style="margin-left:auto;">Klik blok untuk detail &rsaquo;</span></div>';
+      var tiers = prio.tiers || [
+        { index: 0, key: 'tier-0-3', label: '0–3', name: 'Rendah', color: '#16A34A', textColor: '#FFFFFF', chipText: '#14532D' },
+        { index: 1, key: 'tier-4-6', label: '4–6', name: 'Ringan', color: '#84CC16', textColor: '#365314', chipText: '#365314' },
+        { index: 2, key: 'tier-7-9', label: '7–9', name: 'Sedang', color: '#EAB308', textColor: '#713F12', chipText: '#713F12' },
+        { index: 3, key: 'tier-10-12', label: '10–12', name: 'Tinggi', color: '#F97316', textColor: '#FFFFFF', chipText: '#9A3412' },
+        { index: 4, key: 'tier-13-plus', label: '≥13', name: 'Kritis', color: '#EF4444', textColor: '#FFFFFF', chipText: '#991B1B' }
+      ];
+      var tOrder = [4, 3, 2, 1, 0]; // Kritis (red) -> Rendah (green)
+      var prioDivs = prio.divisions || [];
+      var allScored = prio.allBlocks || [];
+      var isGlobalDiv = (state.division && state.division !== 'all' && state.division !== 'Semua Divisi');
+
+      if (!state.probPrioView) state.probPrioView = { division: null, tierIndex: null, blockKey: null };
+      var pv = state.probPrioView;
+      if (isGlobalDiv && pv.division !== state.division && pv.lastGlobalDiv !== state.division) {
+        pv.division = state.division;
+        pv.tierIndex = null;
+        pv.blockKey = null;
       }
-      prioEl.innerHTML = topHtml;
+      pv.lastGlobalDiv = isGlobalDiv ? state.division : null;
+
+      // Validate active block/division against current scoped data
+      var activeBlock = pv.blockKey ? allScored.find(function (b) { return b.blockKey === pv.blockKey; }) : null;
+      if (pv.blockKey && !activeBlock) { pv.blockKey = null; }
+      var activeDivName = (pv.division && prioDivs.some(function (d) { return d.division === pv.division; })) ? pv.division : null;
+      var activeTierIdx = (pv.tierIndex !== null && pv.tierIndex !== undefined && pv.tierIndex >= 0 && pv.tierIndex <= 4) ? pv.tierIndex : null;
+
+      var infoBox = '<div id="probPrioInfoPopover" style="display:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:7px;padding:7px 9px;margin-bottom:7px;font-size:11px;color:#1E3A8A;line-height:1.4;">' +
+        '<strong>Metode Skoring &amp; Level Heatmap:</strong><br/>' +
+        'Skor = (<strong>Major &times; 3</strong>) + (<strong>Minor &times; 1</strong>).<br/>' +
+        '<span style="color:#475569;">5 level: <strong>0–3</strong> (Rendah), <strong>4–6</strong> (Ringan), <strong>7–9</strong> (Sedang), <strong>10–12</strong> (Tinggi), <strong>&ge;13</strong> (Kritis). Klik segmen warna atau legenda untuk melihat daftar blok.</span>' +
+      '</div>';
+
+      var safeJsStr = function (s) {
+        return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      };
+
+      var html = infoBox;
+
+      if (activeBlock) {
+        // LEVEL 3: Detail Masalah Blok
+        var bTier = tiers[activeBlock.tierIndex] || tiers[0];
+        if (prioSub) prioSub.textContent = 'Detail masalah · ' + activeBlock.block + ' (' + activeBlock.division + ')';
+        html += '<div class="prio-drill-bar">' +
+          '<button type="button" class="dash-block-chip" onclick="window.SPT_APP.setProbPrioDrill({ blockKey: null })">&larr; Daftar Blok</button>' +
+          '<button type="button" class="dash-block-chip" onclick="window.SPT_APP.resetProbPrioDrill()">Semua Divisi</button>' +
+        '</div>';
+
+        var bTotal = activeBlock.total || 0;
+        var wMaj = bTotal > 0 ? (activeBlock.major / bTotal) * 100 : 0;
+        var wMin = bTotal > 0 ? (activeBlock.minor / bTotal) * 100 : 0;
+        html += '<div class="prio-block-summary">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<div><strong style="font-size:15px;color:#0F172A;">' + activeBlock.block + '</strong> <span style="font-size:11px;color:#64748B;">· ' + activeBlock.division + '</span></div>' +
+            '<span class="prio-tier-badge ' + bTier.key + '">Skor ' + activeBlock.score + ' · ' + bTier.name + '</span>' +
+          '</div>' +
+          '<div style="font-size:11px;color:#475569;margin-top:3px;"><strong>' + activeBlock.total + ' temuan</strong> (' + activeBlock.major + ' Major ×3 · ' + activeBlock.minor + ' Minor ×1)</div>' +
+          formatVolumeByUnitChips(activeBlock.volumeByUnit) +
+          (bTotal > 0
+            ? '<div class="dash-stack-bar" style="height:10px;margin:6px 0 0;">' +
+                (activeBlock.major > 0 ? '<span style="width:' + wMaj.toFixed(1) + '%;background:#DC2626;font-size:8.5px;">' + activeBlock.major + '</span>' : '') +
+                (activeBlock.minor > 0 ? '<span style="width:' + wMin.toFixed(1) + '%;background:#F59E0B;font-size:8.5px;">' + activeBlock.minor + '</span>' : '') +
+              '</div>'
+            : '') +
+        '</div>';
+
+        if (!activeBlock.categories || !activeBlock.categories.length) {
+          html += '<div style="padding:16px 8px;text-align:center;color:#64748B;font-size:11.5px;">Tidak ada temuan tercatat pada blok ini dalam scope filter saat ini.</div>';
+        } else {
+          html += '<div class="prio-cat-list">';
+          activeBlock.categories.forEach(function (c) {
+            html += '<div class="prio-cat-item">' +
+              '<div style="display:flex;align-items:center;gap:6px;min-width:0;">' +
+                '<i class="prio-cat-dot" style="background:' + (c.color || '#64748B') + ';"></i>' +
+                '<span class="prio-cat-name" title="' + c.name + '">' + c.name + '</span>' +
+              '</div>' +
+              '<div style="display:flex;align-items:center;gap:4px;flex-shrink:0;font-size:10.5px;">' +
+                (c.volume != null ? '<span class="prob-qty-badge unit-' + String(c.unit || 'unit').toLowerCase() + '">' + formatProblemQty(c.volume, c.unit) + '</span>' : '') +
+                (c.major > 0 ? '<span class="prio-sev-pill maj">' + c.major + 'M</span>' : '') +
+                (c.minor > 0 ? '<span class="prio-sev-pill min">' + c.minor + 'm</span>' : '') +
+                '<strong style="color:#0F172A;min-width:22px;text-align:right;">+' + c.score + '</strong>' +
+              '</div>' +
+            '</div>';
+          });
+          html += '</div>';
+        }
+
+        html += '<button type="button" class="prio-jump-btn" onclick="window.SPT_APP.goToProblemTaggingWithFilters({ search: \'' + safeJsStr(activeBlock.block) + '\' })">' +
+          '<span>Buka detail titik di Problem Tagging</span><span>&rarr;</span>' +
+        '</button>';
+
+      } else if (activeDivName !== null || activeTierIdx !== null) {
+        // LEVEL 2: Daftar Blok per Tingkatan Skor
+        var scopeBlocks = allScored.filter(function (b) {
+          if (activeDivName && b.division !== activeDivName) return false;
+          if (activeTierIdx !== null && b.tierIndex !== activeTierIdx) return false;
+          return true;
+        });
+        var scopeAffected = scopeBlocks.filter(function (b) { return b.total > 0; }).length;
+        var scopeLabel = (activeDivName || 'Semua Divisi') + (activeTierIdx !== null ? ' · Skor ' + tiers[activeTierIdx].label : '');
+        if (prioSub) prioSub.textContent = 'Detail blok · ' + scopeLabel;
+
+        html += '<div class="prio-drill-bar">' +
+          '<button type="button" class="dash-block-chip" onclick="window.SPT_APP.resetProbPrioDrill()">&larr; Semua Divisi</button>' +
+          (activeTierIdx !== null
+            ? '<button type="button" class="dash-block-chip" onclick="window.SPT_APP.setProbPrioDrill({ tierIndex: null })">Semua Level</button>'
+            : '') +
+          '<span style="font-size:11px;font-weight:700;color:#334155;margin-left:auto;">' + scopeBlocks.length + ' blok</span>' +
+        '</div>';
+
+        html += '<div style="font-size:11px;color:#64748B;margin-bottom:5px;">' +
+          '<strong>' + scopeLabel + '</strong> · ' + scopeAffected + ' blok dengan temuan' +
+        '</div>';
+
+        if (!scopeBlocks.length) {
+          html += '<div style="padding:18px 0;text-align:center;color:#64748B;font-size:12px;">Tidak ada blok pada tingkatan ini.</div>';
+        } else {
+          var tiersToShow = activeTierIdx !== null ? [activeTierIdx] : tOrder;
+          tiersToShow.forEach(function (tIdx) {
+            var tier = tiers[tIdx];
+            var list = scopeBlocks.filter(function (b) { return b.tierIndex === tIdx; })
+              .sort(function (a, b) { return b.score - a.score || b.total - a.total || a.block.localeCompare(b.block); });
+            if (!list.length) return;
+            html += '<div class="dash-range-section">' +
+              '<div style="display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:' + tier.chipText + ';margin-bottom:4px;">' +
+                '<i style="width:9px;height:9px;border-radius:2px;background:' + tier.color + ';border:1px solid rgba(0,0,0,0.12);display:inline-block;"></i>' +
+                '<span>Skor ' + tier.label + ' · ' + tier.name + ' (' + list.length + ' blok)</span>' +
+              '</div>' +
+              '<div class="dash-block-chips">' +
+                list.map(function (b) {
+                  return '<button type="button" class="dash-block-chip ' + tier.key + '" onclick="window.SPT_APP.setProbPrioDrill({ blockKey: \'' + safeJsStr(b.blockKey) + '\' })" title="' + b.block + ' (' + b.division + ') · Skor ' + b.score + ' · ' + b.total + ' temuan (' + b.major + 'M / ' + b.minor + 'm)">' +
+                    '<span>' + b.block + '</span><span class="prio-chip-score">' + b.score + '</span>' +
+                  '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>';
+          });
+          html += '<div style="font-size:10.5px;color:#64748B;margin-top:4px;">Klik blok untuk melihat rincian masalah &rsaquo;</div>';
+        }
+
+      } else {
+        // LEVEL 1: Overview Heatmap per Divisi
+        if (prioSub) prioSub.textContent = 'Heatmap skor keparahan per divisi';
+        var totalTiers = prio.totalTierCounts || [0, 0, 0, 0, 0];
+        var critTotal = totalTiers[4] || 0;
+        var highTotal = totalTiers[3] || 0;
+        html += '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:5px;flex-wrap:wrap;">' +
+          '<div style="font-size:20px;font-weight:800;color:#DC2626;">' + (critTotal + highTotal) + ' / ' + (prio.totalBlocks || 0) + ' <span style="font-size:11px;font-weight:600;color:#64748B;">blok tinggi–kritis (&ge;10)</span></div>' +
+        '</div>';
+
+        if (!prioDivs.length) {
+          html += '<div style="padding:20px 0;text-align:center;color:#64748B;font-size:12px;">Tidak ada data blok pada scope ini.</div>';
+        } else {
+          prioDivs.forEach(function (d) {
+            var tc = d.tierCounts || [0, 0, 0, 0, 0];
+            var segs = tOrder.map(function (tIdx) {
+              var cnt = tc[tIdx] || 0;
+              if (cnt <= 0 || d.totalBlocks <= 0) return '';
+              var tier = tiers[tIdx];
+              var w = (cnt / d.totalBlocks) * 100;
+              return '<button type="button" class="prio-heat-seg" style="width:' + w.toFixed(1) + '%;background:' + tier.color + ';color:' + tier.textColor + ';" ' +
+                'onclick="window.SPT_APP.setProbPrioDrill({ division: \'' + safeJsStr(d.division) + '\', tierIndex: ' + tIdx + ', blockKey: null }, event)" ' +
+                'title="' + d.division + ' · Skor ' + tier.label + ' (' + tier.name + '): ' + cnt + ' blok">' +
+                (w >= 9 ? cnt : '') +
+              '</button>';
+            }).join('');
+
+            var rightLabel = d.criticalCount > 0
+              ? '<span style="color:#DC2626;">' + d.criticalCount + ' kritis</span> · ' + d.totalBlocks + ' blok &rsaquo;'
+              : (d.highPlusCount > 0 ? '<span style="color:#EA580C;">' + d.highPlusCount + ' tinggi</span> · ' + d.totalBlocks + ' blok &rsaquo;' : d.totalBlocks + ' blok &rsaquo;');
+
+            html += '<div class="dash-div-row-btn prio-div-row" onclick="window.SPT_APP.setProbPrioDrill({ division: \'' + safeJsStr(d.division) + '\', tierIndex: null, blockKey: null })" title="Klik untuk melihat detail blok per level skor di ' + d.division + '">' +
+              '<div class="dash-div-row-hdr"><span>' + d.division + ' <small style="color:#64748B;font-weight:500;">(maks ' + d.maxScore + ')</small></span><strong>' + rightLabel + '</strong></div>' +
+              '<div class="dash-stack-bar prio-heat-bar">' + segs + '</div>' +
+            '</div>';
+          });
+
+          html += '<div class="dash-trend-legend prio-legend-wrap" style="margin-top:6px;gap:4px 8px;font-size:10.5px;">' +
+            tOrder.map(function (tIdx) {
+              var tier = tiers[tIdx];
+              var cnt = totalTiers[tIdx] || 0;
+              return '<button type="button" class="prio-legend-btn" onclick="window.SPT_APP.setProbPrioDrill({ division: null, tierIndex: ' + tIdx + ', blockKey: null })" title="Tampilkan semua blok dengan skor ' + tier.label + ' (' + tier.name + ')">' +
+                '<i style="background:' + tier.color + '"></i><span>' + tier.label + '</span><strong>' + cnt + '</strong>' +
+              '</button>';
+            }).join('') +
+          '</div>';
+        }
+      }
+
+      prioEl.innerHTML = html;
     }
 
     // PANEL 2 BACK: Top 5 Blocks Weekly Cumulative Trend (Fixed Cohort)
@@ -9068,6 +9317,9 @@
     applyProjConfig: applyProjConfig,
     resetProjConfig: resetProjConfig,
     toggleProbPrioInfo: toggleProbPrioInfo,
+    setProbPrioDrill: setProbPrioDrill,
+    resetProbPrioDrill: resetProbPrioDrill,
+    setProbDistMode: setProbDistMode,
     setProblemObsFilter: setProblemObsFilter,
     selectDivisionFromDashboard: selectDivisionFromDashboard,
     switchProdTab: switchProdTab,

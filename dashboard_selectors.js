@@ -1642,29 +1642,68 @@
     var scopedCompletedCount = 0;
     var apById = {};
     dash.actionPlans.records.forEach(function (a) { apById[a.id] = a; });
-    var rawCatCounts = {};
+    var rawCatStats = {};
+    var volumeByUnit = {};
     scopedProblems.forEach(function (p) {
-      rawCatCounts[p.categoryId] = (rawCatCounts[p.categoryId] || 0) + 1;
+      var cId = p.categoryId;
+      var meta = st.catById[cId] || { name: p.categoryName || cId, color: "#64748B", unit: p.unit || "Unit" };
+      var pUnit = p.unit || meta.unit || "Unit";
+      var pVol = Number(p.volume) || 0;
+      var isMaj = String(p.sensitivity || "").toLowerCase() === "major";
+      if (!rawCatStats[cId]) {
+        rawCatStats[cId] = { count: 0, volume: 0, major: 0, minor: 0, unit: pUnit };
+      }
+      rawCatStats[cId].count++;
+      rawCatStats[cId].volume += pVol;
+      if (isMaj) rawCatStats[cId].major++; else rawCatStats[cId].minor++;
+      volumeByUnit[pUnit] = +((volumeByUnit[pUnit] || 0) + pVol).toFixed(2);
       var ap = p.actionPlanId ? apById[p.actionPlanId] : null;
       if (ap && ap.stage === "completed") scopedCompletedCount++;
     });
-    var scopedCatsAll = Object.keys(rawCatCounts).map(function (cId) {
-      var meta = st.catById[cId] || { name: cId, color: "#64748B" };
+    var scopedCatsAll = Object.keys(rawCatStats).map(function (cId) {
+      var meta = st.catById[cId] || { name: cId, color: "#64748B", unit: rawCatStats[cId].unit || "Unit" };
+      var stObj = rawCatStats[cId];
+      var u = stObj.unit || meta.unit || "Unit";
       return {
         key: cId,
         name: meta.name,
         color: meta.color,
-        count: rawCatCounts[cId],
-        pct: formatPct(rawCatCounts[cId], scopedProblems.length)
+        unit: u,
+        count: stObj.count,
+        volume: u === "Ha" ? +stObj.volume.toFixed(1) : +stObj.volume.toFixed(1),
+        major: stObj.major,
+        minor: stObj.minor,
+        pct: formatPct(stObj.count, scopedProblems.length)
       };
-    }).sort(function (a, b) { return b.count - a.count; });
+    }).sort(function (a, b) { return b.count - a.count || b.volume - a.volume; });
+    var categoriesFull16 = (st.masterCategories || []).map(function (mc) {
+      var stObj = rawCatStats[mc.id] || { count: 0, volume: 0, major: 0, minor: 0, unit: mc.unit || "Unit" };
+      var u = stObj.unit || mc.unit || "Unit";
+      return {
+        key: mc.id,
+        name: mc.name,
+        color: mc.color,
+        unit: u,
+        count: stObj.count,
+        volume: +stObj.volume.toFixed(1),
+        major: stObj.major,
+        minor: stObj.minor,
+        pct: formatPct(stObj.count, scopedProblems.length)
+      };
+    }).sort(function (a, b) { return b.count - a.count || a.key.localeCompare(b.key); });
+    var restCats = scopedCatsAll.slice(4);
+    var restVolByUnit = {};
+    restCats.forEach(function (rc) {
+      restVolByUnit[rc.unit] = +((restVolByUnit[rc.unit] || 0) + rc.volume).toFixed(1);
+    });
     var scopedCatsGrouped = scopedCatsAll.length <= 5 ? scopedCatsAll : scopedCatsAll.slice(0, 4).concat([{
       key: "lainnya",
       name: "Lainnya",
       color: "#94A3B8",
-      count: scopedCatsAll.slice(4).reduce(function (s, c) { return s + c.count; }, 0),
-      pct: formatPct(scopedCatsAll.slice(4).reduce(function (s, c) { return s + c.count; }, 0), scopedProblems.length),
-      children: scopedCatsAll.slice(4)
+      count: restCats.reduce(function (s, c) { return s + c.count; }, 0),
+      pct: formatPct(restCats.reduce(function (s, c) { return s + c.count; }, 0), scopedProblems.length),
+      volumeByUnit: restVolByUnit,
+      children: restCats
     }]);
     var majorCount = 0, minorCount = 0;
     var weeklyNew = [
@@ -1719,6 +1758,22 @@
       return Object.keys(set).length;
     });
 
+    var scoreTiers = [
+      { index: 0, key: "tier-0-3", label: "0–3", name: "Rendah", color: "#16A34A", textColor: "#FFFFFF", chipText: "#14532D", min: 0, max: 3 },
+      { index: 1, key: "tier-4-6", label: "4–6", name: "Ringan", color: "#84CC16", textColor: "#365314", chipText: "#365314", min: 4, max: 6 },
+      { index: 2, key: "tier-7-9", label: "7–9", name: "Sedang", color: "#EAB308", textColor: "#713F12", chipText: "#713F12", min: 7, max: 9 },
+      { index: 3, key: "tier-10-12", label: "10–12", name: "Tinggi", color: "#F97316", textColor: "#FFFFFF", chipText: "#9A3412", min: 10, max: 12 },
+      { index: 4, key: "tier-13-plus", label: "≥13", name: "Kritis", color: "#EF4444", textColor: "#FFFFFF", chipText: "#991B1B", min: 13, max: Infinity }
+    ];
+
+    function getScoreTierIndex(score) {
+      if (score >= 13) return 4;
+      if (score >= 10) return 3;
+      if (score >= 7) return 2;
+      if (score >= 4) return 1;
+      return 0;
+    }
+
     var rankedBlocks = affectedKeys.map(function (k) {
       var list = probsByBlock[k];
       var bMeta = st.masterBlocks.find(function (b) { return b.compositeKey === k; }) || { blok: list[0].block, divisi: list[0].division };
@@ -1728,6 +1783,36 @@
       var wkCum = [1, 2, 3, 4].map(function (wk) {
         return list.filter(function (p) { return getWeekIndexFromDate(p.identifiedDate) <= wk; }).length;
       });
+      var catMap = {};
+      var blkVolByUnit = {};
+      var problemItems = list.map(function (p) {
+        var meta = st.catById[p.categoryId] || { name: p.categoryName || p.categoryId || "Lainnya", color: "#64748B", unit: p.unit || "Unit" };
+        var isMaj = String(p.sensitivity || "").toLowerCase() === "major";
+        var ap = p.actionPlanId ? apById[p.actionPlanId] : null;
+        var pUnit = p.unit || meta.unit || "Unit";
+        var pVol = Number(p.volume) || 0;
+        if (!catMap[meta.name]) {
+          catMap[meta.name] = { key: p.categoryId, name: meta.name, color: meta.color, unit: pUnit, volume: 0, major: 0, minor: 0, total: 0, score: 0 };
+        }
+        catMap[meta.name].total++;
+        catMap[meta.name].volume = +(catMap[meta.name].volume + pVol).toFixed(1);
+        blkVolByUnit[pUnit] = +((blkVolByUnit[pUnit] || 0) + pVol).toFixed(1);
+        if (isMaj) { catMap[meta.name].major++; catMap[meta.name].score += 3; }
+        else { catMap[meta.name].minor++; catMap[meta.name].score += 1; }
+        return {
+          id: p.id,
+          categoryName: meta.name,
+          categoryColor: meta.color,
+          sensitivity: isMaj ? "Major" : "Minor",
+          volume: pVol,
+          unit: pUnit,
+          identifiedDate: p.identifiedDate || "",
+          stage: ap ? ap.stage : "open"
+        };
+      });
+      var catBreakdown = Object.keys(catMap).map(function (nm) { return catMap[nm]; }).sort(function (a, b) {
+        return b.score - a.score || b.total - a.total || a.name.localeCompare(b.name);
+      });
       return {
         blockKey: k,
         block: bMeta.blok,
@@ -1736,12 +1821,77 @@
         major: maj,
         minor: min,
         score: score,
-        weeklyCumulative: wkCum
+        tierIndex: getScoreTierIndex(score),
+        weeklyCumulative: wkCum,
+        volumeByUnit: blkVolByUnit,
+        categories: catBreakdown,
+        problems: problemItems
       };
     }).sort(function (a, b) {
       if (b.score !== a.score) return b.score - a.score;
       if (b.total !== a.total) return b.total - a.total;
       return a.blockKey.localeCompare(b.blockKey);
+    });
+
+    var rankedByKey = {};
+    rankedBlocks.forEach(function (rb) { rankedByKey[rb.blockKey] = rb; });
+
+    var allScoredBlocks = eligibleBlocks.map(function (b) {
+      if (rankedByKey[b.compositeKey]) return rankedByKey[b.compositeKey];
+      return {
+        blockKey: b.compositeKey,
+        block: b.blok,
+        division: b.divisi,
+        total: 0,
+        major: 0,
+        minor: 0,
+        score: 0,
+        tierIndex: 0,
+        weeklyCumulative: [0, 0, 0, 0],
+        categories: [],
+        problems: []
+      };
+    }).sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      if (b.total !== a.total) return b.total - a.total;
+      return a.block.localeCompare(b.block);
+    });
+
+    var divScoreMap = {};
+    var totalTierCounts = [0, 0, 0, 0, 0];
+    allScoredBlocks.forEach(function (b) {
+      var divName = b.division || "Lainnya";
+      if (!divScoreMap[divName]) {
+        divScoreMap[divName] = {
+          division: divName,
+          totalBlocks: 0,
+          affectedBlocks: 0,
+          totalFindings: 0,
+          totalScore: 0,
+          maxScore: 0,
+          tierCounts: [0, 0, 0, 0, 0],
+          blocks: []
+        };
+      }
+      var dObj = divScoreMap[divName];
+      dObj.totalBlocks++;
+      if (b.total > 0) dObj.affectedBlocks++;
+      dObj.totalFindings += b.total;
+      dObj.totalScore += b.score;
+      if (b.score > dObj.maxScore) dObj.maxScore = b.score;
+      dObj.tierCounts[b.tierIndex]++;
+      totalTierCounts[b.tierIndex]++;
+      dObj.blocks.push(b);
+    });
+
+    var divisionScoreSummary = Object.keys(divScoreMap).sort(function (a, b) {
+      return a.localeCompare(b, undefined, { numeric: true });
+    }).map(function (divName) {
+      var dObj = divScoreMap[divName];
+      dObj.avgScore = dObj.totalBlocks > 0 ? Number((dObj.totalScore / dObj.totalBlocks).toFixed(1)) : 0;
+      dObj.criticalCount = dObj.tierCounts[4];
+      dObj.highPlusCount = dObj.tierCounts[3] + dObj.tierCounts[4];
+      return dObj;
     });
 
     var topFive = rankedBlocks.slice(0, 5);
@@ -1757,7 +1907,9 @@
       },
       distribution: {
         categoriesAll: scopedCatsAll,
+        categoriesFull16: categoriesFull16,
         categoriesGrouped: scopedCatsGrouped,
+        volumeByUnit: volumeByUnit,
         severity: {
           major: majorCount,
           minor: minorCount,
@@ -1785,7 +1937,13 @@
       priorityBlocks: {
         topFive: topFive,
         topFiveTotal: topFiveTotal,
-        topFiveSharePct: formatPct(topFiveTotal, scopedProblems.length)
+        topFiveSharePct: formatPct(topFiveTotal, scopedProblems.length),
+        tiers: scoreTiers,
+        totalBlocks: allScoredBlocks.length,
+        affectedBlocks: rankedBlocks.length,
+        totalTierCounts: totalTierCounts,
+        divisions: divisionScoreSummary,
+        allBlocks: allScoredBlocks
       }
     };
   }

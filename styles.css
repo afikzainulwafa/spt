@@ -6748,6 +6748,342 @@ body.has-fullscreen-map .app-layout {
 .dash-block-chip.rng-0-20   { border-color: #EF4444; background: #FEE2E2; color: #991B1B; }
 .dash-block-chip:hover { filter: brightness(0.96); }
 
+/* Blok Prioritas Heatmap & 3-Level Drill-Down */
+.dash-block-chip.tier-0-3     { border-color: #16A34A; background: #DCFCE7; color: #14532D; }
+.dash-block-chip.tier-4-6     { border-color: #84CC16; background: #ECFCCB; color: #365314; }
+.dash-block-chip.tier-7-9     { border-color: #EAB308; background: #FEF9C3; color: #713F12; }
+.dash-block-chip.tier-10-12   { border-color: #F97316; background: #FFEDD5; color: #9A3412; }
+.dash-block-chip.tier-13-plus { border-color: #EF4444; background: #FEE2E2; color: #991B1B; }
+
+.prio-chip-score {
+  font-size: 9.5px;
+  font-weight: 800;
+  opacity: 0.85;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.prio-div-row {
+  cursor: pointer;
+}
+
+.prio-heat-bar {
+  display: flex;
+  overflow: hidden;
+  padding: 0;
+}
+
+.prio-heat-seg {
+  border: none;
+  padding: 0;
+  margin: 0;
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  transition: filter 0.12s ease;
+}
+
+.prio-heat-seg:hover {
+  filter: brightness(0.9);
+  outline: 1px solid rgba(15, 23, 42, 0.25);
+  outline-offset: -1px;
+}
+
+.prio-legend-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid #E2E8F0;
+  background: #F8FAFC;
+  color: #334155;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.prio-legend-btn:hover {
+  background: #EFF6FF;
+  border-color: #93C5FD;
+}
+
+.prio-legend-btn i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.prio-legend-btn strong {
+  color: #0F172A;
+  font-weight: 800;
+}
+
+.prio-drill-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.prio-block-summary {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 7px;
+  padding: 8px 9px;
+  margin-bottom: 7px;
+}
+
+.prio-tier-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.prio-tier-badge.tier-0-3     { background: #DCFCE7; color: #14532D; border: 1px solid #86EFAC; }
+.prio-tier-badge.tier-4-6     { background: #ECFCCB; color: #365314; border: 1px solid #BEF264; }
+.prio-tier-badge.tier-7-9     { background: #FEF9C3; color: #713F12; border: 1px solid #FDE047; }
+.prio-tier-badge.tier-10-12   { background: #FFEDD5; color: #9A3412; border: 1px solid #FDBA74; }
+.prio-tier-badge.tier-13-plus { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+
+.prio-cat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.prio-cat-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 7px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.prio-cat-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.prio-cat-name {
+  color: #1E293B;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prio-sev-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.prio-sev-pill.maj { background: #FEE2E2; color: #B91C1C; }
+.prio-sev-pill.min { background: #FEF3C7; color: #92400E; }
+
+.prio-jump-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 9px;
+  border-radius: 6px;
+  border: 1px solid #0D9488;
+  background: #F0FDFA;
+  color: #0F766E;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.12s ease;
+}
+
+.prio-jump-btn:hover {
+  background: #CCFBF1;
+}
+
+/* Problem Teridentifikasi — Kuantifikasi 16 Kategori */
+.prob-qty-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.prob-qty-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  border: 1px solid #E2E8F0;
+  background: #F8FAFC;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.prob-qty-chip.unit-ha    { background: #EFF6FF; border-color: #BFDBFE; color: #1E40AF; }
+.prob-qty-chip.unit-pkk   { background: #F0FDF4; border-color: #BBF7D0; color: #166534; }
+.prob-qty-chip.unit-unit  { background: #FFF7ED; border-color: #FED7AA; color: #9A3412; }
+.prob-qty-chip.unit-meter { background: #F5F3FF; border-color: #DDD6FE; color: #5B21B6; }
+
+.prob-qty-chip-lbl {
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.prob-cat-list-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 3px;
+}
+
+.prob-view-toggle {
+  display: inline-flex;
+  border: 1px solid #CBD5E1;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #F8FAFC;
+}
+
+.prob-view-toggle button {
+  border: none;
+  background: transparent;
+  color: #64748B;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.prob-view-toggle button.active {
+  background: #0F172A;
+  color: #FFFFFF;
+}
+
+.prob-cat-scroll {
+  max-height: 138px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 3px;
+}
+
+.prob-cat-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 5px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 11px;
+  color: #0F172A;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.prob-cat-row:hover {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+}
+
+.prob-cat-row.is-zero {
+  opacity: 0.55;
+}
+
+.prob-cat-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.prob-cat-left i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex: none;
+  display: inline-block;
+}
+
+.prob-cat-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.prob-cat-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.prob-qty-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #F1F5F9;
+  color: #334155;
+  border: 1px solid #E2E8F0;
+}
+
+.prob-qty-badge.unit-ha    { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
+.prob-qty-badge.unit-pkk   { background: #F0FDF4; color: #15803D; border-color: #BBF7D0; }
+.prob-qty-badge.unit-unit  { background: #FFF7ED; color: #C2410C; border-color: #FED7AA; }
+.prob-qty-badge.unit-meter { background: #F5F3FF; color: #6D28D9; border-color: #DDD6FE; }
+
+.prob-cat-cnt {
+  font-size: 10.5px;
+  color: #0F172A;
+  min-width: 54px;
+  text-align: right;
+}
+
+.prob-cat-cnt small {
+  font-weight: 500;
+  color: #64748B;
+}
+
 .flip-panel-card .obs-donut-and-legend-wrap {
   flex-direction: column;
   align-items: stretch;
