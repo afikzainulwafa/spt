@@ -4940,6 +4940,35 @@ body.has-fullscreen-map .app-layout {
   color: #1E293B;
   text-shadow: -1.5px -1.5px 0 #FFF, 1.5px -1.5px 0 #FFF, -1.5px 1.5px 0 #FFF, 1.5px 1.5px 0 #FFF, 0 0 5px #FFF;
 }
+.polygon-block-label .pbl-bccr {
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-weight: 800;
+  font-size: 9.5px;
+  line-height: 1.1;
+  color: #0F172A;
+  text-shadow: -1.5px -1.5px 0 #FFF, 1.5px -1.5px 0 #FFF, -1.5px 1.5px 0 #FFF, 1.5px 1.5px 0 #FFF, 0 0 4px #FFF;
+}
+.leaflet-container.zoom-divisi .polygon-block-label .pbl-bccr {
+  font-size: 8.5px;
+}
+.leaflet-container.zoom-blok .polygon-block-label .pbl-bccr {
+  font-size: 10px;
+}
+.bccr-month-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  padding: 2px 6px 2px 8px;
+}
+.bccr-month-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+  white-space: nowrap;
+}
 /* View Subtabs Switcher */
 .view-subtabs-bar {
   display: flex;

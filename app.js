@@ -4155,34 +4155,6 @@
 
 
     function bindAssessmentLegendEvents() {
-    var legend = document.getElementById('assessmentLegend');
-    if (legend) {
-      var items = legend.querySelectorAll('.legend-item');
-      items.forEach(function (item) {
-        item.addEventListener('click', function () {
-          var range = item.getAttribute('data-range');
-          if (state.activeLegendFilter === range) {
-            state.activeLegendFilter = null;
-            item.classList.remove('active-filter');
-          } else {
-            items.forEach(function (el) { el.classList.remove('active-filter'); });
-            state.activeLegendFilter = range;
-            item.classList.add('active-filter');
-          }
-          var statusWrap = document.getElementById('legendFilterStatus');
-          var statusText = document.getElementById('legendFilterText');
-          if (state.activeLegendFilter) {
-            if (statusWrap) statusWrap.style.display = 'flex';
-            if (statusText) statusText.textContent = range + '%';
-          } else {
-            if (statusWrap) statusWrap.style.display = 'none';
-          }
-          if (state.geoJsonData) {
-            renderGeoJsonLayers(state.geoJsonData);
-          }
-        });
-      });
-    }
     var btnReset = document.getElementById('btnResetLegendFilter');
     if (btnReset) {
       btnReset.addEventListener('click', function () {
@@ -7011,6 +6983,7 @@
     var btnCov = document.getElementById('btnMapModeCoverage');
     var btnPrb = document.getElementById('btnMapModeProblem');
     var catWrap = document.getElementById('problemCategoryMapWrap');
+    var bccrWrap = document.getElementById('bccrMonthMapWrap');
     var titleEl = document.getElementById('mapTitleText');
     var subEl = document.getElementById('mapSubtitleText');
     var covTabs = document.getElementById('legendTabsWrap');
@@ -7029,6 +7002,7 @@
         btnPrb.setAttribute('aria-selected', 'true');
       }
       if (catWrap) catWrap.style.display = 'inline-flex';
+      if (bccrWrap) bccrWrap.style.display = 'none';
       if (titleEl) titleEl.textContent = 'Peta Status Permasalahan & Action Plan';
       if (subEl) subEl.textContent = 'Status masalah dan tindak lanjut per blok (Belum ada > On Progress > Closed)';
       if (covTabs) covTabs.style.display = 'none';
@@ -7046,8 +7020,12 @@
         btnPrb.setAttribute('aria-selected', 'false');
       }
       if (catWrap) catWrap.style.display = 'none';
-      if (titleEl) titleEl.textContent = 'Peta Coverage Observasi Blok';
-      if (subEl) subEl.textContent = 'Visualisasi cakupan observasi per blok';
+      if (bccrWrap) bccrWrap.style.display = 'inline-flex';
+      var isBccrFill = ((state.mapColorMetric || 'bccr') === 'bccr');
+      if (titleEl) titleEl.textContent = isBccrFill ? 'Peta BCCR & Coverage Observasi Blok' : 'Peta Coverage Observasi & BCCR Blok';
+      if (subEl) subEl.textContent = isBccrFill
+        ? 'Warna blok = BCCR produksi · Angka label = Coverage observasi'
+        : 'Warna blok = Coverage observasi · Angka label = Obs & BCCR';
       if (covTabs) covTabs.style.display = 'flex';
       if (prbHeader) prbHeader.style.display = 'none';
       if (covLegend) covLegend.style.display = 'flex';
@@ -8098,6 +8076,10 @@
         year: 2026
       });
     }
+    var bccrApi = window.TNKE_BCCR_DATA || null;
+    var activeColorMetric = state.mapColorMetric || 'bccr'; // default: BCCR colors + Coverage % numbers
+    var activeBccrMonth = Number(state.bccrMonth) || (bccrApi ? bccrApi.defaultMonth : 8);
+    var activeBccrMonthLabel = (bccrApi && bccrApi.monthLabels && bccrApi.monthLabels[activeBccrMonth]) ? bccrApi.monthLabels[activeBccrMonth] : ('Bln ' + activeBccrMonth);
 
     state.assessmentGeoJsonLayer = L.geoJSON(geojson, {
       style: function (feature) {
@@ -8137,13 +8119,21 @@
           };
         }
 
-        // Coverage mode (default)
+        // BCCR (default) / Coverage mode
         var bData = window.tnkeStore ? window.tnkeStore.getBlockData(est, div, blk, state.activeActivityFilter) : { coveragePct: 0 };
         var pct = bData.coveragePct;
-        var color = getAssessmentColor(pct);
-        var matchLegend = matchesLegendFilter(pct, state.activeLegendFilter);
+        var color, matchLegend;
+        if (activeColorMetric === 'bccr' && bccrApi) {
+          var bVal = bccrApi.getBlockBccr(est, div, blk, activeBccrMonth);
+          var bTier = bccrApi.getTier(bVal);
+          color = bTier.color;
+          matchLegend = bccrApi.matchesFilter(bVal, state.activeLegendFilter);
+        } else {
+          color = getAssessmentColor(pct);
+          matchLegend = matchesLegendFilter(pct, state.activeLegendFilter);
+        }
         var isVisible = matchDiv && matchBlk && matchLegend;
-        var fillOpacity = isVisible ? (isSelected ? 0.85 : 0.55) : 0.08;
+        var fillOpacity = isVisible ? (isSelected ? 0.88 : 0.62) : 0.08;
         var opacity = isVisible ? (isSelected ? 1.0 : 0.85) : 0.15;
         var weight = isSelected ? 3.5 : 1.2;
         var strokeColor = isSelected ? '#1D4ED8' : '#1E293B';
@@ -8201,11 +8191,24 @@
               tagCountDisplay = matchedGeoTags.length;
             }
           }
+          var bccrTooltipRow = '';
+          if (bccrApi) {
+            var ttBccrVal = bccrApi.getBlockBccr(est, div, blk, activeBccrMonth);
+            var ttBccrTier = bccrApi.getTier(ttBccrVal);
+            var ttSeries = bccrApi.getSeries(est, div, blk);
+            var ttTrend = (ttSeries && ttSeries.length >= 2)
+              ? (' <span style="color:#64748B;font-size:10.5px;">(Jan: ' + ttSeries[0] + '% &rarr; Agu: ' + ttSeries[ttSeries.length - 1] + '%)</span>')
+              : '';
+            bccrTooltipRow = '<div style="margin:2px 0 3px;padding:3px 6px;border-radius:4px;background:#F8FAFC;border-left:3px solid ' + ttBccrTier.color + ';">' +
+              '<span>BCCR (' + activeBccrMonthLabel + '): <strong style="color:' + ttBccrTier.color + ';">' + (ttBccrVal != null ? ttBccrVal + '%' : 'N/A') + '</strong> <small style="color:#475569;">(' + ttBccrTier.label + ' · ' + ttBccrTier.name + ')</small></span>' +
+              ttTrend +
+            '</div>';
+          }
           var tooltipHtml = '<div style="font-family:sans-serif;font-size:11.5px;line-height:1.4;">' +
-            '<strong style="font-size:12.5px;color:#0F172A;">Blok ' + blk + ' · ' + div + '</strong><br/>' +
-            '<span>Luas Operasional: <strong>' + formatNum(bData.totalArea, 1) + ' ha</strong></span><br/>' +
-            '<span>Sudah Diobservasi: <strong>' + formatNum(bData.assessedHa, 1) + ' dari ' + formatNum(bData.totalArea, 1) + ' ha</strong></span><br/>' +
+            '<strong style="font-size:12.5px;color:#0F172A;">Blok ' + blk + ' · ' + div + '</strong>' +
+            bccrTooltipRow +
             '<span>Coverage Observasi: <strong style="color:' + getAssessmentColor(bData.coveragePct) + ';">' + formatNum(bData.coveragePct, 1) + '%</strong> (' + bData.statusText + ')</span><br/>' +
+            '<span>Sudah Diobservasi: <strong>' + formatNum(bData.assessedHa, 1) + ' / ' + formatNum(bData.totalArea, 1) + ' ha</strong></span><br/>' +
             '<span>Temuan: <strong>' + (tagCountDisplay > 0 ? tagCountDisplay + ' temuan' : 'Tidak ada temuan') + '</strong></span>' +
             '</div>';
           layer.bindTooltip(tooltipHtml, { sticky: true, direction: 'auto' });
@@ -8225,10 +8228,11 @@
           }
         });
 
-        // Direct 2-Line Polygon Label
+        // Direct Polygon Label (Blok + Coverage Observasi % + BCCR %)
         try {
           var interiorPt = getFeatureInteriorPoint(feature);
           var subLineText = '';
+          var extraLineHtml = '';
           if (state.mapMode === 'problem') {
             var pMetric = metricsRes ? metricsRes.metrics.get(compositeKey) : null;
             if (pMetric) {
@@ -8243,11 +8247,18 @@
               subLineText = '—';
             }
           } else {
-            subLineText = formatNum(bData.coveragePct, 1) + '%';
+            subLineText = 'Obs ' + formatNum(bData.coveragePct, 0) + '%';
+            if (bccrApi) {
+              var lblBccr = bccrApi.getBlockBccr(est, div, blk, activeBccrMonth);
+              if (lblBccr != null) {
+                extraLineHtml = '<div class="pbl-bccr">BCCR ' + lblBccr + '%</div>';
+              }
+            }
           }
           var labelHtml = '<div class="polygon-block-label">' +
             '<div class="pbl-name">' + blk + '</div>' +
             '<div class="pbl-pct">' + subLineText + '</div>' +
+            extraLineHtml +
             '</div>';
           var labelIcon = L.divIcon({
             className: 'polygon-block-label-icon',
@@ -9139,23 +9150,68 @@
     }
     showToast('Jadwal Observasi Lanjutan Blok ' + b + ' (' + targetHa + ' ha) berhasil disimpan!');
   }
+  function changeBccrMonth(monthVal) {
+    state.bccrMonth = Number(monthVal) || 8;
+    if (state.geoJsonData) {
+      renderGeoJsonLayers(state.geoJsonData);
+    }
+  }
+
+  function toggleMapLegendFilter(range) {
+    if (state.activeLegendFilter === range) {
+      state.activeLegendFilter = null;
+    } else {
+      state.activeLegendFilter = range;
+    }
+    var items = document.querySelectorAll('#legendContentBody .legend-item');
+    items.forEach(function (el) {
+      var r = el.getAttribute('data-range');
+      el.classList.toggle('active-filter', r === state.activeLegendFilter);
+    });
+    if (state.geoJsonData) {
+      renderGeoJsonLayers(state.geoJsonData);
+    }
+  }
+
   function switchMapLegendTab(tab) {
+    var bBccr = document.getElementById('btnLegendTabBccr');
     var bCov = document.getElementById('btnLegendTabCoverage');
     var bTrk = document.getElementById('btnLegendTabTracking');
     var bTag = document.getElementById('btnLegendTabTagging');
     var body = document.getElementById('legendContentBody');
+    var titleEl = document.getElementById('mapTitleText');
+    var subEl = document.getElementById('mapSubtitleText');
     if (!body) return;
+    if (bBccr) bBccr.className = 'legend-tab-btn' + (tab === 'bccr' ? ' active' : '');
     if (bCov) bCov.className = 'legend-tab-btn' + (tab === 'coverage' ? ' active' : '');
     if (bTrk) bTrk.className = 'legend-tab-btn' + (tab === 'tracking' ? ' active' : '');
     if (bTag) bTag.className = 'legend-tab-btn' + (tab === 'tagging' ? ' active' : '');
     body.style.display = 'flex';
-    if (tab === 'coverage') {
-      body.innerHTML = '<span class="legend-item" data-range="0"><i style="background:#9E9E9E"></i>0% (Belum)</span>' +
-        '<span class="legend-item" data-range=">0-25"><i style="background:#EF5350"></i>&gt;0–25% (Merah)</span>' +
-        '<span class="legend-item" data-range=">25-50"><i style="background:#FFA726"></i>&gt;25–50% (Oranye)</span>' +
-        '<span class="legend-item" data-range=">50-75"><i style="background:#FFEE58;color:#1E293B"></i>&gt;50–75% (Kuning)</span>' +
-        '<span class="legend-item" data-range=">75-<100"><i style="background:#9CCC65;color:#1E293B"></i>&gt;75–&lt;100% (Hijau Muda)</span>' +
-        '<span class="legend-item" data-range="100"><i style="background:#2E7D32"></i>100% (Lengkap)</span>';
+    if (tab === 'bccr') {
+      state.mapColorMetric = 'bccr';
+      state.activeLegendFilter = null;
+      if (titleEl && state.mapMode !== 'problem') titleEl.textContent = 'Peta BCCR & Coverage Observasi Blok';
+      if (subEl && state.mapMode !== 'problem') subEl.textContent = 'Warna blok = BCCR produksi · Angka label = Coverage observasi';
+      body.innerHTML =
+        '<span class="legend-item" data-range="<60" onclick="window.SPT_APP.toggleMapLegendFilter(\'<60\')"><i style="background:#DC2626"></i>&lt;60%</span>' +
+        '<span class="legend-item" data-range="60-70" onclick="window.SPT_APP.toggleMapLegendFilter(\'60-70\')"><i style="background:#F97316"></i>60–70%</span>' +
+        '<span class="legend-item" data-range="70-80" onclick="window.SPT_APP.toggleMapLegendFilter(\'70-80\')"><i style="background:#EAB308"></i>70–80%</span>' +
+        '<span class="legend-item" data-range="80-90" onclick="window.SPT_APP.toggleMapLegendFilter(\'80-90\')"><i style="background:#84CC16"></i>80–90%</span>' +
+        '<span class="legend-item" data-range="90-100" onclick="window.SPT_APP.toggleMapLegendFilter(\'90-100\')"><i style="background:#16A34A"></i>90–100%+</span>';
+      if (state.geoJsonData && state.mapMode !== 'problem') renderGeoJsonLayers(state.geoJsonData);
+    } else if (tab === 'coverage') {
+      state.mapColorMetric = 'coverage';
+      state.activeLegendFilter = null;
+      if (titleEl && state.mapMode !== 'problem') titleEl.textContent = 'Peta Coverage Observasi & BCCR Blok';
+      if (subEl && state.mapMode !== 'problem') subEl.textContent = 'Warna blok = Coverage observasi · Angka label = Obs & BCCR';
+      body.innerHTML =
+        '<span class="legend-item" data-range="0" onclick="window.SPT_APP.toggleMapLegendFilter(\'0\')"><i style="background:#9E9E9E"></i>0%</span>' +
+        '<span class="legend-item" data-range=">0-25" onclick="window.SPT_APP.toggleMapLegendFilter(\'>0-25\')"><i style="background:#EF5350"></i>&gt;0–25%</span>' +
+        '<span class="legend-item" data-range=">25-50" onclick="window.SPT_APP.toggleMapLegendFilter(\'>25-50\')"><i style="background:#FFA726"></i>&gt;25–50%</span>' +
+        '<span class="legend-item" data-range=">50-75" onclick="window.SPT_APP.toggleMapLegendFilter(\'>50-75\')"><i style="background:#FFEE58;color:#1E293B"></i>&gt;50–75%</span>' +
+        '<span class="legend-item" data-range=">75-<100" onclick="window.SPT_APP.toggleMapLegendFilter(\'>75-<100\')"><i style="background:#9CCC65;color:#1E293B"></i>&gt;75–&lt;100%</span>' +
+        '<span class="legend-item" data-range="100" onclick="window.SPT_APP.toggleMapLegendFilter(\'100\')"><i style="background:#2E7D32"></i>100%</span>';
+      if (state.geoJsonData && state.mapMode !== 'problem') renderGeoJsonLayers(state.geoJsonData);
     } else if (tab === 'tracking') {
       body.innerHTML = '<span style="font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:12px;height:3px;background:#2563EB;"></i> Pengancakan</span>' +
         '<span style="font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:12px;height:3px;background:#059669;"></i> IPD Panen</span>' +
@@ -9358,6 +9414,8 @@
     toggleProdPrioInfo: toggleProdPrioInfo,
     renderProblemDashboardDetail: renderProblemDashboardDetail,
     switchMapMode: switchMapMode,
+    changeBccrMonth: changeBccrMonth,
+    toggleMapLegendFilter: toggleMapLegendFilter,
     setBasemapLayer: setBasemapLayer,
     changeProblemCategory: changeProblemCategory,
     createSPTProblemAnalytics: createSPTProblemAnalytics,
