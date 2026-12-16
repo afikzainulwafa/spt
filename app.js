@@ -6779,6 +6779,214 @@
     closed: '#39A66B'
   };
 
+  function getPolygonRingsForContain(feature) {
+    var g = feature && feature.geometry;
+    if (!g || !g.coordinates) return [];
+    if (g.type === 'Polygon') return g.coordinates[0] ? [g.coordinates[0]] : [];
+    if (g.type === 'MultiPolygon') {
+      return g.coordinates.map(function (poly) { return poly && poly[0]; }).filter(Boolean);
+    }
+    return [];
+  }
+
+  function isPointInBlockFeature(lng, lat, feature) {
+    var rings = getPolygonRingsForContain(feature);
+    for (var i = 0; i < rings.length; i++) {
+      if (pointInPolygon([lng, lat], rings[i])) return true;
+    }
+    return false;
+  }
+
+  function buildSyncedProblemMapData(tnkePolygons, rawTagGeojson) {
+    if (!window.SPT_SELECTORS || !window.SPT_SELECTORS.getDashboardSelectors || !tnkePolygons) {
+      return null;
+    }
+    var dash = window.SPT_SELECTORS.getDashboardSelectors({
+      estate: 'TNKE',
+      division: 'all',
+      block: 'all',
+      period: state.period || 'September 2026'
+    });
+    if (!dash || !dash.problems || !Array.isArray(dash.problems.records)) return null;
+
+    var problems = dash.problems.records;
+    var actionPlans = (dash.actionPlans && Array.isArray(dash.actionPlans.records)) ? dash.actionPlans.records : [];
+    var apById = {};
+    actionPlans.forEach(function (ap) { apById[ap.id] = ap; });
+
+    // Index polygon features by composite key and by block code
+    var polyFeatures = (tnkePolygons && tnkePolygons.data && tnkePolygons.data.features) || (tnkePolygons && tnkePolygons.features) || [];
+    var polyByKey = {};
+    var polyByBlock = {};
+    polyFeatures.forEach(function (f) {
+      var fp = f.properties || {};
+      if (!fp.blok || fp.blok === '-') return;
+      var k = (fp.estate || 'TNKE') + '|' + (fp.divisi || 'DIVISI 1') + '|' + fp.blok;
+      polyByKey[k] = f;
+      if (!polyByBlock[fp.blok]) polyByBlock[fp.blok] = f;
+    });
+
+    // Pool valid existing coordinates from original GeoJSON (read-only, never mutated)
+    var coordPoolByBlock = {};
+    var rawFeats = (rawTagGeojson && Array.isArray(rawTagGeojson.features)) ? rawTagGeojson.features : [];
+    rawFeats.forEach(function (f) {
+      var fp = f.properties || {};
+      var coords = f.geometry && f.geometry.coordinates;
+      if (!fp.blok || !coords || coords.length < 2) return;
+      if (!coordPoolByBlock[fp.blok]) coordPoolByBlock[fp.blok] = [];
+      coordPoolByBlock[fp.blok].push({
+        coords: [coords[0], coords[1]],
+        normProb: String(fp.problem_normalized || fp.problem || '').trim().toLowerCase(),
+        used: false
+      });
+    });
+
+    function takeReusedCoord(blok, catNameLower) {
+      var pool = coordPoolByBlock[blok];
+      if (!pool || !pool.length) return null;
+      // 1) Prefer unused coordinate with matching category
+      for (var i = 0; i < pool.length; i++) {
+        if (!pool[i].used && pool[i].normProb === catNameLower) {
+          pool[i].used = true;
+          return pool[i].coords;
+        }
+      }
+      // 2) Otherwise any unused coordinate in the same block
+      for (var j = 0; j < pool.length; j++) {
+        if (!pool[j].used) {
+          pool[j].used = true;
+          return pool[j].coords;
+        }
+      }
+      return null;
+    }
+
+    function placeDeterministicInPolygon(polyFeat, indexInBlock) {
+      var center = getFeatureInteriorPoint(polyFeat); // [lat, lng]
+      var cLat = center[0], cLng = center[1];
+      if (indexInBlock === 0) return [cLng, cLat];
+      // Golden-angle spiral verified inside polygon
+      var angle = indexInBlock * 2.399963229728653;
+      var radii = [0.00045, 0.00075, 0.00105, 0.00135, 0.00165, 0.00025];
+      for (var r = 0; r < radii.length; r++) {
+        var radius = radii[r];
+        var candLng = cLng + Math.cos(angle) * radius;
+        var candLat = cLat + Math.sin(angle) * radius * 0.92;
+        if (isPointInBlockFeature(candLng, candLat, polyFeat)) {
+          return [candLng, candLat];
+        }
+      }
+      return [cLng, cLat];
+    }
+
+    var fallbackCountByBlock = {};
+    var features = [];
+    var statuses = [];
+
+    problems.forEach(function (p) {
+      var ap = p.actionPlanId ? apById[p.actionPlanId] : null;
+      var apStatus = !ap
+        ? 'belum_ada_action_plan'
+        : (ap.stage === 'completed' ? 'closed' : 'on_progress');
+
+      var catNameLower = String(p.categoryName || '').trim().toLowerCase();
+      var polyFeat = polyByKey[p.blockKey] || polyByBlock[p.block] || null;
+
+      var coords = takeReusedCoord(p.block, catNameLower);
+      var coordSource = 'geojson_reused';
+      if (!coords && polyFeat) {
+        var fIdx = fallbackCountByBlock[p.block] || 0;
+        fallbackCountByBlock[p.block] = fIdx + 1;
+        coords = placeDeterministicInPolygon(polyFeat, fIdx);
+        coordSource = 'polygon_interior';
+      }
+      if (!coords) return; // skip only if block has no polygon at all
+
+      var vol = Number(p.volume) || 0;
+      var isMaj = String(p.sensitivity || p.severity || '').toLowerCase() === 'major';
+      var dateStr = p.identifiedDate || '2026-09-15';
+      var dayNum = Number((dateStr.split('-')[2]) || 15);
+      var monNum = Number((dateStr.split('-')[1]) || 9);
+
+      features.push({
+        type: 'Feature',
+        id: p.id,
+        properties: {
+          id: p.id,
+          tag_id: p.id,
+          problem: p.categoryName,
+          problem_normalized: catNameLower,
+          category_id: p.categoryId,
+          blok: p.block,
+          divisi: p.division,
+          estate: p.estate || 'TNKE',
+          ringan: isMaj ? 0 : vol,
+          sedang: 0,
+          berat: isMaj ? vol : 0,
+          volume: vol,
+          unit: p.unit || 'Unit',
+          sensitivity: isMaj ? 'Major' : 'Minor',
+          date: dateStr,
+          tanggal: dayNum,
+          bulan: monNum,
+          action_plan_id: ap ? ap.id : null,
+          action_plan_status: apStatus,
+          action_plan_stage: ap ? ap.stage : null,
+          source_coord: coordSource,
+          synced_from_dashboard: true
+        },
+        geometry: {
+          type: 'Point',
+          coordinates: coords
+        }
+      });
+
+      statuses.push({
+        tag_id: p.id,
+        action_plan_id: ap ? ap.id : null,
+        action_plan_status: apStatus,
+        action_plan_stage: ap ? ap.stage : null
+      });
+    });
+
+    return {
+      tagGeojson: {
+        type: 'FeatureCollection',
+        name: 'tnke_problem_tags_synced',
+        metadata: {
+          synced_from: 'window.SPT_SELECTORS.getDashboardSelectors',
+          total_problems: features.length,
+          total_action_plans: actionPlans.length
+        },
+        features: features
+      },
+      actionPlanMockup: {
+        statuses: statuses
+      }
+    };
+  }
+
+  function syncProblemMapFromDashboard() {
+    if (!state.geoJsonData) return false;
+    var rawGeo = state.rawProblemTagsGeoJson || window.TNKE_PROBLEM_TAGS_GEOJSON || state.problemTagsGeoJson;
+    if (!state.rawProblemTagsGeoJson && rawGeo) {
+      state.rawProblemTagsGeoJson = rawGeo;
+    }
+    var synced = buildSyncedProblemMapData(state.geoJsonData, rawGeo);
+    if (!synced) return false;
+    state.problemTagsGeoJson = synced.tagGeojson;
+    state.actionPlanMockup = synced.actionPlanMockup;
+    if (typeof createSPTProblemAnalytics === 'function') {
+      state.problemAnalytics = createSPTProblemAnalytics({
+        tagGeojson: state.problemTagsGeoJson,
+        tnkePolygons: state.geoJsonData,
+        problemMaster: state.problemMaster || window.TNKE_SPT_PROBLEM_MASTER_16,
+        actionPlanMockup: state.actionPlanMockup
+      });
+    }
+    return true;
+  }
+
   function createSPTProblemAnalytics(opts) {
     var tagGeojson = opts.tagGeojson;
     var tnkePolygons = opts.tnkePolygons;
@@ -6971,7 +7179,9 @@
 
   function switchMapMode(mode) {
     state.mapMode = mode === 'problem' ? 'problem' : 'coverage';
-    if (!state.problemAnalytics && typeof createSPTProblemAnalytics === 'function' && state.problemTagsGeoJson && state.geoJsonData) {
+    if (state.geoJsonData) {
+      syncProblemMapFromDashboard();
+    } else if (!state.problemAnalytics && typeof createSPTProblemAnalytics === 'function' && state.problemTagsGeoJson && state.geoJsonData) {
       state.problemAnalytics = createSPTProblemAnalytics({
         tagGeojson: state.problemTagsGeoJson,
         tnkePolygons: state.geoJsonData,
@@ -7300,14 +7510,20 @@
         }
       }
 
-      // Initialize problem analytics engine
-      if (typeof createSPTProblemAnalytics === 'function' && state.problemTagsGeoJson && geojson) {
-        state.problemAnalytics = createSPTProblemAnalytics({
-          tagGeojson: state.problemTagsGeoJson,
-          tnkePolygons: geojson,
-          problemMaster: state.problemMaster || window.TNKE_SPT_PROBLEM_MASTER_16,
-          actionPlanMockup: state.actionPlanMockup || window.TNKE_ACTION_PLAN_MOCKUP
-        });
+      // Save raw GeoJSON coordinates (read-only pool) before syncing with Dashboard
+      if (!state.rawProblemTagsGeoJson && state.problemTagsGeoJson) {
+        state.rawProblemTagsGeoJson = state.problemTagsGeoJson;
+      }
+      // Initialize synced problem map data (Opsi A: Dashboard SPT_SELECTORS -> Map)
+      if (!syncProblemMapFromDashboard()) {
+        if (typeof createSPTProblemAnalytics === 'function' && state.problemTagsGeoJson && geojson) {
+          state.problemAnalytics = createSPTProblemAnalytics({
+            tagGeojson: state.problemTagsGeoJson,
+            tnkePolygons: geojson,
+            problemMaster: state.problemMaster || window.TNKE_SPT_PROBLEM_MASTER_16,
+            actionPlanMockup: state.actionPlanMockup || window.TNKE_ACTION_PLAN_MOCKUP
+          });
+        }
       }
       populateProblemCategoryDropdowns();
 
