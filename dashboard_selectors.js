@@ -274,7 +274,8 @@
 
         if (stage) {
           apId = "AP-" + String(apSeq++).padStart(3, "0");
-          var targetVol = cat.id === "SPT-02"
+          var isPkkToHa = (cat.id === "SPT-02" || cat.id === "SPT-05" || cat.id === "SPT-07");
+          var targetVol = isPkkToHa
             ? +(([35, 40, 45, 48, 50][apSeq % 5]) / 130).toFixed(2)
             : (cat.unit === "Ha"
               ? [2.5, 3.0, 3.5, 4.0, 4.5][apSeq % 5]
@@ -336,7 +337,8 @@
           ? ((stage === "in_progress" || pSeq % 2 === 0) ? "Major" : "Minor")
           : catSens;
 
-        var pVol = cat.id === "SPT-02"
+        var isPkkToHa = (cat.id === "SPT-02" || cat.id === "SPT-05" || cat.id === "SPT-07");
+        var pVol = isPkkToHa
           ? +(([32, 35, 38, 42, 46][pSeq % 5]) / 130).toFixed(2)
           : (cat.unit === "Ha"
             ? [1.4, 1.8, 2.2, 2.6, 3.0][pSeq % 5]
@@ -446,12 +448,13 @@
         // Keep ~67% completed, ~20% in_progress, ~13% scheduled
         var mod3 = extraIdx % 3;
         var stage = (mod3 !== 0) ? "completed" : ((extraIdx % 6 === 0) ? "scheduled" : "in_progress");
-        var pVol = cat.id === "SPT-02"
+        var isPkkToHa = (cat.id === "SPT-02" || cat.id === "SPT-05" || cat.id === "SPT-07");
+        var pVol = isPkkToHa
           ? +(([28, 34, 40][extraIdx % 3]) / 130).toFixed(2)
           : (cat.unit === "Ha"
             ? [1.2, 1.6, 2.0, 2.4][extraIdx % 4]
             : (cat.unit === "Pkk" ? [28, 34, 40][extraIdx % 3] : [2, 3, 4][extraIdx % 3]));
-        var actualVol = stage === "completed" ? pVol : (stage === "in_progress" ? +(pVol * 0.5).toFixed(cat.id === "SPT-02" ? 2 : 1) : 0);
+        var actualVol = stage === "completed" ? pVol : (stage === "in_progress" ? +(pVol * 0.5).toFixed(isPkkToHa ? 2 : 1) : 0);
         var dueStr = stage === "completed" ? "2026-09-25" : ("2026-10-" + String(12 + (extraIdx % 8)).padStart(2, "0"));
         var idDay = 3 + ((extraIdx * 3) % 26); // Sep 03 .. Sep 28 across W1..W4
         var pIdDate = "2026-09-" + String(idDay).padStart(2, "0");
@@ -2212,6 +2215,7 @@
           count: 0, volume: 0, major: 0, minor: 0,
           ringan: 0, sedang: 0, berat: 0,
           ringanHa: 0, sedangHa: 0, beratHa: 0,
+          ringanVol: 0, sedangVol: 0, beratVol: 0,
           allowedSeverities: p.allowedSeverities || getCatAllowedSevs(cId),
           unit: pUnit
         };
@@ -2222,16 +2226,19 @@
       if (sLvl === "Ringan") {
         rawCatStats[cId].ringan++;
         rawCatStats[cId].ringanHa += pHa;
+        rawCatStats[cId].ringanVol += pVol;
         sevLevelTotals.ringan++;
         sevLevelTotals.ringanHa += pHa;
       } else if (sLvl === "Sedang") {
         rawCatStats[cId].sedang++;
         rawCatStats[cId].sedangHa += pHa;
+        rawCatStats[cId].sedangVol += pVol;
         sevLevelTotals.sedang++;
         sevLevelTotals.sedangHa += pHa;
       } else {
         rawCatStats[cId].berat++;
         rawCatStats[cId].beratHa += pHa;
+        rawCatStats[cId].beratVol += pVol;
         sevLevelTotals.berat++;
         sevLevelTotals.beratHa += pHa;
       }
@@ -2259,6 +2266,9 @@
         ringanHa: +stObj.ringanHa.toFixed(2),
         sedangHa: +stObj.sedangHa.toFixed(2),
         beratHa: +stObj.beratHa.toFixed(2),
+        ringanVol: +stObj.ringanVol.toFixed(dec),
+        sedangVol: +stObj.sedangVol.toFixed(dec),
+        beratVol: +stObj.beratVol.toFixed(dec),
         allowedSeverities: stObj.allowedSeverities,
         pct: formatPct(stObj.count, scopedProblems.length)
       };
@@ -2268,6 +2278,7 @@
         count: 0, volume: 0, major: 0, minor: 0,
         ringan: 0, sedang: 0, berat: 0,
         ringanHa: 0, sedangHa: 0, beratHa: 0,
+        ringanVol: 0, sedangVol: 0, beratVol: 0,
         allowedSeverities: getCatAllowedSevs(mc.id),
         unit: mc.unit || "Unit"
       };
@@ -2288,6 +2299,9 @@
         ringanHa: +stObj.ringanHa.toFixed(2),
         sedangHa: +stObj.sedangHa.toFixed(2),
         beratHa: +stObj.beratHa.toFixed(2),
+        ringanVol: +(stObj.ringanVol || 0).toFixed(dec),
+        sedangVol: +(stObj.sedangVol || 0).toFixed(dec),
+        beratVol: +(stObj.beratVol || 0).toFixed(dec),
         allowedSeverities: stObj.allowedSeverities || getCatAllowedSevs(mc.id),
         pct: formatPct(stObj.count, scopedProblems.length)
       };

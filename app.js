@@ -15,13 +15,13 @@
     // Centralized 16 Canonical Problem Categories Mapping (Master tnke_spt_problem_master_16.json)
   window.SPT_PROBLEM_CATEGORIES = {
     'pasar pikul semak': { id: 'SPT-01', code: 'pasar_pikul_semak', name: 'Pasar Pikul Semak', unit: 'Ha', timeframe: 'Short Term', sensitivity: 'Major', icon: '🌿', color: '#2563EB', bgColor: '#DBEAFE', borderColor: '#93C5FD' },
-    'underpruning': { id: 'SPT-02', code: 'underpruning', name: 'Underpruning', unit: 'Pkk', timeframe: 'Short Term', sensitivity: 'Major', icon: '🪓', color: '#EA580C', bgColor: '#FFEDD5', borderColor: '#FDBA74' },
+    'underpruning': { id: 'SPT-02', code: 'underpruning', name: 'Underpruning', unit: 'Ha', timeframe: 'Short Term', sensitivity: 'Major', icon: '🪓', color: '#EA580C', bgColor: '#FFEDD5', borderColor: '#FDBA74' },
     'areal banjir / tergenang': { id: 'SPT-03', code: 'areal_banjir_tergenang', name: 'Areal Banjir / Tergenang', unit: 'Ha', timeframe: 'Short Term', sensitivity: 'Major', icon: '💧', color: '#0284C7', bgColor: '#E0F2FE', borderColor: '#7DD3FC' },
     'areal banjir': { id: 'SPT-03', code: 'areal_banjir_tergenang', name: 'Areal Banjir / Tergenang', unit: 'Ha', timeframe: 'Short Term', sensitivity: 'Major', icon: '💧', color: '#0284C7', bgColor: '#E0F2FE', borderColor: '#7DD3FC' },
     'titi panen kurang / rusak': { id: 'SPT-04', code: 'titi_panen_kurang_rusak', name: 'Titi Panen Kurang / Rusak', unit: 'Unit', timeframe: 'Short Term', sensitivity: 'Major', icon: '🪵', color: '#7C3AED', bgColor: '#F3E8FF', borderColor: '#D8B4FE' },
-    'piringan semak': { id: 'SPT-05', code: 'piringan_semak', name: 'Piringan Semak', unit: 'Pkk', timeframe: 'Short Term', sensitivity: 'Minor', icon: '⭕', color: '#059669', bgColor: '#D1FAE5', borderColor: '#6EE7B7' },
+    'piringan semak': { id: 'SPT-05', code: 'piringan_semak', name: 'Piringan Semak', unit: 'Ha', timeframe: 'Short Term', sensitivity: 'Minor', icon: '⭕', color: '#059669', bgColor: '#D1FAE5', borderColor: '#6EE7B7' },
     'tph bermasalah': { id: 'SPT-06', code: 'tph_bermasalah', name: 'TPH Bermasalah', unit: 'Ha', timeframe: 'Short Term', sensitivity: 'Minor', icon: '🧺', color: '#0891B2', bgColor: '#CFFAFE', borderColor: '#67E8F9' },
-    'gawangan semak': { id: 'SPT-07', code: 'gawangan_semak', name: 'Gawangan Semak', unit: 'Pkk', timeframe: 'Long Term', sensitivity: 'Minor', icon: '🌾', color: '#D97706', bgColor: '#FEF3C7', borderColor: '#FCD34D' },
+    'gawangan semak': { id: 'SPT-07', code: 'gawangan_semak', name: 'Gawangan Semak', unit: 'Ha', timeframe: 'Long Term', sensitivity: 'Minor', icon: '🌾', color: '#D97706', bgColor: '#FEF3C7', borderColor: '#FCD34D' },
     'defisiensi hara': { id: 'SPT-08', code: 'defisiensi_hara', name: 'Defisiensi Hara', unit: 'Ha', timeframe: 'Very long term', sensitivity: 'Major', icon: '🍃', color: '#CA8A04', bgColor: '#FEF9C3', borderColor: '#FDE047' },
     'titik kosong': { id: 'SPT-09', code: 'titik_kosong', name: 'Titik Kosong', unit: 'Pkk', timeframe: 'Very long term', sensitivity: 'Major', icon: '⚪', color: '#64748B', bgColor: '#F1F5F9', borderColor: '#CBD5E1' },
     'hpt': { id: 'SPT-10', code: 'hpt', name: 'HPT', unit: 'Ha', timeframe: 'Very long term', sensitivity: 'Major', icon: '🐛', color: '#E11D48', bgColor: '#FFE4E6', borderColor: '#FDA4AF' },
@@ -3987,19 +3987,32 @@
         return formatNum(n, dec);
       };
 
+      var fmtSevQty = function (v, unitLabel) {
+        var n = Number(v) || 0;
+        if (unitLabel === 'Unit') {
+          var decU = Math.abs(n - Math.round(n)) < 0.01 ? 0 : 1;
+          return formatNum(n, decU) + ' Unit';
+        }
+        return fmtHaShort(n) + ' Ha';
+      };
+
       var buildCatSevMicro = function (c) {
         var allowed = c.allowedSeverities || ['Ringan', 'Sedang', 'Berat'];
-        var rHa = Number(c.ringanHa) || 0, sHa = Number(c.sedangHa) || 0, bHa = Number(c.beratHa) || 0;
-        var sumHa = Math.max(0.001, rHa + sHa + bHa);
+        var isUnitCat = (c.unit === 'Unit');
+        var sevUnitLabel = isUnitCat ? 'Unit' : 'Ha';
+        var rVal = isUnitCat ? (Number(c.ringanVol) || 0) : (Number(c.ringanHa) || 0);
+        var sVal = isUnitCat ? (Number(c.sedangVol) || 0) : (Number(c.sedangHa) || 0);
+        var bVal = isUnitCat ? (Number(c.beratVol) || 0) : (Number(c.beratHa) || 0);
+        var sumVal = Math.max(0.001, rVal + sVal + bVal);
         var pills = [];
-        if (allowed.indexOf('Ringan') !== -1) pills.push('<span class="prob-sev-tag sev-r">R ' + fmtHaShort(rHa) + ' Ha</span>');
-        if (allowed.indexOf('Sedang') !== -1) pills.push('<span class="prob-sev-tag sev-s">S ' + fmtHaShort(sHa) + ' Ha</span>');
-        if (allowed.indexOf('Berat') !== -1) pills.push('<span class="prob-sev-tag sev-b">B ' + fmtHaShort(bHa) + ' Ha</span>');
-        var barHtml = (c.count > 0 && (rHa + sHa + bHa) > 0)
+        if (allowed.indexOf('Ringan') !== -1) pills.push('<span class="prob-sev-tag sev-r">R ' + fmtSevQty(rVal, sevUnitLabel) + '</span>');
+        if (allowed.indexOf('Sedang') !== -1) pills.push('<span class="prob-sev-tag sev-s">S ' + fmtSevQty(sVal, sevUnitLabel) + '</span>');
+        if (allowed.indexOf('Berat') !== -1) pills.push('<span class="prob-sev-tag sev-b">B ' + fmtSevQty(bVal, sevUnitLabel) + '</span>');
+        var barHtml = (c.count > 0 && (rVal + sVal + bVal) > 0)
           ? '<span class="prob-sev-microbar">' +
-              (rHa > 0 ? '<i style="width:' + ((rHa / sumHa) * 100).toFixed(1) + '%;background:#22C55E;"></i>' : '') +
-              (sHa > 0 ? '<i style="width:' + ((sHa / sumHa) * 100).toFixed(1) + '%;background:#F59E0B;"></i>' : '') +
-              (bHa > 0 ? '<i style="width:' + ((bHa / sumHa) * 100).toFixed(1) + '%;background:#DC2626;"></i>' : '') +
+              (rVal > 0 ? '<i style="width:' + ((rVal / sumVal) * 100).toFixed(1) + '%;background:#22C55E;"></i>' : '') +
+              (sVal > 0 ? '<i style="width:' + ((sVal / sumVal) * 100).toFixed(1) + '%;background:#F59E0B;"></i>' : '') +
+              (bVal > 0 ? '<i style="width:' + ((bVal / sumVal) * 100).toFixed(1) + '%;background:#DC2626;"></i>' : '') +
             '</span>'
           : '';
         return '<div class="prob-cat-sub">' +
@@ -4026,10 +4039,12 @@
           '</button>';
         }
         var isZero = (c.count === 0);
+        var isUnitCat = (c.unit === 'Unit');
+        var sevUnitLabel = isUnitCat ? 'Unit' : 'Ha';
         var sevTooltip = (c.allowedSeverities || ['Ringan', 'Sedang', 'Berat']).map(function (sv) {
-          if (sv === 'Ringan') return 'Ringan: ' + fmtHaShort(c.ringanHa || 0) + ' Ha (' + (c.ringan || 0) + ' titik)';
-          if (sv === 'Sedang') return 'Sedang: ' + fmtHaShort(c.sedangHa || 0) + ' Ha (' + (c.sedang || 0) + ' titik)';
-          return 'Berat: ' + fmtHaShort(c.beratHa || 0) + ' Ha (' + (c.berat || 0) + ' titik)';
+          if (sv === 'Ringan') return 'Ringan: ' + fmtSevQty(isUnitCat ? (c.ringanVol || 0) : (c.ringanHa || 0), sevUnitLabel) + ' (' + (c.ringan || 0) + ' titik)';
+          if (sv === 'Sedang') return 'Sedang: ' + fmtSevQty(isUnitCat ? (c.sedangVol || 0) : (c.sedangHa || 0), sevUnitLabel) + ' (' + (c.sedang || 0) + ' titik)';
+          return 'Berat: ' + fmtSevQty(isUnitCat ? (c.beratVol || 0) : (c.beratHa || 0), sevUnitLabel) + ' (' + (c.berat || 0) + ' titik)';
         }).join(' | ');
         return '<button type="button" class="prob-cat-row' + (isZero ? ' is-zero' : '') + '" onclick="window.SPT_APP.goToProblemTaggingWithFilters({ search: \'' + safeCatStr(c.name) + '\' })" title="' + c.name + ': ' + formatProblemQty(c.volume, c.unit) + ' · ' + c.count + ' titik (' + sevTooltip + ') — Klik untuk buka di Problem Tagging">' +
           '<div class="prob-cat-top">' +
@@ -4046,10 +4061,13 @@
       var wMaj = total > 0 ? (sev.major / total) * 100 : 0;
       var wMin = total > 0 ? (sev.minor / total) * 100 : 0;
       var sevLvl = pSel.distribution.severityLevels || { ringan: 0, sedang: 0, berat: 0, ringanHa: 0, sedangHa: 0, beratHa: 0, totalHa: 0 };
-      var totSevHa = Math.max(0.001, (Number(sevLvl.ringanHa) || 0) + (Number(sevLvl.sedangHa) || 0) + (Number(sevLvl.beratHa) || 0));
-      var wR = totSevHa > 0 ? ((Number(sevLvl.ringanHa) || 0) / totSevHa) * 100 : 0;
-      var wS = totSevHa > 0 ? ((Number(sevLvl.sedangHa) || 0) / totSevHa) * 100 : 0;
-      var wB = totSevHa > 0 ? ((Number(sevLvl.beratHa) || 0) / totSevHa) * 100 : 0;
+      var rCnt = Number(sevLvl.ringan) || 0;
+      var sCnt = Number(sevLvl.sedang) || 0;
+      var bCnt = Number(sevLvl.berat) || 0;
+      var totSevCnt = rCnt + sCnt + bCnt;
+      var wR = totSevCnt > 0 ? (rCnt / totSevCnt) * 100 : 0;
+      var wS = totSevCnt > 0 ? (sCnt / totSevCnt) * 100 : 0;
+      var wB = totSevCnt > 0 ? (bCnt / totSevCnt) * 100 : 0;
 
       distEl.innerHTML = (total === 0
         ? '<div style="padding:24px 0;text-align:center;color:#64748B;font-size:12px;">Belum ada problem teridentifikasi pada scope ini.</div>'
@@ -4061,7 +4079,7 @@
             '<div class="donut-center-metric"><strong class="donut-center-ha" style="font-size:15px;">' + total + '</strong><span class="donut-center-lbl" style="font-size:8.5px;">titik</span></div>' +
           '</div>' +
           '<div class="prob-cat-list-hdr">' +
-            '<span>Kategori, Kuantifikasi &amp; Severity (Ha)</span>' +
+            '<span>Kategori, Kuantifikasi &amp; Severity</span>' +
             '<span class="prob-view-toggle">' +
               '<button type="button" class="' + (showAll16 ? 'active' : '') + '" onclick="window.SPT_APP.setProbDistMode(\'all\')">Semua (' + full16Cats.length + ')</button>' +
               '<button type="button" class="' + (!showAll16 ? 'active' : '') + '" onclick="window.SPT_APP.setProbDistMode(\'top4\')">Top 4</button>' +
@@ -4077,11 +4095,11 @@
               '</div>' +
             '</div>' +
             '<div>' +
-              '<div class="dash-div-row-hdr"><span>Severity (Ha)</span><strong style="white-space:nowrap;">R ' + formatNum(sevLvl.ringanHa, 1) + ' · S ' + formatNum(sevLvl.sedangHa, 1) + ' · B ' + formatNum(sevLvl.beratHa, 1) + ' Ha</strong></div>' +
+              '<div class="dash-div-row-hdr"><span>Severity</span><strong style="white-space:nowrap;">R ' + rCnt + ' · S ' + sCnt + ' · B ' + bCnt + ' titik</strong></div>' +
               '<div class="dash-stack-bar" style="height:14px;">' +
-                (sevLvl.ringanHa > 0 ? '<span style="width:' + wR.toFixed(1) + '%;background:#22C55E;font-size:9px;">' + formatNum(sevLvl.ringanHa, 1) + '</span>' : '') +
-                (sevLvl.sedangHa > 0 ? '<span style="width:' + wS.toFixed(1) + '%;background:#F59E0B;font-size:9px;">' + formatNum(sevLvl.sedangHa, 1) + '</span>' : '') +
-                (sevLvl.beratHa > 0 ? '<span style="width:' + wB.toFixed(1) + '%;background:#DC2626;font-size:9px;">' + formatNum(sevLvl.beratHa, 1) + '</span>' : '') +
+                (rCnt > 0 ? '<span style="width:' + wR.toFixed(1) + '%;background:#22C55E;font-size:9px;">' + rCnt + (wR >= 22 ? ' (' + formatNum(wR, 1) + '%)' : '') + '</span>' : '') +
+                (sCnt > 0 ? '<span style="width:' + wS.toFixed(1) + '%;background:#F59E0B;font-size:9px;">' + sCnt + (wS >= 22 ? ' (' + formatNum(wS, 1) + '%)' : '') + '</span>' : '') +
+                (bCnt > 0 ? '<span style="width:' + wB.toFixed(1) + '%;background:#DC2626;font-size:9px;">' + bCnt + (wB >= 22 ? ' (' + formatNum(wB, 1) + '%)' : '') + '</span>' : '') +
               '</div>' +
             '</div>' +
           '</div>');
