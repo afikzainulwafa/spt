@@ -4011,16 +4011,18 @@
       var legHtml = displayCats.map(function (c) {
         if (c.name === 'Lainnya' && c.children) {
           var restUnits = c.volumeByUnit || {};
-          var restSummary = Object.keys(restUnits).map(function (u) { return formatProblemQty(restUnits[u], u); }).join(' · ');
+          var restUnitBadges = Object.keys(restUnits).map(function (u) {
+            return '<span class="prob-qty-badge unit-' + String(u || 'unit').toLowerCase() + '">' + formatProblemQty(restUnits[u], u) + '</span>';
+          }).join('');
           var extraTitle = c.children.map(function (x) { return x.name + ': ' + formatProblemQty(x.volume, x.unit) + ' (' + x.count + ' titik)'; }).join(' | ');
           return '<button type="button" class="prob-cat-row is-lainnya" onclick="window.SPT_APP.setProbDistMode(\'all\')" title="Klik untuk melihat seluruh 16 kategori — ' + extraTitle + '">' +
             '<div class="prob-cat-top">' +
               '<span class="prob-cat-left"><i style="background:' + c.color + ';"></i><span class="prob-cat-title">Lainnya (' + c.children.length + ' kategori) &rsaquo;</span></span>' +
               '<span class="prob-cat-right">' +
-                (restSummary ? '<span class="prob-qty-badge unit-mixed">' + restSummary + '</span>' : '') +
                 '<strong class="prob-cat-cnt">' + c.count + ' <small>(' + (c.pct != null ? formatNum(c.pct, 1) + '%' : '—') + ')</small></strong>' +
               '</span>' +
             '</div>' +
+            (restUnitBadges ? '<div class="prob-cat-sub"><span class="prob-sev-tags">' + restUnitBadges + '</span></div>' : '') +
           '</button>';
         }
         var isZero = (c.count === 0);
