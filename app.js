@@ -876,7 +876,7 @@
       if (elActLabel) elActLabel.textContent = 'Blok selesai (100%)';
       if (elActFill) elActFill.style.width = actPctNum.toFixed(1) + '%';
       if (elActPointer) elActPointer.style.left = actPctNum.toFixed(1) + '%';
-      if (elActCaption) elActCaption.innerHTML = 'Progress: <strong>' + (blkSum.completionPct != null ? (formatNum(blkSum.completionPct, 1) + '%') : '—') + '</strong> (' + sel.actionPlans.completed + '/' + sel.actionPlans.total + ' AP)';
+      if (elActCaption) elActCaption.innerHTML = 'Progress: <strong>' + (blkSum.completionPct != null ? (formatNum(blkSum.completionPct, 1) + '%') : '—') + '</strong> (' + sel.actionPlans.completed + '/' + sel.actionPlans.total + ' Tindak Lanjut)';
       if (elActOverdueCount) elActOverdueCount.textContent = String(sel.deadlines.overdue);
     }
 
@@ -1573,7 +1573,77 @@
     };
   }
 
+  function getNavSnapshotLabel(snap) {
+    var viewLabels = {
+      dashboard: 'Dashboard',
+      mapCoverage: 'Map',
+      tagging: 'Problem Tagging',
+      action: 'Action Plan',
+      production: 'Production',
+      reports: 'Reports',
+      admin: 'Administration'
+    };
+    var cardLabels = {
+      observation: 'Observasi',
+      problems: 'Problem Teridentifikasi',
+      action: 'Tindak Lanjut',
+      production: 'Produksi'
+    };
+    var base = viewLabels[snap.view] || snap.view || 'Dashboard';
+    if (snap.view === 'dashboard' && snap.dashCard && cardLabels[snap.dashCard]) {
+      return base + ' (' + cardLabels[snap.dashCard] + ')';
+    }
+    return base;
+  }
+
+  function updateBackButtonState() {
+    var btn = document.getElementById('btnHeaderBack');
+    if (!btn) return;
+    var hist = state.navHistory || [];
+    if (hist.length === 0) {
+      btn.disabled = true;
+      btn.title = 'Belum ada riwayat halaman sebelumnya';
+    } else {
+      btn.disabled = false;
+      var prev = hist[hist.length - 1];
+      btn.title = 'Kembali ke ' + getNavSnapshotLabel(prev);
+    }
+  }
+
+  function pushNavHistory(prevView, prevDashCard) {
+    if (state.isNavigatingBack) return;
+    if (!state.navHistory) state.navHistory = [];
+    var snap = { view: prevView || 'dashboard', dashCard: prevDashCard || 'observation' };
+    var last = state.navHistory[state.navHistory.length - 1];
+    if (last && last.view === snap.view && last.dashCard === snap.dashCard) return;
+    state.navHistory.push(snap);
+    if (state.navHistory.length > 30) state.navHistory.shift();
+    updateBackButtonState();
+  }
+
+  function goBack() {
+    var hist = state.navHistory || [];
+    if (hist.length === 0) return;
+    var prev = hist.pop();
+    state.isNavigatingBack = true;
+    try {
+      if (prev.view && prev.view !== state.currentView) {
+        switchView(prev.view, true);
+      }
+      if (prev.view === 'dashboard' && prev.dashCard && prev.dashCard !== state.activeDashCard) {
+        switchDashCard(prev.dashCard);
+      }
+    } finally {
+      state.isNavigatingBack = false;
+      updateBackButtonState();
+    }
+  }
+
   function switchDashCard(cardKey) {
+    var prevCard = state.activeDashCard || 'observation';
+    if (state.currentView === 'dashboard' && prevCard && cardKey !== prevCard) {
+      pushNavHistory('dashboard', prevCard);
+    }
     state.activeDashCard = cardKey;
     var cardObs = document.getElementById('cardSummaryObs');
     var cardProb = document.getElementById('cardSummaryProb');
@@ -1749,118 +1819,210 @@
     tbody.innerHTML = html;
   }
 
+  function setActBlockAttentionFilter(mode) {
+    state.actBlockFilter = mode || 'all';
+    var btns = document.querySelectorAll('#actBlockFilterGroup [data-act-filter]');
+    btns.forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-act-filter') === state.actBlockFilter);
+    });
+    renderActionPlanDashboardDetail();
+  }
+
   function renderActionPlanDashboardDetail() {
     var sel = getActiveDashboardSelectors();
     if (!sel) return;
     var ap = sel.actionPlans;
-    var dl = sel.deadlines;
     var pr = sel.problems;
+    var grpSum = ap.groupSummary || { totalGroups: 0, belumDirencanakan: 0, scheduled: 0, inProgress: 0, completed: 0, mergedGroups: 0, unplannedBlocks: [] };
+    var blkSumDet = ap.blockSummary || { totalBlocks: 0, completedBlocks: 0, inProgressBlocks: 0, withoutApBlocks: 0 };
+    var safeJs = function (s) { return String(s || '').split('\\').join('\\\\').split("'").join("\\'"); };
 
+    // PANEL 1: Status Kelompok Masalah (4 status resmi + blok belum direncanakan)
     var probTotalNote = document.getElementById('actProblemTotalNote');
-    if (probTotalNote && pr) probTotalNote.textContent = (pr.total || 0) + ' total';
+    if (probTotalNote) probTotalNote.textContent = grpSum.totalGroups + ' kelompok · ' + (pr ? pr.total : 0) + ' temuan';
 
     var probStrip = document.getElementById('actProblemStatusStrip');
-    if (probStrip && pr) {
-      var pTot = pr.total || 0;
-      var pctOf = function (n) { return pTot > 0 ? formatNum((n / pTot) * 100, 1) + '%' : '0%'; };
+    if (probStrip) {
+      var gTot = grpSum.totalGroups || 0;
+      var pctOfG = function (n) { return gTot > 0 ? formatNum((n / gTot) * 100, 1) + '%' : '0%'; };
       var mkRow = function (lbl, cnt, col) {
-        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:6px 8px;font-size:11px;">' +
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:4px 8px;font-size:10.5px;">' +
           '<span style="display:inline-flex;align-items:center;gap:5px;color:#334155;font-weight:600;min-width:0;"><i style="width:7px;height:7px;border-radius:50%;background:' + col + ';flex:none;"></i><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + lbl + '</span></span>' +
-          '<span style="white-space:nowrap;flex-shrink:0;"><strong style="color:' + col + ';">' + cnt + '</strong> <small style="color:#64748B;">(' + pctOf(cnt) + ')</small></span>' +
+          '<span style="white-space:nowrap;flex-shrink:0;"><strong style="color:' + col + ';">' + cnt + '</strong> <small style="color:#64748B;">(' + pctOfG(cnt) + ')</small></span>' +
         '</div>';
       };
+      var unplannedChips = (grpSum.unplannedBlocks || []).length > 0
+        ? '<div style="margin-top:3px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:10px;color:#991B1B;">' +
+            '<span>Perlu rencana:</span>' +
+            grpSum.unplannedBlocks.slice(0, 4).map(function (ub) {
+              return '<button type="button" class="dash-block-chip tier-13-plus" style="padding:1px 6px;font-size:10px;" onclick="window.SPT_APP.openBlockActionPlanDrawer(\'' + safeJs(ub.blockKey) + '\')" title="' + ub.block + ' · ' + ub.categoryName + '">' + ub.block + '</button>';
+            }).join('') +
+          '</div>'
+        : '<div style="margin-top:3px;font-size:10px;color:#059669;font-weight:600;">✓ Seluruh kelompok masalah sudah memiliki rencana tindak lanjut (' + grpSum.mergedGroups + ' kelompok gabungan).</div>';
+
       probStrip.innerHTML =
-        mkRow('Belum ada Tindak Lanjut', pr.withoutAp, '#DC2626') +
-        mkRow('Ada TL · Belum selesai', pr.incompleteAp, '#D97706') +
-        mkRow('Ada TL · Selesai', pr.completedAp, '#059669');
+        mkRow('Belum Direncanakan', grpSum.belumDirencanakan, '#DC2626') +
+        mkRow('Sudah Direncanakan', grpSum.scheduled, '#64748B') +
+        mkRow('Sedang Dikerjakan', grpSum.inProgress, '#2563EB') +
+        mkRow('Selesai', grpSum.completed, '#059669') +
+        unplannedChips;
     }
 
-    var blkSumDet = ap.blockSummary || { totalBlocks: 0, completedBlocks: 0, inProgressBlocks: 0, withoutApBlocks: 0 };
+    // PANEL 2: Progress Penyelesaian Blok per Divisi (Heatmap 5 rentang + Drill-down Blok)
     var elTotalNote = document.getElementById('actPipelineTotalNote');
-    if (elTotalNote) elTotalNote.textContent = blkSumDet.totalBlocks + ' blok · ' + ap.total + ' AP';
+    if (elTotalNote) elTotalNote.textContent = blkSumDet.completedBlocks + '/' + blkSumDet.totalBlocks + ' blok selesai 100%';
 
     var pipeWrap = document.getElementById('actPipelineWrap');
+    var isActDivFiltered = (state.division && state.division !== 'all' && state.division !== 'Semua Divisi');
     if (pipeWrap) {
-      if (blkSumDet.totalBlocks === 0) {
+      var actDivs = ap.blockDivisions || [];
+      if (isActDivFiltered) {
+        var divBlkList = ap.blockRecords || [];
+        var divHdrHtml = '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">' +
+          '<strong style="font-size:11.5px;color:#0F172A;">' + state.division + ' · ' + divBlkList.length + ' blok</strong>' +
+          '<button type="button" class="dash-block-chip" onclick="window.SPT_APP.selectDivisionFromDashboard(\'all\')">&larr; Semua Divisi</button>' +
+        '</div>';
+        if (!divBlkList.length) {
+          pipeWrap.innerHTML = divHdrHtml + '<div style="padding:14px;text-align:center;color:#94A3B8;font-size:11.5px;">Tidak ada blok terdampak di divisi ini.</div>';
+        } else {
+          var actBuckets = [
+            { key: 'rng-80-100', label: 'Selesai 100%', dot: '#16A34A', txt: '#14532D', test: function (p) { return p >= 100; } },
+            { key: 'rng-60-80',  label: '60–99%', dot: '#84CC16', txt: '#365314', test: function (p) { return p >= 60 && p < 100; } },
+            { key: 'rng-40-60',  label: '30–59%', dot: '#EAB308', txt: '#713F12', test: function (p) { return p >= 30 && p < 60; } },
+            { key: 'rng-20-40',  label: '1–29%',  dot: '#F97316', txt: '#9A3412', test: function (p) { return p > 0 && p < 30; } },
+            { key: 'rng-0-20',   label: '0%',     dot: '#EF4444', txt: '#991B1B', test: function (p) { return p <= 0; } }
+          ];
+          var bListHtml = divHdrHtml;
+          actBuckets.forEach(function (bk) {
+            var matched = divBlkList.filter(function (b) { return bk.test(b.progressPct); })
+              .sort(function (a, b) { return b.progressPct - a.progressPct || a.block.localeCompare(b.block); });
+            if (!matched.length) return;
+            bListHtml += '<div class="dash-range-section">' +
+              '<div style="display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:' + bk.txt + ';margin-bottom:3px;">' +
+                '<i style="width:8px;height:8px;border-radius:2px;background:' + bk.dot + ';display:inline-block;"></i>' +
+                '<span>' + bk.label + ' (' + matched.length + ' blok)</span>' +
+              '</div>' +
+              '<div class="dash-block-chips">' +
+                matched.map(function (b) {
+                  return '<button type="button" class="dash-block-chip ' + bk.key + '" onclick="window.SPT_APP.openBlockActionPlanDrawer(\'' + safeJs(b.blockKey) + '\')" title="' + b.block + ' · ' + b.completedProblems + '/' + b.totalProblems + ' temuan (' + b.progressPct + '%)">' +
+                    '<span>' + b.block + '</span><span class="prio-chip-score">' + b.progressPct + '%</span>' +
+                  '</button>';
+                }).join('') +
+              '</div>' +
+            '</div>';
+          });
+          pipeWrap.innerHTML = bListHtml;
+        }
+      } else if (!actDivs.length) {
         pipeWrap.innerHTML = '<div style="padding:18px;text-align:center;color:#94A3B8;font-size:12px;">Belum ada blok terdampak pada scope ini.</div>';
       } else {
-        var stages = [
-          { label: 'Belum Ada TL', count: blkSumDet.withoutApBlocks, color: '#DC2626' },
-          { label: 'Dalam Proses', count: blkSumDet.inProgressBlocks, color: '#2563EB' },
-          { label: 'Selesai 100%', count: blkSumDet.completedBlocks, color: '#059669' }
-        ];
-        var colsHtml = stages.map(function (st) {
-          var p = formatNum((st.count / blkSumDet.totalBlocks) * 100, 1) + '%';
-          return '<div style="flex:1;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:10px 6px;text-align:center;">' +
-            '<strong style="display:block;font-size:22px;font-weight:800;color:' + st.color + ';line-height:1.1;">' + st.count + '</strong>' +
-            '<span style="display:block;font-size:11px;font-weight:600;color:#334155;margin-top:3px;">' + st.label + '</span>' +
-            '<span style="display:block;font-size:10px;color:#64748B;">' + p + ' blok</span>' +
-          '</div>';
-        }).join('<span style="color:#94A3B8;font-weight:700;align-self:center;">&rsaquo;</span>');
-
-        var barHtml = stages.map(function (st) {
-          var w = (st.count / blkSumDet.totalBlocks) * 100;
-          return '<div style="width:' + w.toFixed(1) + '%;height:100%;background:' + st.color + ';" title="' + st.label + ': ' + st.count + ' blok"></div>';
+        var bCols = ['#EF4444', '#F97316', '#EAB308', '#84CC16', '#16A34A']; // 0%, 1-29%, 30-59%, 60-99%, 100%
+        var bTxtCols = ['#FFFFFF', '#FFFFFF', '#713F12', '#365314', '#FFFFFF'];
+        var bOrder = [4, 3, 2, 1, 0];
+        var rowsHtml = actDivs.map(function (dv) {
+          var pctDone = dv.totalBlocks > 0 ? formatNum((dv.completedBlocks / dv.totalBlocks) * 100, 1) + '%' : '0%';
+          var segs = bOrder.map(function (idx) {
+            var cnt = dv.buckets[idx] || 0;
+            if (cnt <= 0 || dv.totalBlocks <= 0) return '';
+            var w = (cnt / dv.totalBlocks) * 100;
+            return '<span style="width:' + w.toFixed(1) + '%;background:' + bCols[idx] + ';color:' + bTxtCols[idx] + ';">' + (w >= 10 ? cnt : '') + '</span>';
+          }).join('');
+          return '<button type="button" class="dash-div-row-btn" onclick="window.SPT_APP.selectDivisionFromDashboard(\'' + safeJs(dv.division) + '\')" title="Klik untuk melihat detail blok di ' + dv.division + '">' +
+            '<div class="dash-div-row-hdr"><span>' + dv.division + '</span><strong>' + dv.completedBlocks + '/' + dv.totalBlocks + ' (' + pctDone + ') &rsaquo;</strong></div>' +
+            '<div class="dash-stack-bar" style="height:12px;" title="100%: ' + dv.buckets[4] + ' | 60–99%: ' + dv.buckets[3] + ' | 30–59%: ' + dv.buckets[2] + ' | 1–29%: ' + dv.buckets[1] + ' | 0%: ' + dv.buckets[0] + '">' + segs + '</div>' +
+          '</button>';
         }).join('');
-
-        pipeWrap.innerHTML = '<div style="display:flex;align-items:stretch;gap:6px;">' + colsHtml + '</div>' +
-          '<div style="height:8px;background:#E2E8F0;border-radius:6px;overflow:hidden;display:flex;margin-top:10px;">' + barHtml + '</div>';
+        rowsHtml += '<div class="dash-trend-legend" style="margin-top:4px;gap:4px 8px;font-size:10px;">' +
+          '<span><i style="background:#16A34A"></i>100%</span>' +
+          '<span><i style="background:#84CC16"></i>60–99%</span>' +
+          '<span><i style="background:#EAB308"></i>30–59%</span>' +
+          '<span><i style="background:#F97316"></i>1–29%</span>' +
+          '<span><i style="background:#EF4444"></i>0%</span>' +
+        '</div>';
+        pipeWrap.innerHTML = rowsHtml;
       }
     }
 
+    // PANEL 3: Risiko Tenggat per Blok (Angka berpasangan: blok + tindak lanjut)
+    var bDl = ap.blockDeadlineSummary || { activeBlocks: 0, activeAps: 0, overdueBlocks: 0, overdueAps: 0, dueSoonBlocks: 0, dueSoonAps: 0, safeBlocks: 0, safeAps: 0 };
     var elActiveNote = document.getElementById('actDeadlineActiveNote');
-    if (elActiveNote) elActiveNote.textContent = ap.active + ' tindak lanjut aktif';
+    if (elActiveNote) elActiveNote.textContent = bDl.activeBlocks + ' blok aktif (' + bDl.activeAps + ' tindak lanjut)';
 
     var dlWrap = document.getElementById('actDeadlineBarsWrap');
     if (dlWrap) {
-      if (ap.active === 0) {
-        dlWrap.innerHTML = '<div style="padding:18px;text-align:center;color:#94A3B8;font-size:12px;">Tidak ada action plan aktif.</div>';
+      if (bDl.activeBlocks === 0) {
+        dlWrap.innerHTML = '<div style="padding:18px;text-align:center;color:#94A3B8;font-size:12px;">Seluruh blok telah selesai 100%.</div>';
       } else {
         var dlRows = [
-          { label: 'Aman (>7 hari)', count: dl.safe, color: '#059669' },
-          { label: 'Mendekati tenggat (≤7 hari)', count: dl.dueSoon, color: '#E9A11B' },
-          { label: 'Lewat tenggat', count: dl.overdue, color: '#DC2626' }
+          { filter: 'overdue', label: 'Lewat tenggat', blkCnt: bDl.overdueBlocks, apCnt: bDl.overdueAps, color: '#DC2626' },
+          { filter: 'all', label: 'Mendekati tenggat (≤7 hari)', blkCnt: bDl.dueSoonBlocks, apCnt: bDl.dueSoonAps, color: '#E9A11B' },
+          { filter: 'all', label: 'Aman (>7 hari)', blkCnt: bDl.safeBlocks, apCnt: bDl.safeAps, color: '#059669' }
         ];
-        if (dl.unknown > 0) {
-          dlRows.push({ label: 'Tanpa deadline', count: dl.unknown, color: '#94A3B8' });
-        }
         dlWrap.innerHTML = dlRows.map(function (r) {
-          var w = (r.count / ap.active) * 100;
-          return '<div>' +
-            '<div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;">' +
+          var w = bDl.activeBlocks > 0 ? (r.blkCnt / bDl.activeBlocks) * 100 : 0;
+          return '<div style="cursor:pointer;" onclick="window.SPT_APP.setActBlockAttentionFilter(\'' + r.filter + '\')" title="Klik untuk memfilter tabel blok di bawah">' +
+            '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;gap:6px;">' +
               '<span style="color:#334155;font-weight:600;">' + r.label + '</span>' +
-              '<strong style="color:' + r.color + ';">' + r.count + '</strong>' +
+              '<strong style="color:' + r.color + ';white-space:nowrap;">' + r.blkCnt + ' blok <small style="font-weight:500;color:#64748B;">(' + r.apCnt + ' tindak lanjut)</small></strong>' +
             '</div>' +
             '<div style="height:7px;background:#E2E8F0;border-radius:5px;overflow:hidden;">' +
               '<div style="width:' + w.toFixed(1) + '%;height:100%;background:' + r.color + ';"></div>' +
             '</div>' +
           '</div>';
-        }).join('');
+        }).join('') +
+        '<div style="margin-top:4px;font-size:10px;color:#64748B;">Mengacu pada tenggat paling mendesak di setiap blok aktif. Klik baris untuk filter.</div>';
       }
     }
 
+    // BOTTOM ROW: Blok Prioritas (Top 5 berdasarkan Matriks Prioritas)
     var attTbody = document.getElementById('actAttentionTableBody');
     if (attTbody) {
-      var list = sel.attentionActionPlans || [];
-      if (list.length === 0) {
-        attTbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94A3B8;padding:12px;">Tidak ada action plan aktif yang membutuhkan perhatian.</td></tr>';
+      var activeFilter = (state.actBlockFilter === 'overdue' || state.actBlockFilter === 'unplanned') ? state.actBlockFilter : 'all';
+      var btns = document.querySelectorAll('#actBlockFilterGroup [data-act-filter]');
+      btns.forEach(function (btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-act-filter') === activeFilter);
+      });
+
+      var blkList = (ap.blockRecords || []).filter(function (b) {
+        if (b.blockStage === 'completed') return false;
+        if (activeFilter === 'overdue') return b.overdueCount > 0;
+        if (activeFilter === 'unplanned') return b.belumDirencanakanGroups > 0;
+        return true;
+      }).slice(0, 5);
+
+      if (blkList.length === 0) {
+        attTbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#94A3B8;padding:12px;">Tidak ada blok prioritas pada filter aktif.</td></tr>';
       } else {
-        attTbody.innerHTML = list.map(function (item) {
-          var badgeCls = item.deadlineBucket === 'overdue' ? 'badge-status-overdue'
-            : (item.deadlineBucket === 'due_soon' ? 'badge-status-due' : 'badge-data-simulasi');
-          var pNum = item.matrixPriority || 4;
+        attTbody.innerHTML = blkList.map(function (b) {
+          var dlBadge = b.worstDeadlineBucket === 'overdue'
+            ? '<span class="badge-status-overdue">' + b.overdueCount + ' lewat tenggat</span>'
+            : (b.worstDeadlineBucket === 'due_soon'
+              ? '<span class="badge-status-due">' + b.dueSoonCount + ' &le;7 hari</span>'
+              : '<span class="badge-data-simulasi">' + (b.targetDate || 'Aman') + '</span>');
+
+          var planBadge = b.belumDirencanakanGroups > 0
+            ? '<span class="badge-status status-belum">' + b.belumDirencanakanGroups + ' belum direncanakan</span>'
+            : '<span class="badge-status status-pengerjaan">' + b.actionPlanCount + ' rencana aktif</span>';
+
+          var pNum = b.matrixPriority || 4;
           var pStyle = pNum === 1
             ? 'background:#FEE2E2;color:#DC2626;border:1px solid #FCA5A5;'
             : (pNum === 2 || pNum === 3
               ? 'background:#FFEDD5;color:#C2410C;border:1px solid #FDBA74;'
               : 'background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;');
-          return '<tr style="cursor:pointer;" onclick="window.SPT_APP.goToActionPlanWithFilters({ search: \'' + item.block + '\', openId: \'' + item.id + '\' })">' +
-            '<td><strong>' + item.action + '</strong></td>' +
-            '<td>' + item.block + '</td>' +
-            '<td>' + item.pic + '</td>' +
-            '<td><div class="tbl-progress-cell"><div class="tbl-prog-track"><div class="tbl-prog-fill bg-blue" style="width:' + item.progress + '%;"></div></div><span>' + item.progress + '%</span></div></td>' +
-            '<td style="text-align:center;"><span style="display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;' + pStyle + '">P' + pNum + '</span></td>' +
-            '<td style="text-align:right;"><span class="' + badgeCls + '">' + item.deadlineLabel + '</span></td>' +
+
+          var extraBadges = '';
+          if (b.hasMergedGroup) extraBadges += ' <span style="font-size:9.5px;background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;border-radius:4px;padding:1px 4px;font-weight:600;">Digabung</span>';
+          if (b.hasDeadlineUpdate) extraBadges += ' <span style="font-size:9.5px;background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;border-radius:4px;padding:1px 4px;font-weight:600;">Deadline diperbarui</span>';
+
+          return '<tr style="cursor:pointer;" onclick="window.SPT_APP.openBlockActionPlanDrawer(\'' + safeJs(b.blockKey) + '\')">' +
+            '<td><strong>' + b.block + '</strong> <small style="color:#64748B;">· ' + b.division + '</small></td>' +
+            '<td><strong>' + b.totalGroups + ' kelompok</strong> <small style="color:#64748B;">(' + b.totalProblems + ' temuan)</small>' + extraBadges + '</td>' +
+            '<td>' + planBadge + '</td>' +
+            '<td><div class="tbl-progress-cell"><div class="tbl-prog-track"><div class="tbl-prog-fill bg-blue" style="width:' + b.progressPct + '%;"></div></div><span>' + b.completedProblems + '/' + b.totalProblems + ' (' + b.progressPct + '%)</span></div></td>' +
+            '<td style="text-align:center;"><span style="display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;' + pStyle + '" title="Skor Matriks Prioritas: ' + (b.priorityScore || 0) + ' (Due Date + % Volume + Timeframe)">P' + pNum + ' (' + (b.priorityScore || 0) + ')</span></td>' +
+            '<td>' + dlBadge + '</td>' +
+            '<td style="text-align:right;"><button type="button" class="btn-secondary" style="padding:2px 8px;font-size:10.5px;">Drill-Down &rarr;</button></td>' +
           '</tr>';
         }).join('');
       }
@@ -3498,13 +3660,16 @@
   }
 
   function selectDivisionFromDashboard(divName) {
-    var selEl = document.getElementById('filterDivision');
+    state.division = divName || 'all';
+    var selEl = document.getElementById('divisionFilter') || document.getElementById('filterDivision');
     if (selEl) {
-      selEl.value = divName;
-      selEl.dispatchEvent(new Event('change'));
+      selEl.value = state.division;
+    }
+    if (typeof onFilterChanged === 'function') {
+      onFilterChanged();
     } else {
-      state.division = divName;
       renderSummaryDashboardCards();
+      renderActionPlanDashboardDetail();
     }
   }
 
@@ -4000,11 +4165,11 @@
     var prioSub = document.getElementById('probPanelSub2');
     if (prioEl) {
       var tiers = prio.tiers || [
-        { index: 0, key: 'tier-0-3', label: '0–6', name: 'Rendah', color: '#16A34A', textColor: '#FFFFFF', chipText: '#14532D' },
-        { index: 1, key: 'tier-4-6', label: '7–12', name: 'Ringan', color: '#84CC16', textColor: '#365314', chipText: '#365314' },
-        { index: 2, key: 'tier-7-9', label: '13–18', name: 'Sedang', color: '#EAB308', textColor: '#713F12', chipText: '#713F12' },
-        { index: 3, key: 'tier-10-12', label: '19–24', name: 'Tinggi', color: '#F97316', textColor: '#FFFFFF', chipText: '#9A3412' },
-        { index: 4, key: 'tier-13-plus', label: '≥25', name: 'Kritis', color: '#EF4444', textColor: '#FFFFFF', chipText: '#991B1B' }
+        { index: 0, key: 'tier-0-3', label: '0', name: 'Bersih', color: '#16A34A', textColor: '#FFFFFF', chipText: '#14532D' },
+        { index: 1, key: 'tier-4-6', label: '1–5', name: 'Rendah', color: '#84CC16', textColor: '#365314', chipText: '#365314' },
+        { index: 2, key: 'tier-7-9', label: '6–11', name: 'Sedang', color: '#EAB308', textColor: '#713F12', chipText: '#713F12' },
+        { index: 3, key: 'tier-10-12', label: '12–19', name: 'Tinggi', color: '#F97316', textColor: '#FFFFFF', chipText: '#9A3412' },
+        { index: 4, key: 'tier-13-plus', label: '≥20', name: 'Kritis', color: '#EF4444', textColor: '#FFFFFF', chipText: '#991B1B' }
       ];
       var tOrder = [4, 3, 2, 1, 0]; // Kritis (red) -> Rendah (green)
       var prioDivs = prio.divisions || [];
@@ -4026,11 +4191,13 @@
       var activeDivName = (pv.division && prioDivs.some(function (d) { return d.division === pv.division; })) ? pv.division : null;
       var activeTierIdx = (pv.tierIndex !== null && pv.tierIndex !== undefined && pv.tierIndex >= 0 && pv.tierIndex <= 4) ? pv.tierIndex : null;
 
-      var infoBox = '<div id="probPrioInfoPopover" style="display:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:7px;padding:7px 9px;margin-bottom:7px;font-size:11px;color:#1E3A8A;line-height:1.4;">' +
-        '<strong>Metode Skoring &amp; Level Heatmap:</strong><br/>' +
-        'Skor = <strong>Severity &times; Sensitivity</strong>.<br/>' +
-        '<span style="color:#334155;">Severity: Ringan=<strong>1</strong>, Sedang=<strong>2</strong>, Berat=<strong>3</strong> · Sensitivity: Major=<strong>3</strong>, Minor=<strong>1</strong>.</span><br/>' +
-        '<span style="color:#475569;">5 level: <strong>0–6</strong> (Rendah), <strong>7–12</strong> (Ringan), <strong>13–18</strong> (Sedang), <strong>19–24</strong> (Tinggi), <strong>&ge;25</strong> (Kritis).</span>' +
+      var infoBox = '<div id="probPrioInfoPopover" style="display:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:7px;padding:7px 9px;margin-bottom:7px;font-size:11px;color:#1E3A8A;line-height:1.45;">' +
+        '<strong>Metode Skoring + Guardrail Major (Sensitivity-First):</strong><br/>' +
+        'Skor = <strong>Severity</strong> (1/2/3) &times; <strong>Sensitivity</strong> (Major=3, Minor=1).<br/>' +
+        '<span style="color:#334155;">&bull; <strong>0</strong> (Bersih) &middot; <strong>1–5</strong> (Rendah, khusus Minor)<br/>' +
+        '&bull; <strong>6–11</strong> (Sedang) atau min. <strong>1 Major</strong><br/>' +
+        '&bull; <strong>12–19</strong> (Tinggi) atau <strong>&ge;2 Major</strong> / <strong>&ge;1 Major Berat</strong><br/>' +
+        '&bull; <strong>&ge;20</strong> (Kritis) atau <strong>&ge;3 Major</strong></span>' +
       '</div>';
 
       var safeJsStr = function (s) {
@@ -4056,7 +4223,7 @@
             '<div><strong style="font-size:15px;color:#0F172A;">' + activeBlock.block + '</strong> <span style="font-size:11px;color:#64748B;">· ' + activeBlock.division + '</span></div>' +
             '<span class="prio-tier-badge ' + bTier.key + '">Skor ' + activeBlock.score + ' · ' + bTier.name + '</span>' +
           '</div>' +
-          '<div style="font-size:11px;color:#475569;margin-top:3px;"><strong>' + activeBlock.total + ' temuan</strong> (Skor = Severity 1/2/3 &times; Sensitivity 3/1 · ' + activeBlock.major + 'M, ' + activeBlock.minor + 'm)</div>' +
+          '<div style="font-size:11px;color:#475569;margin-top:3px;"><strong>' + activeBlock.total + ' temuan</strong> (Severity 1/2/3 &times; Sensitivity 3/1 · ' + activeBlock.major + 'M, ' + activeBlock.minor + 'm' + (activeBlock.guardrailReason ? ' · <strong style="color:#B45309;">Guardrail: ' + activeBlock.guardrailReason + '</strong>' : '') + ')</div>' +
           formatVolumeByUnitChips(activeBlock.volumeByUnit) +
           (bTotal > 0
             ? '<div class="dash-stack-bar" style="height:10px;margin:6px 0 0;">' +
@@ -4130,8 +4297,8 @@
               '</div>' +
               '<div class="dash-block-chips">' +
                 list.map(function (b) {
-                  return '<button type="button" class="dash-block-chip ' + tier.key + '" onclick="window.SPT_APP.setProbPrioDrill({ blockKey: \'' + safeJsStr(b.blockKey) + '\' })" title="' + b.block + ' (' + b.division + ') · Skor ' + b.score + ' · ' + b.total + ' temuan (' + b.major + 'M / ' + b.minor + 'm)">' +
-                    '<span>' + b.block + '</span><span class="prio-chip-score">' + b.score + '</span>' +
+                  return '<button type="button" class="dash-block-chip ' + tier.key + '" onclick="window.SPT_APP.setProbPrioDrill({ blockKey: \'' + safeJsStr(b.blockKey) + '\' })" title="' + b.block + ' (' + b.division + ') · Skor ' + b.score + (b.guardrailReason ? ' (Naik via ' + b.guardrailReason + ')' : '') + ' · ' + b.total + ' temuan (' + b.major + 'M / ' + b.minor + 'm)">' +
+                    '<span>' + b.block + '</span><span class="prio-chip-score">' + b.score + (b.guardrailReason ? '↑' : '') + '</span>' +
                   '</button>';
                 }).join('') +
               '</div>' +
@@ -4147,7 +4314,7 @@
         var critTotal = totalTiers[4] || 0;
         var highTotal = totalTiers[3] || 0;
         html += '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:5px;flex-wrap:wrap;">' +
-          '<div style="font-size:20px;font-weight:800;color:#DC2626;">' + (critTotal + highTotal) + ' / ' + (prio.totalBlocks || 0) + ' <span style="font-size:11px;font-weight:600;color:#64748B;">blok tinggi–kritis (&ge;19)</span></div>' +
+          '<div style="font-size:20px;font-weight:800;color:#DC2626;">' + (critTotal + highTotal) + ' / ' + (prio.totalBlocks || 0) + ' <span style="font-size:11px;font-weight:600;color:#64748B;">blok tinggi–kritis (skor &ge;12 / Major)</span></div>' +
         '</div>';
 
         if (!prioDivs.length) {
@@ -4783,6 +4950,10 @@
     }
     if (viewName === 'dashboard' && !targetSubtab) {
       targetSubtab = state.activeObsTab || 'kegiatanDivisi';
+    }
+    var prevView = state.currentView;
+    if (prevView && prevView !== activeMain) {
+      pushNavHistory(prevView, state.activeDashCard || 'observation');
     }
     state.currentView = activeMain;
     if (updateHash !== false) {
@@ -9683,6 +9854,7 @@
     switchMapLegendTab: switchMapLegendTab,
     toggleLegendVisibility: toggleLegendVisibility,
     switchDashCard: switchDashCard,
+    goBack: goBack,
     flipDashPanel: flipDashPanel,
     toggleProjConfigPanel: toggleProjConfigPanel,
     openProjConfigModal: openProjConfigModal,
@@ -9730,6 +9902,7 @@
     switchProbTab: switchProbTab,
     setProblemMeasurementBasis: setProblemMeasurementBasis,
     toggleActPrioInfo: toggleActPrioInfo,
+    setActBlockAttentionFilter: setActBlockAttentionFilter,
     toggleProdPrioInfo: toggleProdPrioInfo,
     renderProblemDashboardDetail: renderProblemDashboardDetail,
     switchMapMode: switchMapMode,

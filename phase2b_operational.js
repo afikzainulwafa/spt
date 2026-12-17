@@ -414,6 +414,19 @@
     renderActionPlanMonitoringPage(1);
   }
 
+  function renderPriorityBadgeHtml(pNum, pScore, isCompleted) {
+    if (isCompleted || !pScore) {
+      return '<span style="display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;background:#F1F5F9;color:#64748B;border:1px solid #CBD5E1;">Selesai</span>';
+    }
+    var n = pNum || 4;
+    var pStyle = n === 1
+      ? 'background:#FEE2E2;color:#DC2626;border:1px solid #FCA5A5;'
+      : (n === 2 || n === 3
+        ? 'background:#FFEDD5;color:#C2410C;border:1px solid #FDBA74;'
+        : 'background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;');
+    return '<span style="display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;' + pStyle + '" title="Skor Matriks Prioritas: ' + pScore + ' (Due Date + % Volume + Timeframe)">P' + n + ' (' + pScore + ')</span>';
+  }
+
   function openBlockActionPlanDrawer(blockKey) {
     if (!window.SPT_SELECTORS) return;
     var data = window.SPT_SELECTORS.getDashboardSelectors(getGlobalFilters());
@@ -428,67 +441,90 @@
     if (!drawer || !backdrop || !body) return;
 
     if (idBadge) idBadge.textContent = blk.block;
-    if (titleEl) titleEl.textContent = "Tindak Lanjut Blok " + blk.block + " (" + blk.division + ")";
+    if (titleEl) titleEl.textContent = "Kelompok Masalah & Tindak Lanjut · Blok " + blk.block + " (" + blk.division + ")";
 
-    var apCardsHtml = blk.actionPlans.length === 0
-      ? '<div class="drawer-box" style="color:#64748B;font-size:11.5px;">Belum ada Action Plan di blok ini.</div>'
-      : blk.actionPlans.map(function (a) {
-          var stLbl = a.stage === "completed" ? "Selesai" : (a.stage === "scheduled" ? "Dijadwalkan" : "Dikerjakan");
-          var stCls = a.stage === "completed" ? "status-selesai" : (a.stage === "scheduled" ? "status-belum" : "status-pengerjaan");
-          var pIds = Array.isArray(a.problemIds) && a.problemIds.length ? a.problemIds : [a.problemId];
-          var linkedProbs = blk.problems.filter(function (pr) { return pIds.indexOf(pr.id) !== -1; });
-          var dec = (a.unit === "Ha" && a.targetVolume < 1) ? 2 : 1;
-          return '<div class="drawer-box" style="margin-bottom:8px;border-left:3px solid ' + (a.stage === "completed" ? "#059669" : "#2563EB") + ';">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
-              '<strong>' + a.id + ' — ' + a.action + '</strong>' +
-              '<span class="badge-status ' + stCls + '">' + stLbl + '</span>' +
-            '</div>' +
-            '<div style="font-size:11px;color:#475569;margin:4px 0;">' +
-              '<span>Realisasi: <strong>' + fmt(a.actualVolume, dec) + ' / ' + fmt(a.targetVolume, dec) + ' ' + a.unit + ' (' + a.progress + '%)</strong></span> · ' +
-              '<span>PIC: <strong>' + a.pic + '</strong></span>' +
-            '</div>' +
-            '<div style="margin-top:6px;display:flex;flex-direction:column;gap:3px;">' +
-              linkedProbs.map(function (pr) {
-                var pDec = (pr.unit === "Ha" && pr.volume < 1) ? 2 : 1;
-                return '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;background:#F8FAFC;padding:4px 6px;border-radius:4px;border:1px solid #E2E8F0;cursor:pointer;" onclick="window.SPT_APP.openProblemDetailDrawer(\'' + pr.id + '\')">' +
-                  '<span><strong style="color:#2563EB;">' + pr.id + '</strong> · ' + pr.categoryName + ' <small style="color:#64748B;">(' + pr.severityLevel + ')</small></span>' +
-                  '<strong>' + fmt(pr.volume, pDec) + ' ' + pr.unit + '</strong>' +
-                '</div>';
+    var groups = Array.isArray(blk.groups) ? blk.groups : [];
+    var statusMetaMap = {
+      belum_direncanakan: { label: "Belum Direncanakan", cls: "status-belum", border: "#DC2626" },
+      scheduled: { label: "Sudah Direncanakan", cls: "status-belum", border: "#64748B" },
+      in_progress: { label: "Sedang Dikerjakan", cls: "status-pengerjaan", border: "#2563EB" },
+      completed: { label: "Selesai", cls: "status-selesai", border: "#059669" }
+    };
+
+    var groupCardsHtml = groups.length === 0
+      ? '<div class="drawer-box" style="color:#64748B;font-size:11.5px;">Belum ada kelompok masalah di blok ini.</div>'
+      : groups.map(function (g) {
+          var sm = statusMetaMap[g.status] || statusMetaMap.belum_direncanakan;
+          var a = g.actionPlan;
+          var dec = (g.unit === "Ha" && g.totalVolume < 1) ? 2 : 1;
+          var mergeTag = g.isMerged
+            ? ' <span style="font-size:10px;background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;border-radius:4px;padding:1px 5px;font-weight:700;">' + g.problemIds.length + ' temuan digabung</span>'
+            : '';
+          var dlTag = g.hasDeadlineUpdate
+            ? ' <span style="font-size:10px;background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;border-radius:4px;padding:1px 5px;font-weight:700;">Deadline diperbarui</span>'
+            : '';
+
+          var apSummaryHtml = a
+            ? '<div style="font-size:11px;color:#334155;margin:5px 0;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:5px;padding:6px 8px;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><strong>' + a.id + ' — ' + a.action + '</strong>' + renderPriorityBadgeHtml(a.matrixPriority, a.priorityScore, a.stage === "completed") + '</div>' +
+                '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:3px;color:#475569;">' +
+                  '<span>Realisasi: <strong>' + fmt(a.actualVolume, dec) + ' / ' + fmt(a.targetVolume, dec) + ' ' + a.unit + ' (' + a.progress + '%)</strong></span>' +
+                  '<span>Deadline: <strong>' + (a.targetDate || "—") + '</strong> · PIC: <strong>' + a.pic + '</strong></span>' +
+                '</div>' +
+              '</div>'
+            : '<div style="font-size:11px;color:#991B1B;margin:5px 0;background:#FEF2F2;border:1px solid #FECACA;border-radius:5px;padding:6px 8px;">' +
+                'Belum ada rencana Tindak Lanjut untuk kelompok masalah ini (total volume: <strong>' + fmt(g.totalVolume, dec) + ' ' + g.unit + '</strong>).' +
+              '</div>';
+
+          var probRowsHtml = (g.problems || []).map(function (pr) {
+            var pDec = (pr.unit === "Ha" && pr.volume < 1) ? 2 : 1;
+            return '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:11px;background:#FFFFFF;padding:5px 7px;border-radius:4px;border:1px solid #E2E8F0;cursor:pointer;" onclick="window.SPT_APP.openProblemDetailDrawer(\'' + pr.id + '\')">' +
+              '<div style="min-width:0;">' +
+                '<div><strong style="color:#2563EB;">' + pr.id + '</strong> · ' + pr.identifiedDate + ' · <small style="color:#64748B;">' + pr.severityLevel + ' (' + pr.severity + ')</small></div>' +
+                (pr.note ? '<div style="font-size:10px;color:#64748B;margin-top:1px;">' + pr.note + '</div>' : '') +
+              '</div>' +
+              '<strong style="white-space:nowrap;">' + fmt(pr.volume, pDec) + ' ' + pr.unit + '</strong>' +
+            '</div>';
+          }).join("");
+
+          var historyList = Array.isArray(g.changeHistory) ? g.changeHistory : [];
+          var historyHtml = historyList.length === 0 ? "" : (
+            '<div style="margin-top:6px;padding:5px 7px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:5px;font-size:10.5px;color:#78350F;">' +
+              '<strong style="display:block;margin-bottom:2px;">Riwayat Perubahan Tindak Lanjut &amp; Deadline:</strong>' +
+              historyList.map(function (h) {
+                return '<div style="padding:1px 0;">• <strong>' + (h.date || "—") + '</strong> — ' + h.detail + '</div>';
               }).join("") +
+            '</div>'
+          );
+
+          var ctaBtn = a
+            ? '<button type="button" class="btn-primary" style="font-size:11px;padding:4px 9px;" onclick="window.SPT_APP.openActionPlanDetailDrawer(\'' + a.id + '\')">Update Realisasi &amp; Detail Tindak Lanjut &rarr;</button>'
+            : '<button type="button" class="btn-secondary" style="font-size:11px;padding:4px 9px;border-color:#DC2626;color:#DC2626;" onclick="window.SPT_APP.openProblemDetailDrawer(\'' + g.problemIds[0] + '\')">+ Buat Tindak Lanjut Kelompok Ini</button>';
+
+          return '<div class="drawer-box" style="margin-bottom:10px;border-left:3px solid ' + sm.border + ';">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+              '<div><strong>' + g.categoryName + '</strong>' + mergeTag + dlTag + '</div>' +
+              '<span class="badge-status ' + sm.cls + '">' + sm.label + '</span>' +
             '</div>' +
-            '<div style="margin-top:7px;">' +
-              '<button type="button" class="btn-primary" style="font-size:11px;padding:4px 9px;" onclick="window.SPT_APP.openActionPlanDetailDrawer(\'' + a.id + '\')">Update Realisasi &amp; Detail AP &rarr;</button>' +
-            '</div>' +
+            apSummaryHtml +
+            '<div style="margin-top:6px;display:flex;flex-direction:column;gap:4px;">' + probRowsHtml + '</div>' +
+            historyHtml +
+            '<div style="margin-top:7px;">' + ctaBtn + '</div>' +
           '</div>';
         }).join("");
-
-    var openProbs = blk.problems.filter(function (pr) { return !pr.actionPlanId; });
-    var openProbsHtml = openProbs.length === 0 ? "" : (
-      '<div class="drawer-section">' +
-        '<span class="drawer-section-title" style="color:#DC2626;">Problem Belum Ada Action Plan (' + openProbs.length + ')</span>' +
-        openProbs.map(function (pr) {
-          var pDec = (pr.unit === "Ha" && pr.volume < 1) ? 2 : 1;
-          return '<div class="drawer-box" style="margin-bottom:6px;border-left:3px solid #DC2626;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-            '<div style="font-size:11px;"><strong>' + pr.id + '</strong> · ' + pr.categoryName + ' (' + pr.severityLevel + ' · ' + fmt(pr.volume, pDec) + ' ' + pr.unit + ')</div>' +
-            '<button type="button" class="btn-secondary" style="font-size:10.5px;padding:3px 7px;" onclick="window.SPT_APP.openProblemDetailDrawer(\'' + pr.id + '\')">+ Buat / Gabung AP</button>' +
-          '</div>';
-        }).join("") +
-      '</div>'
-    );
 
     body.innerHTML =
       '<div class="drawer-section">' +
         '<div class="drawer-grid-2">' +
-          '<div class="drawer-box"><small>Progress Blok (100% = Semua Selesai)</small><strong>' + blk.completedProblems + ' / ' + blk.totalProblems + ' problem (' + blk.progressPct + '%)</strong></div>' +
-          '<div class="drawer-box"><small>Jumlah Action Plan</small><strong>' + blk.actionPlanCount + ' AP · ' + blk.categories.length + ' kategori</strong></div>' +
+          '<div class="drawer-box"><small>Progress Blok (100% = Semua Selesai)</small><strong>' + blk.completedProblems + ' / ' + blk.totalProblems + ' temuan (' + blk.progressPct + '%)</strong></div>' +
+          '<div class="drawer-box"><small>Prioritas &amp; Kelompok Masalah</small><div style="display:flex;align-items:center;gap:6px;margin-top:2px;">' + renderPriorityBadgeHtml(blk.matrixPriority, blk.priorityScore, blk.blockStage === "completed") + '<strong>' + blk.totalGroups + ' kelompok</strong></div></div>' +
         '</div>' +
         '<div class="tbl-prog-track" style="height:8px;margin-top:8px;"><div class="tbl-prog-fill bg-blue" style="width:' + blk.progressPct + '%;"></div></div>' +
       '</div>' +
       '<div class="drawer-section">' +
-        '<span class="drawer-section-title">Action Plan &amp; Daftar Problem di Blok ' + blk.block + '</span>' +
-        apCardsHtml +
-      '</div>' +
-      openProbsHtml;
+        '<span class="drawer-section-title">Kelompok Masalah per Kategori di Blok ' + blk.block + '</span>' +
+        groupCardsHtml +
+      '</div>';
 
     drawer.classList.add("open");
     backdrop.classList.add("open");
@@ -513,7 +549,7 @@
     if (isBlockMode) {
       var bSum = ap.blockSummary || { totalBlocks: 0, completedBlocks: 0, inProgressBlocks: 0, withoutApBlocks: 0, overdueBlocks: 0, completionPct: 0 };
       setEl("apKpiTotalLbl", "Total Blok");
-      setEl("apKpiSchedLbl", "Belum Ada TL");
+      setEl("apKpiSchedLbl", "Belum Ada Tindak Lanjut");
       setEl("apKpiInProgLbl", "Dalam Proses");
       setEl("apKpiCompLbl", "Selesai 100%");
       setEl("apKpiOverdueLbl", "Blok Lewat Tenggat");
@@ -528,9 +564,10 @@
       if (thead) {
         thead.innerHTML = '<tr>' +
           '<th style="cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable(\'block\')">Estate · Divisi · Blok &#8597;</th>' +
-          '<th>Action Plan &amp; Kategori</th>' +
+          '<th>Tindak Lanjut &amp; Kategori</th>' +
           '<th style="text-align:center;">Problem Selesai</th>' +
           '<th style="width:130px;cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable(\'progress\')">Progress Blok &#8597;</th>' +
+          '<th style="text-align:center;cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable(\'priority\')">Prioritas &#8597;</th>' +
           '<th>Tenggat Terdekat</th>' +
           '<th>Status Blok</th>' +
           '<th style="text-align:center;">Detail</th>' +
@@ -552,30 +589,32 @@
       bRows.sort(function (a, b) {
         if (apState.sortKey === "progress") return (a.progressPct - b.progressPct) * apState.sortDir;
         if (apState.sortKey === "block") return a.block.localeCompare(b.block) * apState.sortDir;
-        return (a.progressPct - b.progressPct) || (b.totalProblems - a.totalProblems);
+        if (apState.sortKey === "priority") return ((b.priorityScore || 0) - (a.priorityScore || 0)) * apState.sortDir;
+        return ((b.priorityScore || 0) - (a.priorityScore || 0)) || (a.progressPct - b.progressPct);
       });
 
-      setEl("apTableCountBadge", "Menampilkan " + bRows.length + " Blok (" + ap.total + " AP)");
+      setEl("apTableCountBadge", "Menampilkan " + bRows.length + " Blok (" + ap.total + " Tindak Lanjut)");
       var totalPagesB = Math.max(1, Math.ceil(bRows.length / apState.pageSize));
       if (apState.page > totalPagesB) apState.page = totalPagesB;
       var bSlice = bRows.slice((apState.page - 1) * apState.pageSize, apState.page * apState.pageSize);
 
       if (tbody) {
         if (bSlice.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:#94A3B8;">Tidak ada blok yang cocok.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#94A3B8;">Tidak ada blok yang cocok.</td></tr>';
         } else {
           tbody.innerHTML = bSlice.map(function (b) {
-            var stLbl = b.blockStage === "completed" ? "Selesai 100%" : (b.blockStage === "without_ap" ? "Belum Ada TL" : "Dalam Proses");
+            var stLbl = b.blockStage === "completed" ? "Selesai 100%" : (b.blockStage === "without_ap" ? "Belum Ada Tindak Lanjut" : "Dalam Proses");
             var stCls = b.blockStage === "completed" ? "status-selesai" : (b.blockStage === "without_ap" ? "status-belum" : "status-pengerjaan");
             var dlTxt = b.overdueCount > 0
-              ? '<span class="badge-status-overdue">' + b.overdueCount + ' AP lewat tenggat</span>'
+              ? '<span class="badge-status-overdue">' + b.overdueCount + ' Tindak Lanjut lewat tenggat</span>'
               : (b.targetDate || "—");
             var catPreview = b.categories.slice(0, 2).join(", ") + (b.categories.length > 2 ? " +" + (b.categories.length - 2) : "");
             return '<tr style="cursor:pointer;" onclick="window.SPT_APP.openBlockActionPlanDrawer(\'' + b.blockKey + '\')">' +
               '<td>TNKE · ' + b.division + ' · <strong>' + b.block + '</strong></td>' +
-              '<td><strong>' + b.actionPlanCount + ' AP</strong> <small style="color:#64748B;">(' + catPreview + ')</small></td>' +
+              '<td><strong>' + b.actionPlanCount + ' Tindak Lanjut</strong> <small style="color:#64748B;">(' + catPreview + ')</small></td>' +
               '<td style="text-align:center;"><strong>' + b.completedProblems + ' / ' + b.totalProblems + '</strong> <small style="color:#64748B;">problem</small></td>' +
               '<td><div class="tbl-progress-cell"><div class="tbl-prog-track"><div class="tbl-prog-fill bg-blue" style="width:' + b.progressPct + '%;"></div></div><span>' + b.progressPct + '%</span></div></td>' +
+              '<td style="text-align:center;">' + renderPriorityBadgeHtml(b.matrixPriority, b.priorityScore, b.blockStage === "completed") + '</td>' +
               '<td>' + dlTxt + '</td>' +
               '<td><span class="badge-status ' + stCls + '">' + stLbl + '</span></td>' +
               '<td style="text-align:center;"><button type="button" class="btn-secondary" style="padding:2px 8px;font-size:11px;">Drill-Down &rarr;</button></td>' +
@@ -587,7 +626,7 @@
       return;
     }
 
-    setEl("apKpiTotalLbl", "Total Action Plan");
+    setEl("apKpiTotalLbl", "Total Tindak Lanjut");
     setEl("apKpiSchedLbl", "Dijadwalkan");
     setEl("apKpiInProgLbl", "Dikerjakan");
     setEl("apKpiCompLbl", "Selesai");
@@ -602,12 +641,13 @@
 
     if (thead) {
       thead.innerHTML = '<tr>' +
-        '<th style="cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable(\'id\')">ID Action Plan &#8597;</th>' +
+        '<th style="cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable(\'id\')">ID Tindak Lanjut &#8597;</th>' +
         '<th>Problem Terkait</th>' +
         '<th style="cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable(\'block\')">Estate · Divisi · Blok &#8597;</th>' +
-        '<th>Tindakan Action Plan</th>' +
+        '<th>Tindakan</th>' +
         '<th style="text-align:right;">Target &amp; Realisasi</th>' +
         '<th style="width:110px;cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable(\'progress\')">Progress &#8597;</th>' +
+        '<th style="text-align:center;cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable(\'priority\')">Prioritas &#8597;</th>' +
         '<th>PIC</th>' +
         '<th style="cursor:pointer;" onclick="window.SPT_APP.sortActionPlanTable(\'targetDate\')">Deadline &#8597;</th>' +
         '<th>Status Eksekusi</th>' +
@@ -628,6 +668,7 @@
 
     rows.sort(function (a, b) {
       if (apState.sortKey === "progress") return (a.progress - b.progress) * apState.sortDir;
+      if (apState.sortKey === "priority") return ((b.priorityScore || 0) - (a.priorityScore || 0)) * apState.sortDir;
       return String(a[apState.sortKey] || "").localeCompare(String(b[apState.sortKey] || "")) * apState.sortDir;
     });
 
@@ -640,7 +681,7 @@
     var tbody = document.getElementById("apMonitoringTableBody");
     if (tbody) {
       if (slice.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:20px;color:#94A3B8;">Tidak ada Action Plan yang cocok.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:20px;color:#94A3B8;">Tidak ada Tindak Lanjut yang cocok.</td></tr>';
       } else {
         tbody.innerHTML = slice.map(function (r) {
           var stLabel = r.stage === "completed" ? "Selesai" : (r.stage === "scheduled" ? "Dijadwalkan" : "Dikerjakan");
@@ -665,6 +706,7 @@
             '<td>' + r.action + '</td>' +
             '<td style="text-align:right;">' + fmt(r.actualVolume, 1) + ' / ' + fmt(r.targetVolume, 1) + ' ' + r.unit + '</td>' +
             '<td><div class="tbl-progress-cell"><div class="tbl-prog-track"><div class="tbl-prog-fill bg-blue" style="width:' + r.progress + '%;"></div></div><span>' + r.progress + '%</span></div></td>' +
+            '<td style="text-align:center;">' + renderPriorityBadgeHtml(r.matrixPriority, r.priorityScore, r.stage === "completed") + '</td>' +
             '<td>' + r.pic + '</td>' +
             '<td>' + dlBadge + '</td>' +
             '<td><span class="badge-status ' + stCls + '">' + stLabel + '</span>' + qcApFlag + '</td>' +
