@@ -287,9 +287,7 @@
             division: blk.divisi,
             block: blk.blok,
             blockKey: blk.compositeKey,
-            pic: (cat.id === "SPT-08")
-              ? ("Mandor Pupuk " + blk.divisi)
-              : ((apSeq % 3 === 0) ? ("Asisten " + blk.divisi) : ((apSeq % 3 === 1) ? ("Mandor Upkeep " + blk.divisi) : ("Mandor Pupuk " + blk.divisi))),
+            pic: "Asisten " + blk.divisi,
             targetVolume: targetVol,
             unit: cat.unit,
             stage: stage,
@@ -470,7 +468,7 @@
           categoryId: cat.id,
           categoryName: cat.name,
           action: "Penanganan " + cat.name + " blok " + blk.blok,
-          pic: "Mandor " + blk.divisi,
+          pic: "Asisten " + blk.divisi,
           targetVolume: pVol,
           unit: cat.unit,
           targetDate: dueStr,
@@ -524,7 +522,7 @@
       actionPlans.push({
         id: apUp1, problemId: pUp1, estate: f59Blk.estate, division: f59Blk.divisi, block: f59Blk.blok, blockKey: f59Blk.compositeKey,
         categoryId: catUp.id, categoryName: catUp.name, action: catUp.exampleAction,
-        pic: "Mandor " + f59Blk.divisi, targetVolume: f59Up1Ha, unit: catUp.unit, targetDate: "2026-10-12", stage: "in_progress", createdDate: "2026-09-12", askepClosureVerification: null
+        pic: "Asisten " + f59Blk.divisi, targetVolume: f59Up1Ha, unit: catUp.unit, targetDate: "2026-10-12", stage: "in_progress", createdDate: "2026-09-12", askepClosureVerification: null
       });
       updates.push({ actionId: apUp1, date: "2026-09-26", actualCumulative: f59Up1ActHa, note: "Skenario uji jalur Utara (" + f59Up1ActHa + "/" + f59Up1Ha + " Ha · setara 18/35 Pkk)" });
       problems.push({
@@ -550,7 +548,7 @@
       actionPlans.push({
         id: apPp1, problemId: pPp1, estate: f59Blk.estate, division: f59Blk.divisi, block: f59Blk.blok, blockKey: f59Blk.compositeKey,
         categoryId: catPp.id, categoryName: catPp.name, action: catPp.exampleAction,
-        pic: "Mandor " + f59Blk.divisi, targetVolume: 1.5, unit: catPp.unit, targetDate: "2026-10-14", stage: "scheduled", createdDate: "2026-09-14", askepClosureVerification: null
+        pic: "Asisten " + f59Blk.divisi, targetVolume: 1.5, unit: catPp.unit, targetDate: "2026-10-14", stage: "scheduled", createdDate: "2026-09-14", askepClosureVerification: null
       });
       problems.push({
         id: pPp1, estate: f59Blk.estate, division: f59Blk.divisi, block: f59Blk.blok, blockKey: f59Blk.compositeKey,
@@ -564,7 +562,7 @@
       actionPlans.push({
         id: apPp2, problemId: pPp2, estate: f59Blk.estate, division: f59Blk.divisi, block: f59Blk.blok, blockKey: f59Blk.compositeKey,
         categoryId: catPp.id, categoryName: catPp.name, action: catPp.exampleAction,
-        pic: "Mandor " + f59Blk.divisi, targetVolume: 1.8, unit: catPp.unit, targetDate: "2026-09-25", stage: "completed", createdDate: "2026-09-08", askepClosureVerification: null
+        pic: "Asisten " + f59Blk.divisi, targetVolume: 1.8, unit: catPp.unit, targetDate: "2026-09-25", stage: "completed", createdDate: "2026-09-08", askepClosureVerification: null
       });
       updates.push({ actionId: apPp2, date: "2026-09-25", actualCumulative: 1.8, note: "Skenario uji jalur Timur selesai 100%" });
       problems.push({

@@ -1509,9 +1509,9 @@
       'DIVISI 6': { aman: 70, due7d: 20, overdue: 10 }
     },
     priorityPlans: [
-      { priority: 'P1', problem: 'Jembatan / Box Culvert', action: 'Pemasangan Jembatan', division: 'Divisi 2 · F-60', pic: 'Mandor A', target: '25 Okt', statusText: 'Lewat tenggat 2 hari', statusType: 'overdue' },
-      { priority: 'P1', problem: 'Areal Banjir / Tergenang', action: 'Pembuatan / Cuci Parit', division: 'Divisi 3 · H-49', pic: 'Mandor B', target: '30 Okt', statusText: 'Dikerjakan', statusType: 'inprog' },
-      { priority: 'P2', problem: 'HPT', action: 'Pengendalian HPT', division: 'Divisi 1 · C-14', pic: 'Mandor C', target: '01 Nov', statusText: 'Due 5 hari', statusType: 'due7d' }
+      { priority: 'P1', problem: 'Jembatan / Box Culvert', action: 'Pemasangan Jembatan', division: 'Divisi 2 · F-60', pic: 'Hendra Budiono (Asisten Divisi 2)', target: '25 Okt', statusText: 'Lewat tenggat 2 hari', statusType: 'overdue' },
+      { priority: 'P1', problem: 'Areal Banjir / Tergenang', action: 'Pembuatan / Cuci Parit', division: 'Divisi 3 · H-49', pic: 'Budi Santoso (Asisten Divisi 3)', target: '30 Okt', statusText: 'Dikerjakan', statusType: 'inprog' },
+      { priority: 'P2', problem: 'HPT', action: 'Pengendalian HPT', division: 'Divisi 1 · C-14', pic: 'Ahmad Yani (Asisten Divisi 1)', target: '01 Nov', statusText: 'Due 5 hari', statusType: 'due7d' }
     ],
     progressTindakan: [
       { action: 'Semprot pasar pikul', basis: 'panjang', unit: 'm', target: 8400, actual: 5200, pct: 61.9, completedPlans: 3, totalPlans: 7 },
