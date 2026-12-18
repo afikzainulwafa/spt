@@ -5614,6 +5614,340 @@ white-space: nowrap;
   padding: 8px 10px;
 }
 
+/* Block-Based Map Drawer Problem Group Cards (1 row = 1 card) */
+.map-prob-summary-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: #1E293B;
+}
+
+.map-prob-total-gap {
+  font-size: 11px;
+  color: #0369A1;
+  background: #F0F9FF;
+  border: 1px solid #BAE6FD;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.map-prob-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.map-prob-group-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-left: 4px solid #3B82F6;
+  border-radius: 8px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.map-prob-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.map-prob-card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.map-prob-card-icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.map-prob-card-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0F172A;
+  flex: 1;
+  min-width: 0;
+}
+
+.map-prob-sens-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.map-prob-sens-pill.is-major { background: #FEE2E2; color: #B91C1C; }
+.map-prob-sens-pill.is-minor { background: #FEF3C7; color: #92400E; }
+
+.map-prob-card-vol-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+}
+
+.map-prob-sev-inline {
+  font-size: 10.5px;
+  color: #64748B;
+  font-weight: 500;
+}
+
+.map-prob-sev-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.prob-sev-tag.is-zero {
+  opacity: 0.42;
+}
+
+.map-prob-tl-box {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.map-prob-tl-box.is-missing {
+  background: #FEF2F2;
+  border-color: #FECACA;
+}
+
+.map-prob-tl-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.map-prob-tl-id {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1D4ED8;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.map-prob-collective-pill {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #0F766E;
+  background: #CCFBF1;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.map-prob-status-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.map-prob-status-pill.is-done { background: #DCFCE7; color: #166534; }
+.map-prob-status-pill.is-prog { background: #FEF3C7; color: #92400E; }
+.map-prob-status-pill.is-none { background: #FEE2E2; color: #991B1B; }
+
+.map-prob-tl-action {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #1E293B;
+  line-height: 1.3;
+}
+
+.map-prob-tl-missing-note {
+  font-size: 11px;
+  color: #991B1B;
+  line-height: 1.35;
+}
+
+.map-prob-tl-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 10.5px;
+  color: #475569;
+}
+
+.map-prob-tl-meta .is-overdue {
+  color: #DC2626;
+}
+
+.map-prob-tl-prog-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.map-prob-tl-prog-bar {
+  flex: 1;
+  height: 5px;
+  border-radius: 99px;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+
+.map-prob-tl-prog-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+}
+
+.map-prob-gap-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+.map-prob-gap-row.is-closed {
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  color: #065F46;
+}
+
+.map-prob-gap-row.is-potential {
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  color: #1E40AF;
+}
+
+.map-prob-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.map-prob-toggle-btn {
+  border: 1px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #334155;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.map-prob-toggle-btn:hover {
+  background: #F1F5F9;
+}
+
+.map-prob-act-btn {
+  border: 1px solid #93C5FD;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.map-prob-act-btn:hover {
+  background: #DBEAFE;
+}
+
+.map-prob-act-btn.is-create {
+  border-color: #DC2626;
+  background: #DC2626;
+  color: #FFFFFF;
+}
+
+.map-prob-act-btn.is-create:hover {
+  background: #B91C1C;
+}
+
+.map-prob-points-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px dashed #CBD5E1;
+}
+
+.map-prob-points-list[hidden] {
+  display: none;
+}
+
+.map-prob-point-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px;
+  font-size: 10.5px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 5px;
+}
+
+.map-prob-point-item:hover {
+  background: #EFF6FF;
+  border-color: #93C5FD;
+}
+
+.map-prob-point-item.selected-tag-card {
+  border: 1.5px solid #2563EB;
+  background: #EFF6FF;
+}
+
+.map-prob-point-id {
+  font-weight: 700;
+  color: #2563EB;
+  white-space: nowrap;
+}
+
+.map-prob-point-detail {
+  color: #334155;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-prob-point-date {
+  color: #64748B;
+  white-space: nowrap;
+}
+
 .tag-item-header {
   display: flex;
   align-items: center;
@@ -8437,12 +8771,36 @@ white-space: nowrap;
   border: 1px solid #E2E8F0;
 }
 
-.prob-qty-badge.unit-ha    { background: #EFF6FF; color: #1D4ED8; border-color: #BFDBFE; }
-.prob-qty-badge.unit-pkk   { background: #F0FDF4; color: #15803D; border-color: #BBF7D0; }
-.prob-qty-badge.unit-unit  { background: #FFF7ED; color: #C2410C; border-color: #FED7AA; }
+.prob-qty-badge.unit-ha {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border-color: #BFDBFE;
+}
+
+.prob-qty-badge.unit-pkk {
+  background: #F0FDF4;
+  color: #15803D;
+  border-color: #BBF7D0;
+}
+
+.prob-qty-badge.unit-unit {
+  background: #FFF7ED;
+  color: #C2410C;
+  border-color: #FED7AA;
+}
+
 .prob-qty-badge.unit-meter,
-.prob-qty-badge.unit-m     { background: #F5F3FF; color: #6D28D9; border-color: #DDD6FE; }
-.prob-qty-badge.unit-mixed { background: #F1F5F9; color: #334155; border-color: #CBD5E1; }
+.prob-qty-badge.unit-m {
+  background: #F5F3FF;
+  color: #6D28D9;
+  border-color: #DDD6FE;
+}
+
+.prob-qty-badge.unit-mixed {
+  background: #F1F5F9;
+  color: #334155;
+  border-color: #CBD5E1;
+}
 
 .prob-qty-badge.unit-pkk {
   background: #F0FDF4;

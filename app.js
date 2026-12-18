@@ -4602,21 +4602,55 @@
       if (blockTags.length === 0 && (!d.tagItems || d.tagItems.length === 0)) {
         tagWrap.innerHTML = '<p class="empty-state-text">Belum ada masalah yang di-tag pada blok ini.</p>';
       } else {
-        var categoryCounts = {};
-        var categorySeverity = {};
+        var catGroupsMap = {};
         blockTags.forEach(function (f) {
-          var props = f.properties;
-          var catConfig = window.getProblemCategoryConfig ? window.getProblemCategoryConfig(props.problem_normalized) : { name: props.problem_normalized, color: '#3b82f6', icon: '📍' };
+          var props = f.properties || {};
+          var catConfig = window.getProblemCategoryConfig ? window.getProblemCategoryConfig(props.problem_normalized || props.problem) : { id: '', name: props.problem_normalized || props.problem, color: '#3b82f6', icon: '📍', unit: 'Ha', sensitivity: 'Minor', timeframe: 'Short Term' };
           var catName = catConfig.name;
-          categoryCounts[catName] = (categoryCounts[catName] || 0) + 1;
-          if (!categorySeverity[catName]) {
-            categorySeverity[catName] = { ringan: 0, sedang: 0, berat: 0, color: catConfig.color, icon: catConfig.icon, unit: catConfig.unit || 'titik', id: catConfig.id };
+          if (!catGroupsMap[catName]) {
+            catGroupsMap[catName] = {
+              catName: catName,
+              catId: catConfig.id || '',
+              color: catConfig.color || '#3b82f6',
+              icon: catConfig.icon || '📍',
+              unit: catConfig.unit || 'Ha',
+              sensitivity: catConfig.sensitivity || 'Minor',
+              timeframe: catConfig.timeframe || 'Short Term',
+              ringan: 0,
+              sedang: 0,
+              berat: 0,
+              tags: []
+            };
           }
-          categorySeverity[catName].ringan += (props.ringan || 0);
-          categorySeverity[catName].sedang += (props.sedang || 0);
-          categorySeverity[catName].berat += (props.berat || 0);
+          var cg = catGroupsMap[catName];
+          cg.ringan += (Number(props.ringan) || 0);
+          cg.sedang += (Number(props.sedang) || 0);
+          cg.berat += (Number(props.berat) || 0);
+          cg.tags.push(f);
         });
-        var numCategories = Object.keys(categoryCounts).length;
+
+        // Lookup Block-Based Management groups (1 collective Tindak Lanjut + 1 due date per category per block)
+        var groupByCatId = {};
+        var groupByCatName = {};
+        if (window.SPT_SELECTORS && window.SPT_SELECTORS.getDashboardSelectors) {
+          var blkDash = window.SPT_SELECTORS.getDashboardSelectors({
+            estate: d.estate || state.estate || 'TNKE',
+            division: d.divisi || 'all',
+            block: d.blok,
+            period: state.period || 'September 2026'
+          });
+          var blkRecs = (blkDash && blkDash.actionPlans && blkDash.actionPlans.blockRecords) ? blkDash.actionPlans.blockRecords : [];
+          var matchedBlkRec = blkRecs.find(function (b) { return b.block === d.blok || (d.compositeKey && b.blockKey === d.compositeKey); });
+          if (matchedBlkRec && matchedBlkRec.groups) {
+            matchedBlkRec.groups.forEach(function (g) {
+              if (g.categoryId) groupByCatId[g.categoryId] = g;
+              if (g.categoryName) groupByCatName[String(g.categoryName).toLowerCase()] = g;
+            });
+          }
+        }
+
+        var catKeys = Object.keys(catGroupsMap);
+        var numCategories = catKeys.length;
         var tHtml = '';
 
         // Highlight Scope & Contribution Metrics if in Problem mode with active category
@@ -4631,22 +4665,22 @@
           });
           var bMetric = pMetrics.metrics.get((d.estate || state.estate) + '|' + (d.divisi || state.division) + '|' + d.blok);
           if (bMetric && pMetrics.category) {
-            var catName = pMetrics.category.name;
+            var selCatName = pMetrics.category.name;
             var cColor = bMetric.color || '#EF4444';
             var contStr = bMetric.contributionPct != null ? (bMetric.contributionPct.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%') : '—';
             var volStr = bMetric.quantity != null ? (bMetric.quantity + ' ' + bMetric.unit) : '0';
             var denomStr = bMetric.denominator != null ? (bMetric.denominator + ' ' + bMetric.unit) : '-';
             var statusMap = {
-              'belum_ada_action_plan': 'Belum Ada Action Plan (Prioritas)',
-              'on_progress': 'Action Plan On Progress',
-              'closed': 'Action Plan Closed',
+              'belum_ada_action_plan': 'Belum Ada Tindak Lanjut (Prioritas)',
+              'on_progress': 'Tindak Lanjut Dalam Proses',
+              'closed': 'Tindak Lanjut Selesai',
               'no_tagging': 'Tidak Ada Temuan'
             };
             var statText = statusMap[bMetric.status] || bMetric.status;
 
             tHtml += '<div class="drawer-problem-scope-card" style="background:#FFF5F5;border:1px solid #FED7D7;border-left:4px solid ' + cColor + ';border-radius:6px;padding:8px 10px;margin-bottom:10px;">' +
               '<div style="font-weight:700;font-size:12px;color:#9B1C1C;display:flex;justify-content:space-between;align-items:center;">' +
-                '<span>' + (window.getProblemCategoryConfig(catName).icon || '⚠️') + ' ' + catName + ' (Kategori Terpilih)</span>' +
+                '<span>' + (window.getProblemCategoryConfig(selCatName).icon || '⚠️') + ' ' + selCatName + ' (Kategori Terpilih)</span>' +
                 '<span style="font-size:10.5px;background:' + cColor + ';color:#fff;padding:1px 6px;border-radius:4px;">' + statText + '</span>' +
               '</div>' +
               '<div style="display:flex;justify-content:space-between;margin-top:5px;font-size:11.5px;color:#1E293B;">' +
@@ -4660,50 +4694,150 @@
           }
         }
 
-        tHtml += '<div style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">' +
-          '<span style="font-weight:600;font-size:12px;color:#1e293b;">Total Temuan: <strong>' + blockTags.length + ' titik tagging</strong> (' + numCategories + ' kategori)</span>' +
-          '</div>';
-        tHtml += '<div class="tag-category-summary" style="margin-bottom:12px;display:grid;grid-template-columns:repeat(auto-fill, minmax(130px, 1fr));gap:6px;">';
-        Object.keys(categoryCounts).forEach(function (cat) {
-          var sev = categorySeverity[cat];
-          var totalVol = sev.ringan + sev.sedang + sev.berat;
-          tHtml += '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-left:3px solid ' + sev.color + ';border-radius:6px;padding:6px 8px;font-size:11px;">' +
-            '<div style="font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="' + cat + '">' + sev.icon + ' ' + cat + '</div>' +
-            '<div style="font-size:12px;font-weight:700;color:' + sev.color + ';margin-top:2px;">' + categoryCounts[cat] + ' titik (' + totalVol + ' ' + sev.unit + ')</div>' +
-            '<div style="color:#64748b;font-size:10px;margin-top:1px;">R: ' + sev.ringan + ' | S: ' + sev.sedang + ' | B: ' + sev.berat + '</div>' +
-            '</div>';
+        // Estimasi Gap Produksi Ditutup (ton) menggunakan parameter tab Produksi
+        var projCfg = (window.SPT_SELECTORS && window.SPT_SELECTORS.getProjectionConfig)
+          ? window.SPT_SELECTORS.getProjectionConfig()
+          : { majorWeight: 4.5, minorWeight: 0, sevLight: 1, sevModerate: 1.5, sevHeavy: 2, maxGapRecoveryPct: 100 };
+        var rawBlockGap = Math.max(0, (Number(d.potentialTon) || 0) - (Number(d.actualTon) || 0));
+        var blockGapTon = rawBlockGap > 0 ? rawBlockGap * ((Number(projCfg.maxGapRecoveryPct) || 100) / 100) : Math.max(4, catKeys.length * 2.5);
+        var totalGapWt = 0;
+        var catWeightMap = {};
+        catKeys.forEach(function (ck) {
+          var cg = catGroupsMap[ck];
+          var grp = (cg.catId && groupByCatId[cg.catId]) || groupByCatName[String(cg.catName).toLowerCase()] || null;
+          var sensStr = String((grp && grp.sensitivity) || cg.sensitivity || 'Minor').toLowerCase();
+          var sensScore = sensStr.indexOf('major') >= 0 ? (Number(projCfg.majorWeight) || 4.5) : (Number(projCfg.minorWeight) || 0);
+          var volSum = cg.ringan + cg.sedang + cg.berat;
+          var sevScore = volSum > 0
+            ? ((cg.ringan * (Number(projCfg.sevLight) || 1) + cg.sedang * (Number(projCfg.sevModerate) || 1.5) + cg.berat * (Number(projCfg.sevHeavy) || 2)) / volSum)
+            : (Number(projCfg.sevModerate) || 1.5);
+          var wt = Math.max(0.5, sensScore + sevScore) * (1 + Math.min(Math.max(0, cg.tags.length - 1), 3) * 0.15);
+          catWeightMap[ck] = { wt: wt, group: grp };
+          totalGapWt += wt;
         });
-        tHtml += '</div>';
-        tHtml += '<div class="tag-item-list" style="max-height:280px;overflow-y:auto;padding-right:2px;">';
-        blockTags.forEach(function (f) {
-          var props = f.properties;
-          var catConfig = window.getProblemCategoryConfig ? window.getProblemCategoryConfig(props.problem_normalized) : { name: props.problem_normalized, color: '#3b82f6', icon: '📍' };
-          var isSelected = state.selectedTagId === props.tag_id;
-          var dateTxt = props.tanggal + ' ' + (props.bulan || 'September') + ' 2026';
-          var cardStyle = isSelected ? 'border:2px solid #2563eb;background:#eff6ff;' : 'border:1px solid #e2e8f0;background:#ffffff;';
-          var apStatus = 'belum_ada_action_plan';
-          if (state.actionPlanMockup && state.actionPlanMockup.statuses) {
-            var st = state.actionPlanMockup.statuses.find(function(s){ return s.tag_id === props.tag_id; });
-            if (st) apStatus = st.action_plan_status;
-          }
-          var apBadge = apStatus === 'closed' ? '<span style="background:#39A66B;color:#fff;padding:1px 5px;border-radius:3px;font-size:9.5px;font-weight:700;">Closed</span>' :
-                       (apStatus === 'on_progress' ? '<span style="background:#F2C94C;color:#000;padding:1px 5px;border-radius:3px;font-size:9.5px;font-weight:700;">On Progress</span>' :
-                       '<span style="background:#EF4444;color:#fff;padding:1px 5px;border-radius:3px;font-size:9.5px;font-weight:700;">Belum Ada AP</span>');
 
-          tHtml += '<div class="tag-item-card ' + (isSelected ? 'selected-tag-card' : '') + '" data-tag-id="' + props.tag_id + '" style="' + cardStyle + 'border-radius:6px;padding:8px;margin-bottom:6px;cursor:pointer;transition:all 0.15s ease;" onclick="window.SPT_APP.selectProblemTagMarker(\'' + props.tag_id + '\')">' +
-            '<div class="tag-item-header" style="display:flex;justify-content:space-between;align-items:center;">' +
-              '<span class="tag-item-id" style="font-weight:700;font-size:11px;color:#2563eb;">' + props.tag_id + '</span>' +
-              '<div style="display:flex;align-items:center;gap:4px;">' + apBadge + '<span style="font-size:11px;color:#64748b;font-weight:500;">📅 ' + dateTxt + '</span></div>' +
+        var fmtQty = function (val, unitStr) {
+          var n = Number(val) || 0;
+          if (unitStr === 'Unit' || unitStr === 'Pkk') {
+            return formatNum(n, Math.abs(n - Math.round(n)) < 0.01 ? 0 : 1);
+          }
+          return formatNum(n, (n > 0 && n < 1) ? 2 : 1);
+        };
+
+        var totalEstGap = 0;
+        catKeys.forEach(function (ck) {
+          var wObj = catWeightMap[ck];
+          wObj.estGapTon = totalGapWt > 0 ? +(blockGapTon * (wObj.wt / totalGapWt)).toFixed(1) : 0;
+          totalEstGap += wObj.estGapTon;
+        });
+
+        tHtml += '<div class="map-prob-summary-hdr">' +
+          '<span>Total Temuan: <strong>' + blockTags.length + ' titik</strong> (' + numCategories + ' kategori)</span>' +
+          '<span class="map-prob-total-gap" title="Estimasi potensi gap produksi dari parameter tab Produksi">Est. Gap: <strong>+' + formatNum(totalEstGap, 1) + ' ton</strong></span>' +
+        '</div>';
+
+        tHtml += '<div class="map-prob-group-list">';
+        catKeys.forEach(function (ck) {
+          var cg = catGroupsMap[ck];
+          var wObj = catWeightMap[ck];
+          var grp = wObj.group;
+          var ap = grp && grp.actionPlan ? grp.actionPlan : null;
+          var totalVol = cg.ringan + cg.sedang + cg.berat;
+          var isMajor = String((grp && grp.sensitivity) || cg.sensitivity || '').toLowerCase().indexOf('major') >= 0;
+
+          // Resolve unified status & single due date for the category group
+          var tlStatus = grp ? grp.status : 'belum_direncanakan';
+          if (!grp && state.actionPlanMockup && state.actionPlanMockup.statuses && cg.tags.length > 0) {
+            var mSt = state.actionPlanMockup.statuses.find(function (s) { return s.tag_id === cg.tags[0].properties.tag_id; });
+            if (mSt) tlStatus = mSt.action_plan_status === 'closed' ? 'completed' : (mSt.action_plan_status === 'on_progress' ? 'in_progress' : 'belum_direncanakan');
+          }
+          var isCompleted = (tlStatus === 'completed');
+          var isInProgress = (tlStatus === 'in_progress' || tlStatus === 'scheduled');
+          var tlBadgeHtml = isCompleted
+            ? '<span class="map-prob-status-pill is-done">Selesai</span>'
+            : (isInProgress
+              ? '<span class="map-prob-status-pill is-prog">' + (tlStatus === 'scheduled' ? 'Terjadwal' : 'Dalam Proses') + '</span>'
+              : '<span class="map-prob-status-pill is-none">Belum Ada Tindak Lanjut</span>');
+
+          var progVal = grp ? (Number(grp.progress) || 0) : (isCompleted ? 100 : (isInProgress ? 50 : 0));
+          var dueStr = (grp && grp.deadline) || (ap && ap.targetDate) || '—';
+          var isOverdue = !isCompleted && dueStr !== '—' && window.SPT_SELECTORS && window.SPT_SELECTORS.EVAL_CUTOFF && dueStr < window.SPT_SELECTORS.EVAL_CUTOFF;
+          var firstProbId = (grp && grp.problems && grp.problems[0] && grp.problems[0].id) || (cg.tags[0] && cg.tags[0].properties && cg.tags[0].properties.tag_id) || '';
+
+          var tlBoxHtml = ap
+            ? '<div class="map-prob-tl-box">' +
+                '<div class="map-prob-tl-top">' +
+                  '<span class="map-prob-tl-id">' + ap.id + (cg.tags.length > 1 || (grp && grp.isMerged) ? ' <span class="map-prob-collective-pill">Kolektif &middot; ' + cg.tags.length + ' titik</span>' : '') + '</span>' +
+                  tlBadgeHtml +
+                '</div>' +
+                '<div class="map-prob-tl-action">' + (ap.action || 'Penanganan ' + cg.catName) + '</div>' +
+                '<div class="map-prob-tl-meta">' +
+                  '<span>PIC: <strong>' + (ap.pic || 'Asisten ' + (d.divisi || '')) + '</strong></span>' +
+                  '<span class="' + (isOverdue ? 'is-overdue' : '') + '">Tenggat: <strong>' + dueStr + '</strong>' + (grp && grp.hasDeadlineUpdate ? ' <em>(diperbarui)</em>' : '') + '</span>' +
+                '</div>' +
+                '<div class="map-prob-tl-prog-row">' +
+                  '<div class="map-prob-tl-prog-bar"><i style="width:' + Math.max(0, Math.min(100, progVal)) + '%;background:' + (isCompleted ? '#16A34A' : '#2563EB') + ';"></i></div>' +
+                  '<span>' + progVal + '%</span>' +
+                '</div>' +
+              '</div>'
+            : '<div class="map-prob-tl-box is-missing">' +
+                '<div class="map-prob-tl-top">' +
+                  '<span class="map-prob-tl-id">Rencana Tindak Lanjut</span>' +
+                  tlBadgeHtml +
+                '</div>' +
+                '<div class="map-prob-tl-missing-note">Perlu dibuat 1 tindak lanjut kolektif beserta tenggat untuk ' + cg.tags.length + ' titik kategori ini.</div>' +
+              '</div>';
+
+          var gapHtml = isCompleted
+            ? '<div class="map-prob-gap-row is-closed"><span>&#10003; Estimasi gap tertutup</span><strong>+' + formatNum(wObj.estGapTon, 1) + ' ton</strong></div>'
+            : '<div class="map-prob-gap-row is-potential"><span>&#8599; Potensi gap ditutup</span><strong>+' + formatNum(wObj.estGapTon, 1) + ' ton</strong></div>';
+
+          var hasSelectedTag = cg.tags.some(function (f) { return f.properties && f.properties.tag_id === state.selectedTagId; });
+          var pointsHtml = cg.tags.map(function (f) {
+            var p = f.properties || {};
+            var isSel = state.selectedTagId === p.tag_id;
+            var dt = p.tanggal + ' ' + (p.bulan || 'September') + ' 2026';
+            var pPills = [];
+            if (Number(p.ringan) > 0) pPills.push('<span class="prob-sev-tag sev-r">Ringan ' + fmtQty(p.ringan, cg.unit) + ' ' + cg.unit + '</span>');
+            if (Number(p.sedang) > 0) pPills.push('<span class="prob-sev-tag sev-s">Sedang ' + fmtQty(p.sedang, cg.unit) + ' ' + cg.unit + '</span>');
+            if (Number(p.berat) > 0) pPills.push('<span class="prob-sev-tag sev-b">Berat ' + fmtQty(p.berat, cg.unit) + ' ' + cg.unit + '</span>');
+            if (pPills.length === 0) pPills.push('<span class="prob-sev-tag is-zero">0 ' + cg.unit + '</span>');
+            return '<button type="button" class="tag-item-card map-prob-point-item' + (isSel ? ' selected-tag-card' : '') + '" data-tag-id="' + p.tag_id + '" onclick="window.SPT_APP.selectProblemTagMarker(\'' + p.tag_id + '\')">' +
+              '<span class="map-prob-point-id">' + p.tag_id + '</span>' +
+              '<span class="map-prob-point-detail">' + pPills.join(' ') + '</span>' +
+              '<span class="map-prob-point-date">' + dt + '</span>' +
+            '</button>';
+          }).join('');
+
+          var toggleLbl = 'Detail ' + cg.tags.length + ' titik';
+          var footerActionBtn = ap
+            ? '<button type="button" class="map-prob-act-btn" onclick="window.SPT_APP.openActionPlanDetailDrawer(\'' + ap.id + '\')">Detail Tindak Lanjut &rarr;</button>'
+            : '<button type="button" class="map-prob-act-btn is-create" onclick="window.SPT_APP.openProblemDetailDrawer(\'' + firstProbId + '\')">+ Buat Tindak Lanjut</button>';
+
+          tHtml += '<div class="map-prob-group-card" style="border-left-color:' + cg.color + ';">' +
+            '<div class="map-prob-card-head">' +
+              '<div class="map-prob-card-title-wrap">' +
+                '<span class="map-prob-card-icon">' + cg.icon + '</span>' +
+                '<span class="map-prob-card-name">' + cg.catName + '</span>' +
+                '<span class="map-prob-sens-pill ' + (isMajor ? 'is-major' : 'is-minor') + '">' + (isMajor ? 'Major' : 'Minor') + '</span>' +
+              '</div>' +
+              '<div class="map-prob-card-vol-row">' +
+                '<strong style="color:' + cg.color + ';">' + cg.tags.length + ' titik (' + fmtQty(totalVol, cg.unit) + ' ' + cg.unit + ')</strong>' +
+                '<span class="map-prob-sev-pills">' +
+                  '<span class="prob-sev-tag sev-r' + (cg.ringan <= 0 ? ' is-zero' : '') + '">R ' + fmtQty(cg.ringan, cg.unit) + ' ' + cg.unit + '</span>' +
+                  '<span class="prob-sev-tag sev-s' + (cg.sedang <= 0 ? ' is-zero' : '') + '">S ' + fmtQty(cg.sedang, cg.unit) + ' ' + cg.unit + '</span>' +
+                  '<span class="prob-sev-tag sev-b' + (cg.berat <= 0 ? ' is-zero' : '') + '">B ' + fmtQty(cg.berat, cg.unit) + ' ' + cg.unit + '</span>' +
+                '</span>' +
+              '</div>' +
             '</div>' +
-            '<div style="display:flex;align-items:center;gap:6px;margin-top:4px;">' +
-              '<span style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:' + catConfig.color + ';color:#fff;font-size:11px;">' + catConfig.icon + '</span>' +
-              '<span style="font-weight:600;font-size:12px;color:#0f172a;">' + catConfig.name + '</span>' +
+            tlBoxHtml +
+            gapHtml +
+            '<div class="map-prob-card-footer">' +
+              '<button type="button" class="map-prob-toggle-btn" data-count-label="' + toggleLbl + '" aria-expanded="' + (hasSelectedTag ? 'true' : 'false') + '" onclick="window.SPT_APP.toggleMapProbPoints(this)">' + toggleLbl + (hasSelectedTag ? ' &#9652;' : ' &#9662;') + '</button>' +
+              footerActionBtn +
             '</div>' +
-            '<div style="font-size:11px;color:#64748b;margin-top:4px;display:flex;justify-content:space-between;align-items:center;">' +
-              '<span>Sumber: <em>' + (props.problem || catConfig.name) + '</em></span>' +
-              '<span style="font-weight:600;color:#334155;">Ringan: ' + (props.ringan || 0) + ' | Sedang: ' + (props.sedang || 0) + ' | Berat: ' + (props.berat || 0) + ' (' + catConfig.unit + ')</span>' +
-            '</div>' +
-            '</div>';
+            '<div class="map-prob-points-list"' + (hasSelectedTag ? '' : ' hidden') + '>' + pointsHtml + '</div>' +
+          '</div>';
         });
         tHtml += '</div>';
         tagWrap.innerHTML = tHtml;
@@ -9070,6 +9204,19 @@
       }
     } catch (zErr) {}
   }
+  function toggleMapProbPoints(btn) {
+    if (!btn) return;
+    var card = btn.closest('.map-prob-group-card');
+    if (!card) return;
+    var list = card.querySelector('.map-prob-points-list');
+    if (!list) return;
+    var willClose = !list.hidden;
+    list.hidden = willClose;
+    btn.setAttribute('aria-expanded', willClose ? 'false' : 'true');
+    var lbl = btn.getAttribute('data-count-label') || 'Detail titik';
+    btn.innerHTML = lbl + (willClose ? ' &#9662;' : ' &#9652;');
+  }
+
   function selectProblemTagMarker(tagId, feature) {
     if (state.selectedTagId === tagId) {
       state.selectedTagId = null;
@@ -9099,6 +9246,16 @@
     setTimeout(function () {
       var cardEl = document.querySelector('.tag-item-card[data-tag-id="' + tagId + '"]');
       if (cardEl) {
+        var ptsWrap = cardEl.closest('.map-prob-points-list');
+        if (ptsWrap && ptsWrap.hidden) {
+          ptsWrap.hidden = false;
+          var grpCard = ptsWrap.closest('.map-prob-group-card');
+          var tBtn = grpCard ? grpCard.querySelector('.map-prob-toggle-btn') : null;
+          if (tBtn) {
+            tBtn.setAttribute('aria-expanded', 'true');
+            tBtn.innerHTML = (tBtn.getAttribute('data-count-label') || 'Detail titik') + ' &#9652;';
+          }
+        }
         cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         document.querySelectorAll('.tag-item-card').forEach(function (c) {
           c.classList.remove('selected-tag-card');
@@ -9870,6 +10027,7 @@
     renderTrackingLayers: renderTrackingLayers,
     renderProblemTagMarkers: renderProblemTagMarkers,
     selectProblemTagMarker: selectProblemTagMarker,
+    toggleMapProbPoints: toggleMapProbPoints,
     addObservationSchedule: addObservationSchedule,
     switchMapLegendTab: switchMapLegendTab,
     toggleLegendVisibility: toggleLegendVisibility,
